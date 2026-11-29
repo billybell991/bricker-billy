@@ -41,6 +41,110 @@
   animation: fade-in 0.15s ease-out forwards;
 }
 
+.shipping-label-print {
+  box-sizing: border-box;
+  width: 372px;
+  height: 248px;
+  padding: 20px 28px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  page: address-label;
+}
+
+.shipping-label-print > div {
+  text-align: center;
+}
+
+.shipping-address-lines {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  @page address-label {
+    size: 6in 4in;
+    margin: 0;
+  }
+
+  @page shipping-label {
+    size: 4in 6in;
+    margin: 0;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .shipping-label-modal {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    padding: 0 !important;
+    background: white !important;
+    backdrop-filter: none !important;
+    visibility: visible !important;
+  }
+
+  .shipping-label-modal * {
+    visibility: hidden !important;
+  }
+
+  .shipping-label-modal .shipping-label-controls {
+    display: none !important;
+  }
+
+  .shipping-label-print,
+  .shipping-label-print * {
+    visibility: visible !important;
+  }
+
+  .shipping-label-print {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 6in !important;
+    height: 4in !important;
+    padding: 0.4in !important;
+    box-shadow: none !important;
+  }
+
+  .shipping-label-pdf-print,
+  .shipping-label-pdf-print * {
+    visibility: visible !important;
+  }
+
+  .shipping-label-pdf-print {
+    display: block !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 4in !important;
+    height: 6in !important;
+    page: shipping-label;
+  }
+
+  .shipping-address-lines {
+    font-size: 25pt !important;
+    line-height: 1.15 !important;
+  }
+
+  .shipping-order-line {
+    font-size: 14pt !important;
+  }
+}
+
+.shipping-label-pdf-print {
+  display: none;
+}
+
+[data-crop-handle] {
+  touch-action: none;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

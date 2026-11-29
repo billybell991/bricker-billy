@@ -20,7 +20,8 @@ bricker-billy/
 │   │   ├── AdModal.jsx       # AI ad copy modal
 │   │   ├── Charts.jsx        # Recharts visualizations
 │   │   ├── SummaryBar.jsx    # Portfolio summary stats
-│   │   └── Badges.jsx        # Signal + marketplace badges
+│   │   ├── Badges.jsx        # Signal + marketplace badges
+│   │   └── ShippingLabelsModal.jsx # Address labels and local PDF cropping
 │   ├── index.css
 │   └── main.jsx
 ├── index.html
@@ -147,6 +148,7 @@ jobs:
 - **Sold sets** are persisted to `public/sold_sets.json` in the repo (requires GitHub token on the device where you mark sold) so sold cards stay hidden and visible in the Sold modal across devices after the next deploy
 - **Duplicate set entries** are kept separate (each copy of the same set treated independently)
 - **Personal notes** that look like single names (e.g., "Ben") are stripped from `data.json` before it's committed
+- **Shipping labels** can be printed from a pasted address (6 × 4 in landscape) or rotated, adjusted, and printed directly from a shipping PDF (4 × 6 in portrait); PDF processing stays in the browser and uses only the first page
 
 ---
 

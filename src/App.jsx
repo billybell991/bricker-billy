@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { RefreshCw, Search, SlidersHorizontal, LayoutGrid, List, Plus, Trash2, Github, LogOut, Download } from "lucide-react";
+import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from "react";
+import { RefreshCw, Search, SlidersHorizontal, LayoutGrid, List, Plus, Trash2, Github, LogOut, Download, Printer } from "lucide-react";
 import { SetCard } from "./components/SetCard.jsx";
 import { AdModal } from "./components/AdModal.jsx";
 import { ChartSection } from "./components/Charts.jsx";
@@ -10,6 +10,12 @@ import { ManualEntryModal } from "./components/ManualEntryModal.jsx";
 import { GitHubTokenModal } from "./components/GitHubTokenModal.jsx";
 import { SoldModal } from "./components/SoldModal.jsx";
 import { SoldSetsModal } from "./components/SoldSetsModal.jsx";
+
+const ShippingLabelsModal = lazy(() =>
+  import("./components/ShippingLabelsModal.jsx").then((module) => ({
+    default: module.ShippingLabelsModal,
+  }))
+);
 
 const GH_TOKEN_KEY = "gh_access_token";
 
@@ -854,6 +860,7 @@ export default function App() {
   });
   const [sellTarget, setSellTarget] = useState(null); // set being logged as sold
   const [showSoldSets, setShowSoldSets] = useState(false);
+  const [showShippingLabels, setShowShippingLabels] = useState(false);
 
   const fetchData = useCallback((isRefresh = false) => {
     if (isRefresh) setSyncing(true);
@@ -1581,6 +1588,14 @@ export default function App() {
               Export
             </button>
 
+            <button
+              onClick={() => setShowShippingLabels(true)}
+              className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
+            >
+              <Printer size={13} />
+              Labels
+            </button>
+
             {/* GitHub token connect / disconnect */}
             {ghToken ? (
               <button
@@ -1914,6 +1929,12 @@ export default function App() {
           onClose={() => setShowTokenModal(false)}
           onConnect={handleGhConnect}
         />
+      )}
+
+      {showShippingLabels && (
+        <Suspense fallback={<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 text-white">Loading label tools…</div>}>
+          <ShippingLabelsModal onClose={() => setShowShippingLabels(false)} />
+        </Suspense>
       )}
     </div>
   );
