@@ -19,6 +19,9 @@ IMAGES_DIR = "public/images"
 DATA_JSON = "public/data.json"
 MANUAL_SETS_JSON = "public/manual_sets.json"
 MIN_SIZE = 2000  # bytes — BrickLink returns a 1×1 GIF for missing sets
+BL_OVERRIDES_JSON = "bl_item_overrides.json"
+BL_IMAGE_TYPE_CODES = {"SET": "SN", "GEAR": "GN"}
+BL_OVERRIDES = json.load(open(BL_OVERRIDES_JSON)) if os.path.exists(BL_OVERRIDES_JSON) else {}
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -46,10 +49,20 @@ def ensure_image_cached(set_id: str) -> str | None:
             seen[num] = f"images/{num}.{ext}"
             return seen[num]
 
-    for ext in ("png", "jpg"):
-        # BrickLink's image server requires the full item number (set_id),
-        # not just the numeric set number — a bare number 404s.
-        url = f"https://img.bricklink.com/ItemImage/SN/0/{set_id}.{ext}"
+    # Gear items (keychains, coins...) live under GN with no "-1" suffix, and
+    # sheet numbers that are alternates map to a different BrickLink item.
+    override = BL_OVERRIDES.get(set_id)
+    candidates = (
+        [(BL_IMAGE_TYPE_CODES.get(override["type"], "SN"), override["no"])]
+        if override
+        else [("SN", set_id), ("GN", num)]
+    )
+    urls = [
+        (f"https://img.bricklink.com/ItemImage/{code}/0/{item_no}.{ext}", ext)
+        for code, item_no in candidates
+        for ext in ("png", "jpg")
+    ]
+    for url, ext in urls:
         try:
             r = requests.get(url, headers=HEADERS, timeout=15)
             if r.status_code == 200 and len(r.content) > MIN_SIZE:

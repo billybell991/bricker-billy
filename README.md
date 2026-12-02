@@ -170,6 +170,13 @@ If Gemini rejects the model or key, ad copy is skipped for the rest of the run.
 Manual sets with an `entry_id` are always synced, even when the same set is in
 the Google Sheet.
 
+Prices come from BrickLink: the sheet number is tried as a set, then as gear
+(no `-1` suffix). Manual sets marked **Used** use the used price guide. If an item
+has no recent sales, the average of current listings is used. When the sheet uses
+an alternate number that BrickLink lists under a different item, add it to
+`bl_item_overrides.json` (e.g. `"6346109-1": {"type": "SET", "no": "5006293-1"}`).
+A $0 cost is treated as unknown: profit equals value and ROI is left at 0%.
+
 ---
 
 ## Google Sheet Column Mapping

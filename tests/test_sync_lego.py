@@ -87,5 +87,59 @@ class GeminiAdCopyTests(unittest.TestCase):
             self.assertEqual(model.return_value.generate_content.call_count, 1)
 
 
+class BrickLinkLookupTests(unittest.TestCase):
+    def setUp(self):
+        sync_lego._bl_resolved.clear()
+        self.addCleanup(sync_lego._bl_resolved.clear)
+
+    @staticmethod
+    def response(status, avg=0.0):
+        resp = Mock(status_code=status)
+        resp.json.return_value = {
+            "meta": {"code": 200},
+            "data": {"avg_price": str(avg), "unit_quantity": 3, "min_price": "1", "max_price": "9"},
+        }
+        return resp
+
+    def test_falls_back_to_gear_without_set_suffix(self):
+        responses = [self.response(404), self.response(200, 12.5)]
+        with patch.object(sync_lego.requests, "get", side_effect=responses) as get:
+            result = sync_lego.fetch_bl_price("5007403-1", None)
+
+        self.assertEqual(result["avg_price"], 12.5)
+        self.assertIn("/items/SET/5007403-1/price", get.call_args_list[0].args[0])
+        self.assertIn("/items/GEAR/5007403/price", get.call_args_list[1].args[0])
+
+    def test_uses_used_condition_and_stock_guide_when_no_recent_sales(self):
+        responses = [self.response(200, 0), self.response(200, 7.0)]
+        with patch.object(sync_lego.requests, "get", side_effect=responses) as get:
+            result = sync_lego.fetch_bl_price("66648-1", None, "U")
+
+        self.assertEqual(result["avg_price"], 7.0)
+        self.assertEqual(result["qty_sold"], 0)
+        self.assertIn("guide_type=stock", get.call_args_list[1].args[0])
+        self.assertIn("new_or_used=U", get.call_args_list[1].args[0])
+
+    def test_alias_override_uses_listed_bricklink_number(self):
+        with patch.dict(sync_lego.BL_OVERRIDES, {"6346109-1": {"type": "SET", "no": "5006293-1"}}):
+            with patch.object(sync_lego.requests, "get", return_value=self.response(200, 20)) as get:
+                sync_lego.fetch_bl_price("6346109-1", None)
+
+        self.assertIn("/items/SET/5006293-1/price", get.call_args.args[0])
+
+
+class ProfitTests(unittest.TestCase):
+    def test_zero_cost_profit_is_full_value_without_roi(self):
+        self.assertEqual(sync_lego.calc_profit_roi(0, 19.27), (0.0, 19.27))
+
+    def test_normal_cost_gives_roi(self):
+        roi, profit = sync_lego.calc_profit_roi(10, 15)
+        self.assertAlmostEqual(roi, 0.5)
+        self.assertEqual(profit, 5)
+
+    def test_no_value_gives_nothing(self):
+        self.assertEqual(sync_lego.calc_profit_roi(10, 0), (0.0, 0.0))
+
+
 if __name__ == "__main__":
     unittest.main()

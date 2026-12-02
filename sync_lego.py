@@ -41,6 +41,11 @@ CONSIDER_ROI = 0.20         # 20 % ROI threshold
 SLEEP_BETWEEN_CALLS = 1.2   # seconds — respect BrickLink rate limits
 OUTPUT_PATH = "public/data.json"
 MANUAL_SETS_PATH = "public/manual_sets.json"
+SET_META_PATH = "public/set_meta.json"
+# Maps a number used in the sheet (often LEGO's alternate item number) to the
+# item type/number BrickLink actually lists it under.
+BL_OVERRIDES_PATH = "bl_item_overrides.json"
+BL_IMAGE_TYPE_CODES = {"SET": "SN", "GEAR": "GN"}
 IMAGES_DIR = "public/images"
 IMAGE_EXTENSIONS = ("png", "jpg")
 MIN_IMAGE_SIZE_BYTES = 2000  # BrickLink serves a tiny 1×1 GIF for missing images
@@ -76,6 +81,16 @@ def parse_currency(value: str) -> float:
         return 0.0
 
 
+def calc_profit_roi(cost: float, current_value: float) -> tuple[float, float]:
+    """Returns (roi_fraction, profit). A $0 cost (unknown/free) gives profit = value
+    but no ROI, since a percentage over zero is meaningless."""
+    if current_value <= 0:
+        return 0.0, 0.0
+    profit = current_value - cost
+    roi = profit / cost if cost > 0 else 0.0
+    return roi, profit
+
+
 def sell_signal(roi: float, current_value: float) -> str:
     if roi >= STRONG_SELL_ROI and current_value >= STRONG_SELL_MIN_VALUE:
         return "Strong Sell"
@@ -83,6 +98,32 @@ def sell_signal(roi: float, current_value: float) -> str:
         return "Consider"
     else:
         return "Hold"
+
+
+def _load_json(path: str, default):
+    if not os.path.exists(path):
+        return default
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception as exc:
+        print(f"[json] Could not read {path}: {exc}")
+        return default
+
+
+BL_OVERRIDES = _load_json(BL_OVERRIDES_PATH, {})
+# set_id -> (item_type, item_no) once BrickLink confirmed the item
+_bl_resolved: dict[str, tuple[str, str]] = {}
+
+
+def bl_item_candidates(set_id: str) -> list[tuple[str, str]]:
+    """BrickLink (type, number) pairs to try. Gear items have no -1 suffix."""
+    if set_id in _bl_resolved:
+        return [_bl_resolved[set_id]]
+    override = BL_OVERRIDES.get(set_id)
+    if override:
+        return [(override["type"], override["no"])]
+    return [("SET", set_id), ("GEAR", set_id.split("-")[0])]
 
 
 def download_set_image(set_id: str) -> str:
@@ -107,17 +148,19 @@ def download_set_image(set_id: str) -> str:
             "Chrome/124.0.0.0 Safari/537.36"
         )
     }
-    for ext in IMAGE_EXTENSIONS:
-        url = f"https://img.bricklink.com/ItemImage/SN/0/{set_id}.{ext}"
-        local_path = os.path.join(IMAGES_DIR, f"{numeric}.{ext}")
-        try:
-            resp = requests.get(url, headers=headers, timeout=15)
-            if resp.status_code == 200 and len(resp.content) > MIN_IMAGE_SIZE_BYTES:
-                with open(local_path, "wb") as fh:
-                    fh.write(resp.content)
-                return f"images/{numeric}.{ext}"
-        except (requests.RequestException, OSError) as exc:
-            print(f"    [img] Failed to download {url}: {exc}")
+    for item_type, item_no in bl_item_candidates(set_id):
+        code = BL_IMAGE_TYPE_CODES.get(item_type, "SN")
+        for ext in IMAGE_EXTENSIONS:
+            url = f"https://img.bricklink.com/ItemImage/{code}/0/{item_no}.{ext}"
+            local_path = os.path.join(IMAGES_DIR, f"{numeric}.{ext}")
+            try:
+                resp = requests.get(url, headers=headers, timeout=15)
+                if resp.status_code == 200 and len(resp.content) > MIN_IMAGE_SIZE_BYTES:
+                    with open(local_path, "wb") as fh:
+                        fh.write(resp.content)
+                    return f"images/{numeric}.{ext}"
+            except (requests.RequestException, OSError) as exc:
+                print(f"    [img] Failed to download {url}: {exc}")
 
     # Both formats unavailable — keep the external URL as last resort
     print(f"    [img] Could not download image for {set_id}, using BrickLink URL")
@@ -168,34 +211,55 @@ def get_bricklink_auth() -> OAuth1:
     )
 
 
-def fetch_bl_price(set_id: str, auth: OAuth1) -> dict | None:
-    """
-    Fetch 6-month average sold price for a LEGO set from BrickLink.
-    Returns a dict with avg_price and qty_sold, or None on failure.
-    """
+def _bl_price_request(item_type: str, item_no: str, guide_type: str, condition: str, auth: OAuth1) -> dict | None:
+    """One price-guide call. Returns None when BrickLink has no such item (404)."""
     url = (
-        f"https://api.bricklink.com/api/store/v1/items/SET/{set_id}/price"
-        f"?guide_type={BL_GUIDE_TYPE}"
-        f"&new_or_used={BL_CONDITION}"
+        f"https://api.bricklink.com/api/store/v1/items/{item_type}/{item_no}/price"
+        f"?guide_type={guide_type}"
+        f"&new_or_used={condition}"
         f"&currency_code={BL_CURRENCY}"
         f"&region=north_america"
     )
-    try:
-        resp = requests.get(url, auth=auth, timeout=15)
-        resp.raise_for_status()
-        data = resp.json()
-        if data.get("meta", {}).get("code") != 200:
-            print(f"  [BL] Non-200 meta for {set_id}: {data.get('meta')}")
-            return None
-        price_data = data["data"]
-        avg_price = float(price_data.get("avg_price", 0) or 0)
-        qty_avg = int(price_data.get("unit_quantity", 0) or 0)
-        min_price = float(price_data.get("min_price", 0) or 0)
-        max_price = float(price_data.get("max_price", 0) or 0)
-        return {"avg_price": avg_price, "qty_sold": qty_avg, "min_price": min_price, "max_price": max_price}
-    except Exception as exc:
-        print(f"  [BL] Error fetching {set_id}: {exc}")
+    resp = requests.get(url, auth=auth, timeout=15)
+    if resp.status_code == 404:
         return None
+    resp.raise_for_status()
+    data = resp.json()
+    if data.get("meta", {}).get("code") != 200:
+        print(f"  [BL] Non-200 meta for {item_type} {item_no}: {data.get('meta')}")
+        return {"avg_price": 0.0, "qty_sold": 0, "min_price": 0.0, "max_price": 0.0}
+    price_data = data["data"]
+    return {
+        "avg_price": float(price_data.get("avg_price", 0) or 0),
+        "qty_sold": int(price_data.get("unit_quantity", 0) or 0),
+        "min_price": float(price_data.get("min_price", 0) or 0),
+        "max_price": float(price_data.get("max_price", 0) or 0),
+    }
+
+
+def fetch_bl_price(set_id: str, auth: OAuth1, condition: str = BL_CONDITION) -> dict | None:
+    """
+    Fetch the 6-month average sold price (N = new, U = used) from BrickLink.
+    Tries the sheet's number as a set, then as gear, honouring BL_OVERRIDES.
+    If a found item has no recent sales, falls back to the average of current
+    listings (qty_sold stays 0). Returns None when nothing usable is found.
+    """
+    for item_type, item_no in bl_item_candidates(set_id):
+        try:
+            for guide_type in (BL_GUIDE_TYPE, "stock"):
+                result = _bl_price_request(item_type, item_no, guide_type, condition, auth)
+                if result is None:
+                    print(f"  [BL] {item_type} {item_no} not found for {set_id}")
+                    break
+                if result["avg_price"] > 0:
+                    if guide_type != BL_GUIDE_TYPE:
+                        result["qty_sold"] = 0
+                    _bl_resolved[set_id] = (item_type, item_no)
+                    return result
+        except Exception as exc:
+            print(f"  [BL] Error fetching {item_type} {item_no} for {set_id}: {exc}")
+            return None
+    return None
 
 
 # ── BrickEconomy fallback (web scrape) ────────────────────────────────────────
@@ -432,12 +496,7 @@ def main():
             print(f"    [!] No BrickLink data for {set_id}, marking as No Data")
 
         # 5. Calculate ROI
-        roi = 0.0
-        profit = 0.0
-        if cost > 0 and current_value > 0:
-            roi = (current_value - cost) / cost
-            profit = current_value - cost
-
+        roi, profit = calc_profit_roi(cost, current_value)
         # 6. Determine sell signal
         signal = sell_signal(roi, current_value) if has_bl_data else "No Data"
 
@@ -475,6 +534,7 @@ def main():
     for s in sets:
         sheet_meta.setdefault(s["set_id"], (s["name"], s["theme"]))
     manual_file_entries = get_manual_sets()
+    set_meta = _load_json(SET_META_PATH, {})
     if manual_file_entries:
         print(f"\nProcessing {len(manual_file_entries)} manual set(s) from {MANUAL_SETS_PATH}...")
     for ms in manual_file_entries:
@@ -503,10 +563,17 @@ def main():
         if qty_owned < 1:
             qty_owned = 1
         notes = str(ms.get("notes", "")).strip()
+        # A condition changed on the dashboard (set_meta.json) wins over the one
+        # saved when the set was added.
+        entry_key = f"{entry_id}_manual" if entry_id else f"{set_id}_manual"
+        condition = str(
+            (set_meta.get(entry_key) or {}).get("condition") or ms.get("condition") or "new"
+        ).strip().lower()
+        bl_condition = "U" if condition == "used" else BL_CONDITION
 
-        print(f"  Processing manual {set_id} ({name}, qty {qty_owned})...")
+        print(f"  Processing manual {set_id} ({name}, {condition}, qty {qty_owned})...")
 
-        bl_data = fetch_bl_price(set_id, bl_auth)
+        bl_data = fetch_bl_price(set_id, bl_auth, bl_condition)
         time.sleep(SLEEP_BETWEEN_CALLS)
 
         unit_value = 0.0
@@ -554,11 +621,7 @@ def main():
         if cost <= 0 and unit_cost > 0:
             cost = round(unit_cost * qty_owned, 2)
 
-        roi = 0.0
-        profit = 0.0
-        if cost > 0 and current_value > 0:
-            roi = (current_value - cost) / cost
-            profit = current_value - cost
+        roi, profit = calc_profit_roi(cost, current_value)
 
         signal = sell_signal(roi, current_value) if has_data else "No Data"
 
@@ -586,6 +649,7 @@ def main():
             "bl_max_price": round(max_price, 2),
             "selling_on": str(ms.get("selling_on", "")).strip(),
             "notes": notes,
+            "condition": condition,
             "image_url": download_set_image(set_id),
             "ad_copy": ad_copy,
             "last_updated": datetime.now(timezone.utc).isoformat(),
