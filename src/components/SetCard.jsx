@@ -74,7 +74,7 @@ export function SetCard({ set, onAdClick, onListingChange, onMetaChange, onSell 
           }}
         />
         {/* Signal badge top-right */}
-        <div className="absolute top-3 right-3 z-20">
+        <div className="absolute top-3 right-3 z-20 rounded-full bg-slate-900/90 shadow-lg">
           <SignalBadge signal={set.signal} />
         </div>
         {/* Quantity badge top-left */}

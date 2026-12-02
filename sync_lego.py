@@ -25,6 +25,7 @@ import gspread
 import google.generativeai as genai
 import requests
 from bs4 import BeautifulSoup
+from google.api_core import exceptions as google_exceptions
 from google.oauth2.service_account import Credentials
 from requests_oauthlib import OAuth1
 
@@ -144,8 +145,16 @@ def get_sheet_rows() -> list[list]:
     creds = Credentials.from_service_account_info(sa_info, scopes=scopes)
     client = gspread.authorize(creds)
     spreadsheet_id = os.environ["SPREADSHEET_ID"]
-    sheet = client.open_by_key(spreadsheet_id).worksheet(SHEET_TAB)
-    return sheet.get_all_values()
+    for attempt in range(4):
+        try:
+            sheet = client.open_by_key(spreadsheet_id).worksheet(SHEET_TAB)
+            return sheet.get_all_values()
+        except gspread.exceptions.APIError as exc:
+            if exc.response.status_code not in (500, 502, 503, 504) or attempt == 3:
+                raise
+            delay = 2 ** (attempt + 1)
+            print(f"Google Sheets returned HTTP {exc.response.status_code}; retrying in {delay}s.")
+            time.sleep(delay)
 
 
 # ── BrickLink API ─────────────────────────────────────────────────────────────
@@ -296,8 +305,17 @@ def fetch_brickeconomy(set_id: str) -> dict | None:
 
 # ── Gemini AI ad copy ─────────────────────────────────────────────────────────
 
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+# Set once Gemini rejects the model or key, so one bad config doesn't cost a
+# slow failing request for every set.
+_gemini_unavailable = False
+
+
 def generate_ad_copy(set_name: str, set_id: str, current_value: float, cost: float) -> str:
     """Call Gemini to generate a Facebook Marketplace ad."""
+    global _gemini_unavailable
+    if _gemini_unavailable:
+        return ""
     prompt = (
         f"Write a Facebook Marketplace listing description for the LEGO set "
         f'"{set_name}" (Set #{set_id.split("-")[0]}). '
@@ -309,7 +327,7 @@ def generate_ad_copy(set_name: str, set_id: str, current_value: float, cost: flo
     )
     try:
         genai.configure(api_key=os.environ["GEMINI_API_KEY"])
-        model = genai.GenerativeModel("gemini-2.0-flash")
+        model = genai.GenerativeModel(GEMINI_MODEL)
         response = model.generate_content(prompt)
         text = response.text.strip()
         valuation_pattern = re.compile(
@@ -332,6 +350,14 @@ def generate_ad_copy(set_name: str, set_id: str, current_value: float, cost: flo
         return f"{title}\n\n{cleaned_body}" if cleaned_body else title
     except Exception as exc:
         print(f"  [Gemini] Error generating ad for {set_name}: {type(exc).__name__}: {exc}")
+        if isinstance(exc, (
+            google_exceptions.NotFound,
+            google_exceptions.InvalidArgument,
+            google_exceptions.PermissionDenied,
+            google_exceptions.Unauthenticated,
+        )):
+            _gemini_unavailable = True
+            print("  [Gemini] Disabling ad copy for the rest of this run.")
         return ""
 
 
@@ -445,6 +471,9 @@ def main():
 
     # 7b. Process manual sets from manual_sets.json (sets not in the Google Sheet)
     sheet_set_ids = {s["set_id"] for s in sets}
+    sheet_meta = {}
+    for s in sets:
+        sheet_meta.setdefault(s["set_id"], (s["name"], s["theme"]))
     manual_file_entries = get_manual_sets()
     if manual_file_entries:
         print(f"\nProcessing {len(manual_file_entries)} manual set(s) from {MANUAL_SETS_PATH}...")
@@ -453,18 +482,26 @@ def main():
         if not raw_set_number:
             continue
         set_id = normalize_set_id(raw_set_number)
-        if set_id in sheet_set_ids:
+        entry_id = str(ms.get("entry_id", "")).strip()
+        # Per-copy entries (with entry_id) are separate physical copies, so they
+        # are processed even when the sheet already has the same set_id.
+        if not entry_id and set_id in sheet_set_ids:
             print(f"  Skipping {set_id} — already present from Google Sheet.")
             continue
 
         name = str(ms.get("name", f"Set {raw_set_number}")).strip()
         theme = str(ms.get("theme", "")).strip()
+        if set_id in sheet_meta:
+            sheet_name, sheet_theme = sheet_meta[set_id]
+            if name.lower().startswith("set ") and sheet_name and not sheet_name.lower().startswith("set "):
+                name = sheet_name
+            if not theme:
+                theme = sheet_theme
         cost = parse_currency(ms.get("cost", 0))
         unit_cost = parse_currency(ms.get("unit_cost", ms.get("cost", 0)))
         qty_owned = int(ms.get("qty_owned", 1) or 1)
         if qty_owned < 1:
             qty_owned = 1
-        entry_id = str(ms.get("entry_id", "")).strip()
         notes = str(ms.get("notes", "")).strip()
 
         print(f"  Processing manual {set_id} ({name}, qty {qty_owned})...")

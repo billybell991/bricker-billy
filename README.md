@@ -161,6 +161,15 @@ python sync_lego.py
 
 Or trigger it via **Actions → Daily LEGO Sync → Run workflow** in GitHub.
 
+Temporary Google Sheets HTTP 500, 502, 503, and 504 errors are retried up to
+three times. Other errors and failures after the final attempt stop the sync.
+If the logs report `API_KEY_INVALID` for Gemini, update the `GEMINI_API_KEY`
+Actions secret with a valid Google AI Studio key. The model defaults to
+`gemini-3.8-flash`; override it with the `GEMINI_MODEL` environment variable.
+If Gemini rejects the model or key, ad copy is skipped for the rest of the run.
+Manual sets with an `entry_id` are always synced, even when the same set is in
+the Google Sheet.
+
 ---
 
 ## Google Sheet Column Mapping
