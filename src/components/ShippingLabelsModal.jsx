@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
 import { FileUp, Printer, RotateCw, X } from "lucide-react";
 
@@ -270,8 +271,36 @@ export function ShippingLabelsModal({ onClose }) {
   };
 
   const addressLines = address.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const addressLabelContent = (
+    <div className="w-full">
+      <div className="shipping-address-lines">
+        {addressLines.map((line, index) => (
+          <p key={`${index}-${line}`}>{line}</p>
+        ))}
+        {addressLines.length === 0 && <p className="text-gray-400">Address preview</p>}
+      </div>
+      {orderNumber.trim() && (
+        <p className="shipping-order-line mt-4 text-xs font-semibold">BrickLink Order #{orderNumber.trim()}</p>
+      )}
+    </div>
+  );
+
+  // Printing happens from a sibling of the app root so the dashboard can be removed from the print layout entirely.
+  const printRoot = createPortal(
+    <div className="shipping-label-print-root" aria-hidden="true">
+      <style>{`@page { size: ${activeTab === "address" ? "6in 4in" : "4in 6in"}; margin: 0; }`}</style>
+      {activeTab === "address" ? (
+        <div className="shipping-label-print">{addressLabelContent}</div>
+      ) : (
+        <canvas ref={printCanvasRef} className="shipping-label-pdf-print" />
+      )}
+    </div>,
+    document.body
+  );
 
   return (
+    <>
+    {printRoot}
     <div
       className="shipping-label-modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
       onClick={(event) => event.target === event.currentTarget && onClose()}
@@ -334,18 +363,8 @@ export function ShippingLabelsModal({ onClose }) {
             </div>
 
             <div className="flex flex-col items-center gap-4">
-              <div className="shipping-label-print bg-white text-black shadow-xl" aria-label="6 by 4 inch landscape address label preview">
-                <div className="w-full">
-                  <div className="shipping-address-lines">
-                    {addressLines.map((line, index) => (
-                      <p key={`${index}-${line}`}>{line}</p>
-                    ))}
-                    {addressLines.length === 0 && <p className="text-gray-400">Address preview</p>}
-                  </div>
-                  {orderNumber.trim() && (
-                    <p className="shipping-order-line mt-4 text-xs font-semibold">BrickLink Order #{orderNumber.trim()}</p>
-                  )}
-                </div>
+              <div className="shipping-label-preview bg-white text-black shadow-xl" aria-label="6 by 4 inch landscape address label preview">
+                {addressLabelContent}
               </div>
               <button
                 onClick={() => window.print()}
@@ -436,11 +455,11 @@ export function ShippingLabelsModal({ onClose }) {
                 </div>
               </div>
             )}
-            <canvas ref={printCanvasRef} className="shipping-label-pdf-print" aria-hidden="true" />
             {error && <p role="alert" className="mt-4 text-sm text-red-300 bg-red-500/10 border border-red-500/20 rounded-lg p-3">{error}</p>}
           </div>
         )}
       </div>
     </div>
+    </>
   );
 }
