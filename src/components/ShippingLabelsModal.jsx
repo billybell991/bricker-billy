@@ -328,10 +328,11 @@ export function ShippingLabelsModal({ onClose }) {
     setSaving(true);
     setError("");
     try {
-      const outputScale = 300 / 72;
       const canvas = printCanvasRef.current;
       canvas.width = 1200;
       canvas.height = 1800;
+      // Scale so the crop box (in PDF points) exactly fills the label canvas, whatever its size.
+      const outputScale = canvas.width / (crop.width / pageSize.scale);
       const viewport = pdfPage.getViewport({ scale: outputScale, rotation: pageSize.rotation });
       const task = pdfPage.render({
         canvasContext: canvas.getContext("2d"),
