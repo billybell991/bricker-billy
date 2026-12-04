@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
 import { FileUp, Printer, RotateCw, X } from "lucide-react";
+import logoUrl from "../assets/bricker-billy-logo.png";
 
 GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
@@ -18,6 +19,88 @@ const CROP_HANDLES = [
   { position: "sw", className: "left-0 bottom-0 cursor-nesw-resize" },
   { position: "se", className: "right-0 bottom-0 cursor-nwse-resize" },
 ];
+
+// Address label border geometry, in hundredths of an inch (the SVG viewBox is the 6 × 4 in label).
+const BRICK_LENGTH = 44;
+const BRICK_DEPTH = 22;
+const BRICK_GAP = 4;
+const BRICK_INSET = 4;
+const ADDRESS_MAX_PT = 24;
+const ADDRESS_MIN_PT = 12;
+
+function brickOffsets(span) {
+  const count = Math.floor((span + BRICK_GAP) / (BRICK_LENGTH + BRICK_GAP));
+  const used = count * BRICK_LENGTH + (count - 1) * BRICK_GAP;
+  return Array.from({ length: count }, (_, i) => (span - used) / 2 + i * (BRICK_LENGTH + BRICK_GAP));
+}
+
+// Each brick is drawn studs-up at the origin, then rotated so its studs face outward.
+const BRICK_TRANSFORMS = (() => {
+  const far = BRICK_INSET + BRICK_DEPTH + BRICK_GAP;
+  const transforms = [];
+  for (const x of brickOffsets(600)) {
+    transforms.push(`translate(${x} ${BRICK_INSET})`);
+    transforms.push(`translate(${x + BRICK_LENGTH} ${400 - BRICK_INSET}) rotate(180)`);
+  }
+  for (const y of brickOffsets(400 - 2 * far)) {
+    transforms.push(`translate(${BRICK_INSET} ${far + y + BRICK_LENGTH}) rotate(-90)`);
+    transforms.push(`translate(${600 - BRICK_INSET} ${far + y}) rotate(90)`);
+  }
+  return transforms;
+})();
+
+function BrickBorder() {
+  return (
+    <svg className="shipping-label-border" viewBox="0 0 600 400" aria-hidden="true">
+      <g fill="white" stroke="black" strokeWidth="2.5" strokeLinejoin="round">
+        {BRICK_TRANSFORMS.map((transform) => (
+          <g key={transform} transform={transform}>
+            <rect x="7" y="1.5" width="11" height="6" rx="1.5" />
+            <rect x="26" y="1.5" width="11" height="6" rx="1.5" />
+            <rect x="1.5" y="6" width="41" height="14.5" rx="2" />
+          </g>
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+function AddressLabel({ lines, orderNumber }) {
+  const labelRef = useRef(null);
+  const textRef = useRef(null);
+  const linesKey = lines.join("\n");
+
+  // Shrink the address until it fits inside the brick border.
+  useLayoutEffect(() => {
+    const label = labelRef.current;
+    const text = textRef.current;
+    if (!label || !text) return;
+    const style = getComputedStyle(label);
+    const available = label.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    let size = ADDRESS_MAX_PT;
+    label.style.setProperty("--address-size", `${size}pt`);
+    while (size > ADDRESS_MIN_PT && text.offsetHeight > available) {
+      size -= 1;
+      label.style.setProperty("--address-size", `${size}pt`);
+    }
+  }, [linesKey, orderNumber]);
+
+  return (
+    <div className="shipping-label" ref={labelRef}>
+      <BrickBorder />
+      <img className="shipping-label-logo" src={logoUrl} alt="Bricker Billy LEGO Store" />
+      <div className="shipping-label-text" ref={textRef}>
+        <div className="shipping-address-lines">
+          {lines.map((line, index) => (
+            <p key={`${index}-${line}`}>{line}</p>
+          ))}
+          {lines.length === 0 && <p className="text-gray-400">Address preview</p>}
+        </div>
+        {orderNumber && <p className="shipping-order-line">BrickLink Order #{orderNumber}</p>}
+      </div>
+    </div>
+  );
+}
 
 function makeInitialCrop(width, height) {
   const cropHeight = Math.min(height * 0.6, width / LABEL_ASPECT);
@@ -271,26 +354,14 @@ export function ShippingLabelsModal({ onClose }) {
   };
 
   const addressLines = address.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  const addressLabelContent = (
-    <div className="w-full">
-      <div className="shipping-address-lines">
-        {addressLines.map((line, index) => (
-          <p key={`${index}-${line}`}>{line}</p>
-        ))}
-        {addressLines.length === 0 && <p className="text-gray-400">Address preview</p>}
-      </div>
-      {orderNumber.trim() && (
-        <p className="shipping-order-line mt-4 text-xs font-semibold">BrickLink Order #{orderNumber.trim()}</p>
-      )}
-    </div>
-  );
+  const addressLabel = <AddressLabel lines={addressLines} orderNumber={orderNumber.trim()} />;
 
   // Printing happens from a sibling of the app root so the dashboard can be removed from the print layout entirely.
   const printRoot = createPortal(
     <div className="shipping-label-print-root" aria-hidden="true">
       <style>{`@page { size: ${activeTab === "address" ? "6in 4in" : "4in 6in"}; margin: 0; }`}</style>
       {activeTab === "address" ? (
-        <div className="shipping-label-print">{addressLabelContent}</div>
+        addressLabel
       ) : (
         <canvas ref={printCanvasRef} className="shipping-label-pdf-print" />
       )}
@@ -363,8 +434,8 @@ export function ShippingLabelsModal({ onClose }) {
             </div>
 
             <div className="flex flex-col items-center gap-4">
-              <div className="shipping-label-preview bg-white text-black shadow-xl" aria-label="6 by 4 inch landscape address label preview">
-                {addressLabelContent}
+              <div className="shipping-label-preview shadow-xl" aria-label="6 by 4 inch landscape address label preview">
+                {addressLabel}
               </div>
               <button
                 onClick={() => window.print()}
