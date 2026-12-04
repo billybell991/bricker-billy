@@ -33,6 +33,14 @@ async function callGemini(apiKey, set) {
     `Make the very first line a title formatted exactly like this: "LEGO ${set.theme} - ${set.name} (${set.set_number})". ` +
     `Focus on what the set is and why someone might like building or displaying it. ` +
     `Keep it conversational, clear, and under 200 words. Avoid hype and salesy language. ` +
+    `Facts about this specific copy: it is being sold ${set.condition === "used" ? "USED" : "NEW"}. ` +
+    `State this condition plainly (the word "${set.condition === "used" ? "used" : "new"}") in the first sentence after the title, ` +
+    `and do not describe it as ${set.condition === "used" ? "new, sealed, or unopened" : "used, pre-owned, or previously built"}.` +
+    `${set.notes?.trim() ? ` Seller notes: "${set.notes.trim()}".` : ""} ` +
+    `Use ONLY these facts about the copy. Do NOT invent or assume anything else about it: ` +
+    `whether the box, instructions, or all pieces are included, whether it has been built, displayed, or stored, ` +
+    `its wear or condition details, pickup, shipping, or delivery options. ` +
+    `Only describe the set itself in general terms, plus the facts above. ` +
     `Do NOT use any emojis. Do NOT include any hashtags. ` +
     `Do NOT mention price, value, worth, investment potential, resale value, ROI, or profit in any form. ` +
     `Do NOT include currency symbols or dollar amounts.`;

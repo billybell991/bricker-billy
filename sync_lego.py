@@ -375,7 +375,14 @@ GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 _gemini_unavailable = False
 
 
-def generate_ad_copy(set_name: str, set_id: str, current_value: float, cost: float) -> str:
+def generate_ad_copy(
+    set_name: str,
+    set_id: str,
+    current_value: float,
+    cost: float,
+    condition: str = "new",
+    notes: str = "",
+) -> str:
     """Call Gemini to generate a Facebook Marketplace ad."""
     global _gemini_unavailable
     if _gemini_unavailable:
@@ -385,6 +392,13 @@ def generate_ad_copy(set_name: str, set_id: str, current_value: float, cost: flo
         f'"{set_name}" (Set #{set_id.split("-")[0]}). '
         f"Use a normal, straightforward, conversational tone and keep it under 200 words. "
         f"Focus on what the set is and why someone may enjoy building or displaying it. "
+        f"Facts about this specific copy: it is being sold {'USED' if condition == 'used' else 'NEW'}. "
+        f"State this condition plainly (the word \"{'used' if condition == 'used' else 'new'}\") in the first sentence, "
+        f"and do not describe it as {'new, sealed, or unopened' if condition == 'used' else 'used, pre-owned, or previously built'}."
+        + (f' Seller notes: "{notes.strip()}".' if notes and notes.strip() else "")
+        + " Use ONLY these facts about the copy. Do NOT invent or assume anything else about it: "
+        "whether the box, instructions, or all pieces are included, whether it has been built, "
+        "displayed, or stored, its wear or condition details, pickup, shipping, or delivery options. "
         f"Do not use hype, exaggerated claims, emojis, or hashtags. "
         f"Do NOT mention price, value, worth, investment potential, resale value, ROI, or profit in any form. "
         f"Do NOT include currency symbols or dollar amounts."
@@ -628,7 +642,7 @@ def main():
         ad_copy = ""
         if has_data and current_value > 0:
             print(f"    [Gemini] Generating ad copy for {name}...")
-            ad_copy = generate_ad_copy(name, set_id, current_value, cost)
+            ad_copy = generate_ad_copy(name, set_id, current_value, cost, condition, notes)
             time.sleep(SLEEP_BETWEEN_CALLS)
 
         sets.append({
