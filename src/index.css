@@ -41,16 +41,16 @@
   animation: fade-in 0.15s ease-out forwards;
 }
 
-/* The address label is laid out at its real 6 × 4 in size; the on-screen preview scales it down. */
+/* The address label is laid out at its real 150 × 100 mm size (what "4 × 6" thermal labels actually are); the on-screen preview scales it down. */
 .shipping-label {
   box-sizing: border-box;
   position: relative;
-  width: 6in;
-  height: 4in;
-  padding: 0.38in 0.4in;
+  width: 150mm;
+  height: 100mm;
+  padding: 10mm 10.5mm;
   display: flex;
   align-items: center;
-  gap: 0.18in;
+  gap: 4.5mm;
   overflow: hidden;
   background: white;
   color: black;
@@ -68,7 +68,7 @@
   position: relative;
   flex: none;
   align-self: flex-start;
-  width: 1.2in;
+  width: 30mm;
   height: auto;
 }
 
@@ -83,10 +83,12 @@
   width: 372px;
   height: 248px;
   overflow: hidden;
+  background: white;
 }
 
 .shipping-label-preview .shipping-label {
-  transform: scale(0.6458);
+  /* 372px / 150mm (566.93px) */
+  transform: scale(0.6562);
   transform-origin: 0 0;
 }
 
@@ -98,7 +100,7 @@
 }
 
 .shipping-order-line {
-  margin-top: 0.15in;
+  margin-top: 4mm;
   font-size: 13pt;
   font-weight: 700;
 }
@@ -131,13 +133,13 @@
 
   /* A hair under the page height so rounding never spills onto a blank second label */
   .shipping-label-print-root .shipping-label {
-    height: 3.98in;
+    height: 99.5mm;
   }
 
   .shipping-label-pdf-print {
     display: block;
-    width: 4in;
-    height: 5.98in;
+    width: 100mm;
+    height: 149.5mm;
   }
 }
 

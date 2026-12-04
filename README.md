@@ -148,7 +148,7 @@ jobs:
 - **Sold sets** are persisted to `public/sold_sets.json` in the repo (requires GitHub token on the device where you mark sold) so sold cards stay hidden and visible in the Sold modal across devices after the next deploy
 - **Duplicate set entries** are kept separate (each copy of the same set treated independently)
 - **Personal notes** that look like single names (e.g., "Ben") are stripped from `data.json` before it's committed
-- **Shipping labels** can be printed from a pasted address (6 × 4 in landscape) or rotated, adjusted, and printed directly from a shipping PDF (4 × 6 in portrait); PDF processing stays in the browser and uses only the first page
+- **Shipping labels** can be printed from a pasted address (landscape, with logo and brick border) or rotated, adjusted, and printed directly from a shipping PDF (portrait); labels are sized for 100 × 150 mm (4 × 6) thermal stock, PDF processing stays in the browser, and only the first page is used
 
 ---
 

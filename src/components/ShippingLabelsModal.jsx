@@ -20,11 +20,12 @@ const CROP_HANDLES = [
   { position: "se", className: "right-0 bottom-0 cursor-nwse-resize" },
 ];
 
-// Address label border geometry, in hundredths of an inch (the SVG viewBox is the 6 × 4 in label).
+// Address label border geometry in SVG units: the 600 × 400 viewBox spans the 150 × 100 mm label (1 unit = 0.25 mm).
 const BRICK_LENGTH = 44;
 const BRICK_DEPTH = 22;
 const BRICK_GAP = 4;
-const BRICK_INSET = 4;
+// Keeps the outward-facing studs clear of the thermal printer's unprintable edge.
+const BRICK_INSET = 10;
 const ADDRESS_MAX_PT = 24;
 const ADDRESS_MIN_PT = 12;
 
@@ -359,7 +360,7 @@ export function ShippingLabelsModal({ onClose }) {
   // Printing happens from a sibling of the app root so the dashboard can be removed from the print layout entirely.
   const printRoot = createPortal(
     <div className="shipping-label-print-root" aria-hidden="true">
-      <style>{`@page { size: ${activeTab === "address" ? "6in 4in" : "4in 6in"}; margin: 0; }`}</style>
+      <style>{`@page { size: ${activeTab === "address" ? "150mm 100mm" : "100mm 150mm"}; margin: 0; }`}</style>
       {activeTab === "address" ? (
         addressLabel
       ) : (
@@ -380,7 +381,7 @@ export function ShippingLabelsModal({ onClose }) {
         <div className="shipping-label-controls flex items-center justify-between px-6 py-4 border-b border-white/10">
           <div>
             <h2 className="text-lg font-black text-white">Shipping Labels</h2>
-            <p className="text-xs text-slate-400">Address labels print landscape (6 × 4 in); shipping PDFs are cropped portrait (4 × 6 in).</p>
+            <p className="text-xs text-slate-400">Labels are 4 × 6 (100 × 150 mm): address labels print landscape; shipping PDFs are cropped portrait.</p>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-white" aria-label="Close shipping labels">
             <X size={18} />
@@ -430,11 +431,11 @@ export function ShippingLabelsModal({ onClose }) {
                   className="w-full bg-lego-accent/30 border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-lego-blue resize-y"
                 />
               </div>
-              <p className="text-xs text-slate-500">The address label is landscape. Choose 6 × 4 in paper in your printer settings.</p>
+              <p className="text-xs text-slate-500">The address label is landscape. Choose 100 × 150 mm paper in your printer settings.</p>
             </div>
 
             <div className="flex flex-col items-center gap-4">
-              <div className="shipping-label-preview shadow-xl" aria-label="6 by 4 inch landscape address label preview">
+              <div className="shipping-label-preview shadow-xl" aria-label="150 by 100 millimetre landscape address label preview">
                 {addressLabel}
               </div>
               <button
@@ -485,7 +486,7 @@ export function ShippingLabelsModal({ onClose }) {
               )}
             </div>
             <p className="shipping-label-controls text-xs text-slate-500 mb-4">
-              Drag the crop box to move it; drag a corner to resize. Rotate the page if needed. The selection is fitted to 4 × 6 in when printed.
+              Drag the crop box to move it; drag a corner to resize. Rotate the page if needed. The selection is fitted to 100 × 150 mm when printed.
             </p>
             {loading && <p className="text-sm text-slate-400 py-8 text-center">Opening PDF…</p>}
             {!loading && !pdfPage && !error && (
