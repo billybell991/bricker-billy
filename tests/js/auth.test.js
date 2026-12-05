@@ -70,7 +70,10 @@ describe("Google sign-in", () => {
     const env = makeEnv();
     const resp = await signIn(env, await googleToken());
     expect(resp.status).toBe(200);
-    expect(resp.headers.get("Set-Cookie")).toMatch(/^session=.+HttpOnly.+Secure/);
+    // headers.get joins multiple Set-Cookie values; check both the session and the sign-in marker
+    const cookies = resp.headers.getSetCookie();
+    expect(cookies.find((c) => c.startsWith("session="))).toMatch(/HttpOnly.+Secure/);
+    expect(cookies.find((c) => c.startsWith("known=1"))).toMatch(/HttpOnly.+Secure/);
     const events = [...env.DASHBOARD_KV.store.entries()].filter(([k]) => k.startsWith("event:"));
     expect(events).toHaveLength(1);
     expect(JSON.parse(events[0][1])).toMatchObject({ type: "login", email: OWNER });
@@ -107,44 +110,68 @@ describe("Google sign-in", () => {
 });
 
 describe("access gate", () => {
-  const run = async (path, cookie, env = makeEnv()) => {
-    const request = new Request(`https://dash.example${path}`, { headers: cookie ? { Cookie: cookie } : {} });
+  const run = async (path, cookie, env = makeEnv(), headers = {}) => {
+    const request = new Request(`https://dash.example${path}`, { headers: { ...(cookie ? { Cookie: cookie } : {}), ...headers } });
     const next = vi.fn(async () => new Response("asset"));
     const resp = await gate({ request, env, next, data: {} });
     return { resp, served: next.mock.calls.length > 0 };
   };
 
-  it("serves only the page shell without a session", async () => {
-    for (const path of ["/", "/index.html", "/assets/index-abc.js", "/api/auth/config"]) {
+  it("serves only the sign-in page and sign-in API without a session", async () => {
+    for (const path of ["/login", "/login.html", "/api/auth/config", "/api/auth/google"]) {
       expect((await run(path)).served, path).toBe(true);
     }
   });
 
-  it("returns 401 for the data files, images and the API without a session", async () => {
-    for (const path of ["/data.json", "/manual_sets.json", "/used_parts.json", "/images/75877.png", "/api/me", "/anything-new.json"]) {
+  it("answers a plain 404 to strangers for the app, data files, images and the API", async () => {
+    for (const path of ["/", "/index.html", "/assets/index-abc.js", "/zombie-cap.jpg", "/data.json", "/manual_sets.json", "/used_parts.json", "/images/75877.png", "/api/me", "/api/admin/usage", "/anything-new.json"]) {
       const { resp, served } = await run(path);
-      expect(resp.status, path).toBe(401);
+      expect(resp.status, path).toBe(404);
       expect(served, path).toBe(false);
     }
+    // even a browser navigation gets a 404, not a hint that a sign-in page exists
+    expect((await run("/", undefined, makeEnv(), { Accept: "text/html" })).resp.status).toBe(404);
   });
 
-  it("serves private files to the signed-in owner, uncached by shared caches", async () => {
+  it("sends a returning browser (marker cookie, expired session) to the sign-in page, but never grants access", async () => {
+    const { resp, served } = await run("/", "known=1", makeEnv(), { Accept: "text/html" });
+    expect(resp.status).toBe(302);
+    expect(resp.headers.get("Location")).toBe("/login");
+    expect(served).toBe(false);
+    // the marker alone doesn't unlock data, and non-page requests still 404
+    expect((await run("/data.json", "known=1", makeEnv(), { Accept: "application/json" })).resp.status).toBe(404);
+    expect((await run("/api/me", "known=1")).resp.status).toBe(404);
+  });
+
+  it("serves the app and private files to the signed-in owner, uncached by shared caches", async () => {
     const env = makeEnv();
-    const { resp, served } = await run("/data.json", await sessionFor(env, OWNER), env);
-    expect(served).toBe(true);
-    expect(resp.headers.get("Cache-Control")).toBe("private, no-cache");
+    for (const path of ["/", "/data.json"]) {
+      const { resp, served } = await run(path, await sessionFor(env, OWNER), env);
+      expect(served, path).toBe(true);
+      expect(resp.headers.get("Cache-Control"), path).toBe("private, no-cache");
+    }
   });
 
   it("rejects a valid session for an account that is no longer on the allowlist", async () => {
     const env = makeEnv();
     const cookie = await sessionFor(env, "former@example.com");
-    expect((await run("/data.json", cookie, env)).resp.status).toBe(401);
+    expect((await run("/data.json", cookie, env)).resp.status).toBe(404);
   });
 
   it("rejects a session signed with a different secret or tampered with", async () => {
     const cookie = await sessionFor(makeEnv({ SESSION_SECRET: "y".repeat(40) }), OWNER);
-    expect((await run("/data.json", cookie)).resp.status).toBe(401);
-    expect((await run("/data.json", `${await sessionFor(makeEnv(), OWNER)}x`)).resp.status).toBe(401);
+    expect((await run("/data.json", cookie)).resp.status).toBe(404);
+    expect((await run("/data.json", `${await sessionFor(makeEnv(), OWNER)}x`)).resp.status).toBe(404);
+  });
+
+  it("blocks cross-site writes from a signed-in session", async () => {
+    const env = makeEnv();
+    const request = new Request("https://dash.example/api/progress", {
+      method: "POST",
+      headers: { Cookie: await sessionFor(env, OWNER), Origin: "https://evil.example" },
+    });
+    const resp = await gate({ request, env, next: async () => new Response("ok"), data: {} });
+    expect(resp.status).toBe(403);
   });
 
   it("refuses to sign sessions with a weak secret", async () => {

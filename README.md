@@ -101,8 +101,11 @@ You can disconnect at any time with the same button (turns green when connected)
 The dashboard is hosted on **Cloudflare Pages** at `https://bricker-billy.pages.dev` (project `bricker-billy`).
 Cloudflare Pages Functions in `functions/` guard it:
 
-- Only the empty page shell (`/`, `/assets/*`, the favicon and logo) is public. Everything else — `data.json`,
-  the other JSON files, set images and `/api/*` — returns 401 until you sign in. New files are private by default.
+- Only the sign-in page (`/login`) and the sign-in API (`/api/auth/*`) are reachable without a session.
+  **Everything else answers a plain 404** — the app itself, `data.json`, the other JSON files, set images and
+  the rest of `/api/*` — so a stranger just sees a nonexistent site. New files in `public/` are private by default.
+  To sign in, open `https://bricker-billy.pages.dev/login` (bookmark it). If you've signed in before and your
+  30-day session lapses, opening the site in a browser redirects you to `/login` automatically.
 - **Sign in with Google**: the server verifies Google's ID token (signature, audience, expiry, verified email),
   then sets its own 30-day HttpOnly session cookie signed with `SESSION_SECRET`.
 - **Allowlist**: only the addresses in `ALLOWED_EMAILS` (`wrangler.toml`) get in. An empty list admits nobody.
@@ -126,8 +129,9 @@ Cloudflare Pages Functions in `functions/` guard it:
 `wrangler pages dev` for the API. `DEV_USER_EMAIL` signs you in automatically, but only on localhost.
 `npm test` runs the sign-in/gate/metrics tests.
 
-> The repository itself is still public, so `public/*.json` is readable on GitHub. Make the repo private if
-> those numbers should not be visible there.
+> The repository itself is public, so `public/*.json` is readable on GitHub. That's accepted: only the owner has
+> write access (no collaborators, no workflows run on pull requests, and no secret is baked into the bundle), so
+> nobody else can change the code, the data or the deployed site. Make the repo private if that ever changes.
 
 ---
 

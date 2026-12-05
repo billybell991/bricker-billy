@@ -6,27 +6,12 @@ export async function readError(resp) {
   }
 }
 
-/** The signed-in person ({ email, isAdmin }), or null when there's no valid session. */
+/** The signed-in person ({ email, isAdmin }), or null when there's no valid session (the server answers 404). */
 export async function fetchMe() {
   const resp = await fetch("/api/me", { cache: "no-store" });
-  if (resp.status === 401) return null;
+  if (resp.status === 401 || resp.status === 404) return null;
   if (!resp.ok) throw new Error(await readError(resp));
   return resp.json();
-}
-
-export async function fetchAuthConfig() {
-  const resp = await fetch("/api/auth/config", { cache: "no-store" });
-  if (!resp.ok) throw new Error(await readError(resp));
-  return resp.json();
-}
-
-export async function postGoogleCredential(credential) {
-  const resp = await fetch("/api/auth/google", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ credential }),
-  });
-  if (!resp.ok) throw new Error(await readError(resp));
 }
 
 export async function postLogout() {

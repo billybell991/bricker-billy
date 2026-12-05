@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Sign in</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #1a1a2e; color: #fff; font-family: system-ui, sans-serif; }
+      .card { background: #16213e; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 32px; max-width: 340px; width: calc(100% - 32px); text-align: center; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4); }
+      h1 { font-size: 20px; margin: 12px 0 6px; }
+      p { color: #94a3b8; font-size: 14px; margin: 0 0 20px; }
+      #button { display: flex; justify-content: center; min-height: 44px; }
+      #status { color: #fca5a5; font-size: 14px; margin-top: 16px; min-height: 20px; }
+      #status.info { color: #cbd5e1; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div style="font-size: 44px">🧱</div>
+      <h1>Sign in</h1>
+      <p>Private site. Only approved accounts can sign in.</p>
+      <div id="button"></div>
+      <div id="status" role="status"></div>
+    </div>
+
+    <script>
+      const status = document.getElementById("status");
+      const show = (msg, info) => {
+        status.textContent = msg;
+        status.className = info ? "info" : "";
+      };
+
+      async function api(path, options) {
+        const resp = await fetch(path, options);
+        if (!resp.ok) {
+          let message = "Request failed (" + resp.status + ")";
+          try { message = (await resp.json()).error || message; } catch (e) {}
+          throw new Error(message);
+        }
+        return resp.json();
+      }
+
+      function loadGoogle() {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "https://accounts.google.com/gsi/client";
+          script.async = true;
+          script.onload = resolve;
+          script.onerror = () => reject(new Error("Could not load Google sign-in. Check your connection and try again."));
+          document.head.appendChild(script);
+        });
+      }
+
+      (async () => {
+        try {
+          const { clientId } = await api("/api/auth/config");
+          if (!clientId) throw new Error("Sign-in has not been set up yet.");
+          await loadGoogle();
+          google.accounts.id.initialize({
+            client_id: clientId,
+            ux_mode: "popup",
+            callback: async ({ credential }) => {
+              show("Signing you in…", true);
+              try {
+                await api("/api/auth/google", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ credential }),
+                });
+                location.replace("/");
+              } catch (err) {
+                show(err.message);
+              }
+            },
+          });
+          google.accounts.id.renderButton(document.getElementById("button"), {
+            type: "standard", theme: "filled_black", size: "large", shape: "pill", text: "continue_with", width: 300,
+          });
+        } catch (err) {
+          show(err.message);
+        }
+      })();
+    </script>
+  </body>
+</html>

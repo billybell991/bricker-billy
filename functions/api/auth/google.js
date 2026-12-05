@@ -49,5 +49,11 @@ export const onRequestPost = async ({ request, env, waitUntil }) => {
     return json({ error: "Sign-in is not configured" }, 503);
   }
   waitUntil?.(recordSignIn(env, request, email, "login"));
-  return json({ email }, 200, { "Set-Cookie": cookie });
+  const secure = new URL(request.url).protocol === "https:";
+  // Marker only: lets the middleware send a returning owner to the sign-in page instead of a 404
+  const marker = `known=1; Max-Age=${365 * 24 * 3600}; Path=/; HttpOnly; SameSite=Lax${secure ? "; Secure" : ""}`;
+  const headers = new Headers({ "Content-Type": "application/json", "Cache-Control": "no-store" });
+  headers.append("Set-Cookie", cookie);
+  headers.append("Set-Cookie", marker);
+  return new Response(JSON.stringify({ email }), { status: 200, headers });
 };
