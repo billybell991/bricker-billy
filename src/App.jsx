@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from "react";
-import { RefreshCw, Search, SlidersHorizontal, LayoutGrid, List, Plus, Trash2, Github, LogOut, Download, Printer } from "lucide-react";
+import { RefreshCw, Search, SlidersHorizontal, LayoutGrid, List, Plus, Trash2, Github, LogOut, Download, Printer, BarChart3, User } from "lucide-react";
 import { SetCard } from "./components/SetCard.jsx";
 import { AdModal } from "./components/AdModal.jsx";
 import { ChartSection } from "./components/Charts.jsx";
@@ -10,6 +10,12 @@ import { ManualEntryModal } from "./components/ManualEntryModal.jsx";
 import { GitHubTokenModal } from "./components/GitHubTokenModal.jsx";
 import { SoldModal } from "./components/SoldModal.jsx";
 import { SoldSetsModal } from "./components/SoldSetsModal.jsx";
+import { UsedPartsModal } from "./components/UsedPartsModal.jsx";
+import { UsageModal } from "./components/UsageModal.jsx";
+import { useAuth } from "./lib/auth.jsx";
+import { useUsedParts } from "./lib/useUsedParts.js";
+import { LIST_PRICE_PCT, listPrice } from "./lib/pricing.js";
+import { persistUsedPartsRaw, countOutstanding } from "./lib/usedParts.js";
 
 const ShippingLabelsModal = lazy(() =>
   import("./components/ShippingLabelsModal.jsx").then((module) => ({
@@ -633,6 +639,7 @@ const removeSoldSetFromGitHub = queuedGhWrite(removeSoldSetFromGitHubRaw);
 const persistDeletedIdsToGitHub = queuedGhWrite(persistDeletedIdsToGitHubRaw);
 const persistListingOverridesToGitHub = queuedGhWrite(persistListingOverridesToGitHubRaw);
 const persistSetMetaToGitHub = queuedGhWrite(persistSetMetaToGitHubRaw);
+const persistUsedPartsToGitHub = queuedGhWrite(persistUsedPartsRaw);
 
 // ── Manual workflow trigger ───────────────────────────────────────────────────
 const SYNC_WORKFLOW_FILE = "sync.yml";
@@ -751,11 +758,8 @@ function NotesCell({ set, onMetaChange }) {
 }
 
 export default function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return localStorage.getItem("site_unlocked") === "true";
-  });
-  const [passwordInput, setPasswordInput] = useState("");
-
+  const { user, signOut } = useAuth();
+  const [showUsage, setShowUsage] = useState(false);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
@@ -776,6 +780,15 @@ export default function App() {
     localStorage.removeItem(GH_TOKEN_KEY);
     setGhToken("");
   };
+
+  const handleTokenExpired = useCallback(() => {
+    localStorage.removeItem(GH_TOKEN_KEY);
+    setGhToken("");
+    setShowTokenModal(true);
+  }, []);
+
+  const usedParts = useUsedParts({ token: ghToken, persist: persistUsedPartsToGitHub, onUnauthorized: handleTokenExpired });
+  const [showUsedParts, setShowUsedParts] = useState(false);
 
   // Sync button: if a GH token is connected, trigger the workflow run remotely
   // and wait for it to complete; otherwise just refetch the published data.json.
@@ -1343,6 +1356,7 @@ export default function App() {
       "sold_date",
       "last_updated",
       "dashboard_last_synced",
+      "list_price_cad",
     ];
 
     const activeRows = sets.map((s) => ([
@@ -1369,6 +1383,7 @@ export default function App() {
       "",
       s.last_updated || "",
       data?.last_synced || "",
+      listPrice(s.current_value) || "",
     ]));
 
     const soldRows = soldSets.map((s) => ([
@@ -1395,6 +1410,7 @@ export default function App() {
       s.sold_date,
       "",
       data?.last_synced || "",
+      "",
     ]));
 
     const lines = [headers, ...activeRows, ...soldRows]
@@ -1482,44 +1498,6 @@ export default function App() {
 
     return result;
   }, [sets, search, filterSignal, filterListed, sortBy, listSort, viewMode]);
-
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <form 
-          className="card p-8 max-w-sm w-full text-center space-y-6"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (passwordInput === "lego4life") {
-              localStorage.setItem("site_unlocked", "true");
-              setIsAuthenticated(true);
-            } else {
-              alert("Incorrect password");
-              setPasswordInput("");
-            }
-          }}
-        >
-          <img src="./zombie-cap.jpg" alt="Locked" className="w-24 h-24 mx-auto object-contain rounded-full shadow-lg" />
-          <div>
-            <h2 className="text-xl font-black text-white mb-2">Restricted Access</h2>
-            <p className="text-sm text-slate-400">Please enter the password to view the dashboard.</p>
-          </div>
-          <input
-            type="password"
-            autoFocus
-            autoComplete="current-password"
-            className="w-full bg-lego-accent/30 border border-white/10 text-white text-lg tracking-[0.3em] text-center rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-lego-blue placeholder-slate-500 placeholder:tracking-normal"
-            placeholder="Password..."
-            value={passwordInput}
-            onChange={(e) => setPasswordInput(e.target.value)}
-          />
-          <button type="submit" className="flex items-center justify-center gap-2 bg-lego-blue hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-xl w-full transition-colors">
-            Unlock Dashboard
-          </button>
-        </form>
-      </div>
-    );
-  }
 
   if (loading) {
     return (
@@ -1616,8 +1594,34 @@ export default function App() {
                 Connect
               </button>
             )}
+
+            {user.isAdmin && (
+              <button
+                onClick={() => setShowUsage(true)}
+                title="Who has signed in"
+                className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
+              >
+                <BarChart3 size={13} />
+                Activity
+              </button>
+            )}
+            <button
+              onClick={signOut}
+              title={`Signed in as ${user.email} — click to sign out`}
+              className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
+            >
+              <User size={13} />
+              Sign out
+            </button>
           </div>
 
+          <button
+            onClick={() => setShowUsedParts(true)}
+            className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
+            title="Parts to order from BrickLink for used sets"
+          >
+            🧩 Used Parts ({countOutstanding(usedParts.sets)})
+          </button>
           <button
             onClick={() => setShowSoldSets(true)}
             className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
@@ -1808,6 +1812,11 @@ export default function App() {
                     <td className="px-4 py-3 text-right text-slate-300">${s.cost.toFixed(2)}</td>
                     <td className="px-4 py-3 text-right text-green-400 font-bold">
                       {s.current_value > 0 ? `$${s.current_value.toFixed(2)}` : "—"}
+                      {s.current_value > 0 && (
+                        <p className="text-[10px] font-normal text-sky-300" title={`${LIST_PRICE_PCT}% of the 6-month average sold price`}>
+                          List ${listPrice(s.current_value).toFixed(2)}
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-right font-bold text-green-300">
                       {s.profit > 0 ? `+$${s.profit.toFixed(2)}` : `$${s.profit.toFixed(2)}`}
@@ -1910,6 +1919,17 @@ export default function App() {
           onClose={() => setShowSoldSets(false)}
           onRemove={handleUnsell}
           onPurge={handlePurgeSold}
+        />
+      )}
+
+      {/* ── Used Parts Modal ── */}
+      {showUsage && <UsageModal onClose={() => setShowUsage(false)} />}
+      {showUsedParts && (
+        <UsedPartsModal
+          sets={usedParts.sets}
+          update={usedParts.update}
+          status={usedParts.status}
+          onClose={() => setShowUsedParts(false)}
         />
       )}
 

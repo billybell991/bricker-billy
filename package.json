@@ -4,11 +4,14 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "concurrently -k -n vite,api -c cyan,green \"vite\" \"wrangler pages dev public --port 8799 --kv DASHBOARD_KV\"",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name bricker-billy --branch main"
   },
   "dependencies": {
+    "jose": "^6.3.0",
     "lucide-react": "^0.441.0",
     "pdfjs-dist": "^5.4.394",
     "react": "^18.3.1",
@@ -20,8 +23,11 @@
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.20",
+    "concurrently": "^10.1.0",
     "postcss": "^8.4.45",
     "tailwindcss": "^3.4.10",
-    "vite": "^5.4.2"
+    "vite": "^5.4.2",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.171.0"
   }
 }

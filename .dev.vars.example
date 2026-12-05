@@ -1,0 +1,5 @@
+# Local-only settings for `npm run dev` (copy to .dev.vars, which is never committed).
+# Signs you in automatically on localhost, so you can skip the Google screen while developing.
+DEV_USER_EMAIL=billybell991@gmail.com
+# Needed only to try the real sign-in flow locally (any random string of 32+ characters).
+SESSION_SECRET=

@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { SignalBadge } from "./Badges.jsx";
+import { LIST_PRICE_PCT, listPrice } from "../lib/pricing.js";
 
 const CARD_WIDTH = 320;
 const DELAY_MS = 500;
@@ -118,6 +119,10 @@ function HoverPopup({ set, x, y }) {
               <div className="flex justify-between">
                 <span className="text-slate-400">Avg sold</span>
                 <span className="text-green-400 font-bold">${set.current_value.toFixed(2)} CAD</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">List price ({LIST_PRICE_PCT}%)</span>
+                <span className="text-sky-300 font-bold">${listPrice(set.current_value).toFixed(2)} CAD</span>
               </div>
             </div>
           )}

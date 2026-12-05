@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { X, Copy, Check, Sparkles, Key } from "lucide-react";
+import { LIST_PRICE_PCT, listPrice } from "../lib/pricing.js";
 
 const GEMINI_KEY_STORAGE = "gemini_api_key";
 const VALUATION_PATTERN =
@@ -166,6 +167,9 @@ export function AdModal({ set, onClose }) {
               <div className="bg-white/5 rounded-xl p-2 text-center">
                 <p className="text-[10px] text-slate-400 uppercase tracking-wider">Value</p>
                 <p className="text-sm font-bold text-green-400">${set.current_value.toFixed(2)}</p>
+                <p className="text-[10px] text-sky-300" title={`${LIST_PRICE_PCT}% of the 6-month average sold price`}>
+                  List ${listPrice(set.current_value).toFixed(2)}
+                </p>
               </div>
               <div className="bg-white/5 rounded-xl p-2 text-center">
                 <p className="text-[10px] text-slate-400 uppercase tracking-wider">Profit</p>

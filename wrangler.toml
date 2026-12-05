@@ -1,0 +1,18 @@
+name = "bricker-billy"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "dist"
+
+# Sign-in metrics (people, visits, sign-in events). Created with: npx wrangler kv namespace create DASHBOARD_KV
+[[kv_namespaces]]
+binding = "DASHBOARD_KV"
+id = "8bb8f700e7db41b2b6419d55de4d7daf"
+
+# Non-secret settings. The SESSION_SECRET secret is set with
+# `npx wrangler pages secret put SESSION_SECRET --project-name bricker-billy`.
+[vars]
+# Public Google OAuth client ID for "Sign in with Google" (shared with Billy's Book Library; not a secret)
+GOOGLE_CLIENT_ID = "10449993716-d4kcuvj6h6as9kbhs9h6anmqojg15rbf.apps.googleusercontent.com"
+# Only these Google accounts get in. Empty means nobody (the site fails closed).
+ALLOWED_EMAILS = "billybell991@gmail.com"
+# Who can open the Activity (sign-in history) view
+ADMIN_EMAILS = "billybell991@gmail.com"

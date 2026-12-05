@@ -76,7 +76,7 @@ npm install
 npm run dev
 ```
 
-The dev server runs at `http://localhost:5173`. The sample `public/data.json` is pre-populated with example sets so you can see the UI immediately.
+The dev server runs at `http://localhost:5173` (see section 6 for the `.dev.vars` setup that makes sign-in work locally). The sample `public/data.json` is pre-populated with example sets so you can see the UI immediately.
 
 ---
 
@@ -96,40 +96,38 @@ You can disconnect at any time with the same button (turns green when connected)
 
 ---
 
-## 6. Deploying to GitHub Pages
+## 6. Hosting, Google Sign-In and Access Control
 
-```bash
-npm run build
-```
+The dashboard is hosted on **Cloudflare Pages** at `https://bricker-billy.pages.dev` (project `bricker-billy`).
+Cloudflare Pages Functions in `functions/` guard it:
 
-Then enable **GitHub Pages** in your repo settings, pointing at the `gh-pages` branch or `docs/` folder. Or add this GitHub Action to auto-deploy on push:
+- Only the empty page shell (`/`, `/assets/*`, the favicon and logo) is public. Everything else — `data.json`,
+  the other JSON files, set images and `/api/*` — returns 401 until you sign in. New files are private by default.
+- **Sign in with Google**: the server verifies Google's ID token (signature, audience, expiry, verified email),
+  then sets its own 30-day HttpOnly session cookie signed with `SESSION_SECRET`.
+- **Allowlist**: only the addresses in `ALLOWED_EMAILS` (`wrangler.toml`) get in. An empty list admits nobody.
+  To add someone, add their Gmail to that comma-separated list and redeploy.
+- **Activity**: the **Activity** button (shown to `ADMIN_EMAILS`) lists each account's first/last seen, visits and
+  sign-ins, plus the last 90 days of sign-in events, including Google accounts that tried and were turned away.
+  Stored in the `DASHBOARD_KV` KV namespace.
 
-**.github/workflows/deploy.yml**
-```yaml
-name: Deploy to GitHub Pages
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+**One-time setup** (already done for this project):
 
-permissions:
-  contents: write
+1. `npx wrangler kv namespace create DASHBOARD_KV`, then put the id in `wrangler.toml`.
+2. `npx wrangler pages project create bricker-billy --production-branch main`
+3. `npx wrangler pages secret put SESSION_SECRET --project-name bricker-billy` (random string, 32+ characters).
+4. In Google Cloud (the OAuth Web client whose ID is `GOOGLE_CLIENT_ID` in `wrangler.toml`), add
+   `https://bricker-billy.pages.dev` under **Authorized JavaScript origins**.
+5. For automatic deploys, add the repo secrets `CLOUDFLARE_API_TOKEN` (a token with *Cloudflare Pages: Edit*)
+   and `CLOUDFLARE_ACCOUNT_ID`. `deploy.yml` then builds and runs `wrangler pages deploy` on every push and after
+   each daily sync. To deploy by hand: `npm run deploy`.
 
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - run: npm install
-      - run: npm run build
-      - uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
-```
+**Local development**: copy `.dev.vars.example` to `.dev.vars`, then `npm run dev` starts Vite plus
+`wrangler pages dev` for the API. `DEV_USER_EMAIL` signs you in automatically, but only on localhost.
+`npm test` runs the sign-in/gate/metrics tests.
+
+> The repository itself is still public, so `public/*.json` is readable on GitHub. Make the repo private if
+> those numbers should not be visible there.
 
 ---
 

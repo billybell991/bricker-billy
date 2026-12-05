@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Megaphone, TrendingUp, Trash2 } from "lucide-react";
 import { SignalBadge } from "./Badges.jsx";
 import { HoverTrigger } from "./SetHoverCard.jsx";
+import { LIST_PRICE_PCT, listPrice } from "../lib/pricing.js";
 
 const LISTING_OPTIONS = ["LB", "FB", "Both"];
 
@@ -122,6 +123,11 @@ export function SetCard({ set, onAdClick, onListingChange, onMetaChange, onSell 
             <p className="text-sm font-bold text-green-300">
               {set.current_value > 0 ? `$${set.current_value.toFixed(2)}` : "—"}
             </p>
+            {set.current_value > 0 && (
+              <p className="text-[10px] text-sky-300" title={`${LIST_PRICE_PCT}% of the 6-month average sold price`}>
+                List ${listPrice(set.current_value).toFixed(2)}
+              </p>
+            )}
           </div>
           <div className="bg-white/5 rounded-xl p-2">
             <p className="text-[10px] text-slate-400 uppercase tracking-wider">Profit</p>
