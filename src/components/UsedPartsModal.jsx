@@ -10,7 +10,9 @@ import {
   parseColor,
   createPart,
   normalizeSetId,
-  setImageUrl,
+  setThumbUrl,
+  setCatalogUrl,
+  importWantedItems,
   itemImageUrl,
   itemCatalogUrl,
   itemKey,
@@ -190,19 +192,21 @@ function SetRow({ usedSet, wantedIndex, expanded, pickerOpen, onTogglePicker, on
     <div className="bg-white/5 border border-white/10 rounded-xl">
       <div className="flex items-center gap-3 p-3 cursor-pointer" onClick={onToggle}>
         {expanded ? <ChevronDown size={16} className="text-slate-400" /> : <ChevronRight size={16} className="text-slate-400" />}
-        <Thumb src={setImageUrl(usedSet.set_id)} className="w-12 h-12" />
+        <Thumb src={setThumbUrl(usedSet.set_id)} className="w-12 h-12" />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-sm font-bold text-white truncate">{usedSet.name || `Set ${usedSet.set_id}`}</span>
-            <a
-              href={`https://www.bricklink.com/v2/catalog/catalogitem.page?S=${usedSet.set_id}`}
-              target="_blank"
-              rel="noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="text-xs text-sky-300 hover:underline font-mono"
-            >
-              {usedSet.set_id}
-            </a>
+            {usedSet.set_id && (
+              <a
+                href={setCatalogUrl(usedSet.set_id)}
+                target="_blank"
+                rel="noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="text-xs text-sky-300 hover:underline font-mono"
+              >
+                {usedSet.set_id}
+              </a>
+            )}
             {usedSet.theme && <span className="text-[10px] uppercase tracking-wider text-slate-400 bg-white/5 rounded-full px-2 py-0.5">{usedSet.theme}</span>}
           </div>
           <p className="text-xs text-slate-400 truncate">
@@ -225,7 +229,7 @@ function SetRow({ usedSet, wantedIndex, expanded, pickerOpen, onTogglePicker, on
           <div className="grid grid-cols-2 md:grid-cols-6 gap-3 items-end">
             <div>
               <label className={labelCls}>Set #</label>
-              <input className={`${inputCls} w-full`} value={usedSet.set_id} onChange={(e) => patch({ set_id: e.target.value })} onBlur={(e) => patch({ set_id: normalizeSetId(e.target.value) })} />
+              <input className={`${inputCls} w-full`} value={usedSet.set_id} onChange={(e) => patch({ set_id: e.target.value })} onBlur={(e) => patch({ set_id: /^\d+$/.test(e.target.value.trim()) ? normalizeSetId(e.target.value) : e.target.value.trim() })} />
             </div>
             <div className="md:col-span-2">
               <label className={labelCls}>Set Name</label>
@@ -308,7 +312,7 @@ function SetRow({ usedSet, wantedIndex, expanded, pickerOpen, onTogglePicker, on
   );
 }
 
-function WantedListBar({ wantedItems, viewing, onToggleView, onImport, onClear }) {
+function WantedListBar({ wantedItems, viewing, onToggleView, untracked, notice, onAddAll, onImport, onClear }) {
   const fileRef = useRef(null);
   const [error, setError] = useState("");
 
@@ -330,15 +334,25 @@ function WantedListBar({ wantedItems, viewing, onToggleView, onImport, onClear }
         {wantedItems.length
           ? `BrickLink wanted list loaded: ${wantedItems.length} items. Parts already on it are flagged and left out of the download.`
           : "Upload your BrickLink wanted list (Wanted → Download → XML) to flag parts you already have on it."}
+        {notice && <span className="text-green-300"> {notice}</span>}
         {error && <span className="text-red-300"> {error}</span>}
       </p>
       <input ref={fileRef} type="file" accept=".xml,text/xml,application/xml" className="hidden" onChange={pick} />
+      {untracked > 0 && (
+        <button
+          onClick={onAddAll}
+          title="Track these as missing parts (grouped by the set number in each remark) so you can mark them ordered or received"
+          className="flex items-center gap-1.5 bg-green-600 hover:bg-green-500 text-white text-xs font-bold px-3 py-2 rounded-lg"
+        >
+          <ListPlus size={13} /> Add {untracked} to missing parts
+        </button>
+      )}
       {wantedItems.length > 0 && (
         <button
           onClick={onToggleView}
-          className="flex items-center gap-1.5 bg-lego-blue hover:bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-lg"
+          className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg"
         >
-          <List size={13} /> {viewing ? "Back to missing parts" : `View wanted list (${wantedItems.length})`}
+          <List size={13} /> {viewing ? "Back to missing parts" : "View wanted list"}
         </button>
       )}
       <button
@@ -394,11 +408,20 @@ function WantedListTable({ items }) {
 
 function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onClearWanted }) {
   const [viewWanted, setViewWanted] = useState(false);
+  const [notice, setNotice] = useState("");
   const groups = useMemo(() => buildOrderList(sets), [sets]);
   const toOrder = groups.filter((g) => !g.ordered);
   const onList = toOrder.filter((g) => isOnWantedList(wantedIndex, g));
   const toExport = toOrder.length - onList.length;
   const xml = useMemo(() => buildWantedListXml(groups, wantedIndex), [groups, wantedIndex]);
+  const untracked = useMemo(() => importWantedItems(sets, wantedItems).added, [sets, wantedItems]);
+
+  const addAllWanted = () => {
+    const result = importWantedItems(sets, wantedItems);
+    update((current) => importWantedItems(current, wantedItems).sets);
+    setNotice(`Added ${result.added} part${result.added === 1 ? "" : "s"}${result.created ? ` (${result.created} new set${result.created === 1 ? "" : "s"} created)` : ""}.`);
+    setViewWanted(false);
+  };
 
   const downloadXml = () => {
     const url = URL.createObjectURL(new Blob([xml], { type: "application/xml" }));
@@ -415,7 +438,13 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onC
       wantedItems={wantedItems}
       viewing={viewing}
       onToggleView={() => setViewWanted((v) => !v)}
-      onImport={onImportWanted}
+      untracked={untracked}
+      notice={notice}
+      onAddAll={addAllWanted}
+      onImport={(items) => {
+        setNotice("");
+        onImportWanted(items);
+      }}
       onClear={onClearWanted}
     />
   );
@@ -489,7 +518,7 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onC
                 <td className="py-1.5 pr-2 text-xs text-slate-400">{conditionLabel(g.condition)}</td>
                 <td className="py-1.5 pr-3 text-right font-bold text-white">{g.qty}</td>
                 <td className="py-1.5 pr-2 text-xs text-slate-400">
-                  {g.sources.map((s) => `${s.set_id}${g.sources.length > 1 ? ` ×${s.qty}` : ""}`).join(", ")}
+                  {g.sources.map((s) => `${s.set_id || "no remark"}${g.sources.length > 1 ? ` ×${s.qty}` : ""}`).join(", ")}
                   {g.notes.length > 0 && <span className="text-slate-500"> — {g.notes.join("; ")}</span>}
                 </td>
                 <td className="py-1.5 pr-2">

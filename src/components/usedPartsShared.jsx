@@ -9,6 +9,7 @@ export const STATUS_STYLE = {
 };
 
 export function Thumb({ src, className = "w-10 h-10" }) {
+  if (!src) return <div className={`${className} bg-black/20 rounded-lg shrink-0`} />;
   return (
     <img
       src={src}

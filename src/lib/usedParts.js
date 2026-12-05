@@ -89,6 +89,20 @@ export function setImageUrl(setId) {
   return `https://img.bricklink.com/ItemImage/SN/0/${setId}.png`;
 }
 
+// "6210", "75877-1" are sets. Anything else a wanted-list remark can hold (minifig numbers like "agt021") is not.
+export const isSetNumber = (id) => /^\d+(-\d+)?$/.test(String(id ?? "").trim());
+
+/** BrickLink catalog page for a tracked "set", which for imported wanted-list entries may be a minifig number. */
+export function setCatalogUrl(id) {
+  if (!id) return null;
+  return `https://www.bricklink.com/v2/catalog/catalogitem.page?${isSetNumber(id) ? "S" : "M"}=${encodeURIComponent(id)}`;
+}
+
+export function setThumbUrl(id) {
+  if (!id) return "";
+  return isSetNumber(id) ? setImageUrl(id) : `https://img.bricklink.com/ItemImage/MN/0/${encodeURIComponent(id)}.png`;
+}
+
 export function itemImageUrl(part) {
   const no = encodeURIComponent(part.item_no);
   switch (part.type) {
@@ -140,6 +154,8 @@ export function sanitizeUsedSets(data) {
     .map((s) => ({
       ...createUsedSet(s),
       id: String(s.id),
+      // keep the stored number as is: imported wanted-list entries can be minifig numbers, not sets
+      set_id: String(s.set_id ?? "").trim(),
       parts: Array.isArray(s.parts)
         ? s.parts
             .filter((p) => p && typeof p === "object" && p.id && p.item_no)
@@ -243,11 +259,14 @@ export function buildWantedIndex(items) {
 }
 
 // How an item (and optionally a specific set) shows up on the uploaded wanted list; null if it doesn't.
+// A set with no number ("") matches wanted-list entries that have no remarks, mirroring how they were imported.
 export function wantedLookup(index, item, setId) {
   const entries = index.get(itemKey(item));
   if (!entries?.length) return null;
   const want = bareSetNo(setId);
-  const forSet = want ? entries.filter((e) => e.remarks.split(/[,;\s]+/).some((t) => bareSetNo(t) === want)) : [];
+  const forSet = entries.filter((e) =>
+    want ? e.remarks.split(/[,;\s]+/).some((t) => bareSetNo(t) === want) : !e.remarks.trim()
+  );
   return {
     qty: entries.reduce((n, e) => n + e.minqty, 0),
     forSet: forSet.length > 0,
@@ -258,6 +277,53 @@ export function wantedLookup(index, item, setId) {
 // True when every set that needs this item already has it on the wanted list under that set's number.
 export function isOnWantedList(index, group) {
   return group.sources.length > 0 && group.sources.every((s) => wantedLookup(index, group, s.set_id)?.forSet);
+}
+
+/**
+ * Turns uploaded wanted-list items into tracked missing parts, one used set per REMARKS value (the set or
+ * minifig number written on BrickLink), merging into a set you already track when the number matches.
+ * Items already tracked for that set are left alone, so re-importing a newer list only adds what's new and
+ * never resets statuses. A remark naming several sets files the item under the first and notes the rest.
+ * Pure: returns { sets, added, skipped, created } without touching the input.
+ */
+export function importWantedItems(sets, items) {
+  const next = sets.map((s) => ({ ...s, parts: [...s.parts] }));
+  let added = 0;
+  let skipped = 0;
+  let created = 0;
+
+  for (const item of items) {
+    const tokens = String(item.remarks || "").split(/[,;\s]+/).filter(Boolean);
+    const first = tokens[0] || "";
+    const setId = /^\d+$/.test(first) ? normalizeSetId(first) : first;
+
+    let target = next.find((s) => s.set_id.toLowerCase() === setId.toLowerCase());
+    if (!target) {
+      target = createUsedSet({
+        name: setId ? "" : "BrickLink wanted list (no remark)",
+        from_lot: "From BrickLink wanted list",
+      });
+      target.set_id = setId; // createUsedSet would turn a minifig number like "agt021" into "agt021-1"
+      next.push(target);
+      created++;
+    }
+
+    if (target.parts.some((p) => itemKey(p) === itemKey(item))) {
+      skipped++;
+      continue;
+    }
+    target.parts.push(
+      createPart({
+        type: item.type,
+        item_no: item.item_no,
+        color_id: item.color_id,
+        qty: item.minqty || 1,
+        note: tokens.length > 1 ? `also for ${tokens.slice(1).join(", ")}` : "",
+      })
+    );
+    added++;
+  }
+  return { sets: next, added, skipped, created };
 }
 
 const escapeXml = (text) =>
