@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef } from "react";
-import { X, Plus, Trash2, ChevronDown, ChevronRight, Download, Upload, ExternalLink, ListPlus } from "lucide-react";
+import { X, Plus, Trash2, ChevronDown, ChevronRight, Download, Upload, ExternalLink, ListPlus, List } from "lucide-react";
 import {
   ITEM_TYPES,
   STATUSES,
@@ -308,7 +308,7 @@ function SetRow({ usedSet, wantedIndex, expanded, pickerOpen, onTogglePicker, on
   );
 }
 
-function WantedListBar({ wantedItems, onImport, onClear }) {
+function WantedListBar({ wantedItems, viewing, onToggleView, onImport, onClear }) {
   const fileRef = useRef(null);
   const [error, setError] = useState("");
 
@@ -333,6 +333,14 @@ function WantedListBar({ wantedItems, onImport, onClear }) {
         {error && <span className="text-red-300"> {error}</span>}
       </p>
       <input ref={fileRef} type="file" accept=".xml,text/xml,application/xml" className="hidden" onChange={pick} />
+      {wantedItems.length > 0 && (
+        <button
+          onClick={onToggleView}
+          className="flex items-center gap-1.5 bg-lego-blue hover:bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-lg"
+        >
+          <List size={13} /> {viewing ? "Back to missing parts" : `View wanted list (${wantedItems.length})`}
+        </button>
+      )}
       <button
         onClick={() => fileRef.current?.click()}
         className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg"
@@ -346,7 +354,46 @@ function WantedListBar({ wantedItems, onImport, onClear }) {
   );
 }
 
+// Read-only view of the uploaded BrickLink wanted list. REMARKS usually holds the set number each part is for.
+function WantedListTable({ items }) {
+  const sorted = useMemo(
+    () => [...items].sort((a, b) => a.type.localeCompare(b.type) || a.item_no.localeCompare(b.item_no, undefined, { numeric: true }) || a.color_id - b.color_id),
+    [items]
+  );
+  return (
+    <div className="overflow-y-auto overflow-x-auto flex-1">
+      <table className="w-full text-sm min-w-[560px]">
+        <thead className="sticky top-0 bg-lego-card">
+          <tr className="text-left text-[10px] uppercase tracking-wider text-slate-500 border-b border-white/10">
+            <th className="pb-2">Item</th><th className="pb-2">Type</th><th className="pb-2">Color</th>
+            <th className="pb-2 text-right pr-3">Qty wanted</th><th className="pb-2">Remarks (set)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sorted.map((i, n) => (
+            <tr key={`${i.type}|${i.item_no}|${i.color_id}|${n}`} className="border-t border-white/5">
+              <td className="py-1.5 pr-2">
+                <div className="flex items-center gap-2">
+                  <Thumb src={itemImageUrl(i)} className="w-8 h-8" />
+                  <a href={itemCatalogUrl(i)} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline font-mono text-xs inline-flex items-center gap-1">
+                    {i.item_no} <ExternalLink size={10} />
+                  </a>
+                </div>
+              </td>
+              <td className="py-1.5 pr-2 text-xs text-slate-300">{typeLabel(i.type)}</td>
+              <td className="py-1.5 pr-2 text-xs text-slate-300">{i.type === "P" ? colorName(i.color_id) || "—" : "—"}</td>
+              <td className="py-1.5 pr-3 text-right font-bold text-white">{i.minqty}</td>
+              <td className="py-1.5 text-xs text-slate-400">{i.remarks || "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onClearWanted }) {
+  const [viewWanted, setViewWanted] = useState(false);
   const groups = useMemo(() => buildOrderList(sets), [sets]);
   const toOrder = groups.filter((g) => !g.ordered);
   const onList = toOrder.filter((g) => isOnWantedList(wantedIndex, g));
@@ -362,10 +409,30 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onC
     URL.revokeObjectURL(url);
   };
 
+  const viewing = viewWanted && wantedItems.length > 0;
+  const bar = (
+    <WantedListBar
+      wantedItems={wantedItems}
+      viewing={viewing}
+      onToggleView={() => setViewWanted((v) => !v)}
+      onImport={onImportWanted}
+      onClear={onClearWanted}
+    />
+  );
+
+  if (viewing) {
+    return (
+      <div className="flex flex-col gap-3 min-h-0 flex-1">
+        {bar}
+        <WantedListTable items={wantedItems} />
+      </div>
+    );
+  }
+
   if (groups.length === 0) {
     return (
       <div className="flex flex-col gap-3 flex-1">
-        <WantedListBar wantedItems={wantedItems} onImport={onImportWanted} onClear={onClearWanted} />
+        {bar}
         <div className="flex-1 flex items-center justify-center py-16 text-slate-500 text-center">
           <div>
             <div className="text-5xl mb-3">🧩</div>
@@ -379,7 +446,7 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onC
 
   return (
     <div className="flex flex-col gap-3 min-h-0 flex-1">
-      <WantedListBar wantedItems={wantedItems} onImport={onImportWanted} onClear={onClearWanted} />
+      {bar}
       <div className="flex items-center gap-2 flex-wrap">
         <p className="text-xs text-slate-400 mr-auto">
           {toExport} line{toExport === 1 ? "" : "s"} to add to your wanted list
