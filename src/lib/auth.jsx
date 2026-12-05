@@ -48,7 +48,7 @@ export function AuthGate({ children }) {
           </button>
         </div>
       ) : (
-        <img src="/zombie-cap.jpg" alt="" className="w-20 h-20 object-contain animate-pulse" />
+        <img src="/logo.png" alt="" className="w-24 h-24 object-contain animate-pulse" />
       )}
     </div>
   );

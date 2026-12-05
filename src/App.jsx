@@ -1503,7 +1503,7 @@ export default function App() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <img src="./zombie-cap.jpg" alt="" className="w-20 h-20 object-contain mx-auto mb-4 animate-pulse" />
+          <img src="./logo.png" alt="" className="w-24 h-24 object-contain mx-auto mb-4 animate-pulse" />
           <p className="text-slate-400 font-semibold animate-pulse">Loading your LEGO empire...</p>
         </div>
       </div>
@@ -1533,7 +1533,7 @@ export default function App() {
       <header className="sticky top-0 z-40 bg-lego-dark/90 backdrop-blur-md border-b border-white/10 px-6 py-4">
         <div className="max-w-screen-xl mx-auto flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
-            <img src="./zombie-cap.jpg" alt="Bricker Billy" className="w-10 h-10 object-contain" />
+            <img src="./logo.png" alt="Bricker Billy" className="w-14 h-14 object-contain" />
             <div>
               <h1 className="text-xl font-black text-white leading-none">Bricker Billy</h1>
               <p className="text-[10px] text-slate-400 tracking-wider uppercase">LEGO Investment Dashboard</p>

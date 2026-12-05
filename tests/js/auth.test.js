@@ -117,14 +117,14 @@ describe("access gate", () => {
     return { resp, served: next.mock.calls.length > 0 };
   };
 
-  it("serves only the sign-in page and sign-in API without a session", async () => {
-    for (const path of ["/login", "/login.html", "/api/auth/config", "/api/auth/google"]) {
+  it("serves only the sign-in page, its logo images and the sign-in API without a session", async () => {
+    for (const path of ["/login", "/login.html", "/logo.png", "/favicon.png", "/api/auth/config", "/api/auth/google"]) {
       expect((await run(path)).served, path).toBe(true);
     }
   });
 
   it("answers a plain 404 to strangers for the app, data files, images and the API", async () => {
-    for (const path of ["/", "/index.html", "/assets/index-abc.js", "/zombie-cap.jpg", "/data.json", "/manual_sets.json", "/used_parts.json", "/images/75877.png", "/api/me", "/api/admin/usage", "/anything-new.json"]) {
+    for (const path of ["/", "/index.html", "/assets/index-abc.js", "/data.json", "/manual_sets.json", "/used_parts.json", "/images/75877.png", "/api/me", "/api/admin/usage", "/anything-new.json"]) {
       const { resp, served } = await run(path);
       expect(resp.status, path).toBe(404);
       expect(served, path).toBe(false);

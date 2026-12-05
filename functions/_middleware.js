@@ -1,10 +1,10 @@
 import { authenticate, sameOrigin } from "./_lib/auth.js";
 import { json } from "./_lib/env.js";
 
-// The only things reachable without a session: the sign-in page and the sign-in API.
-// Everything else (including the app itself) answers 404, so strangers can't even tell what lives here,
-// and a new file added to public/ is private by default instead of by remembering to list it.
-const PUBLIC_PATHS = new Set(["/login", "/login.html"]);
+// The only things reachable without a session: the sign-in page, the sign-in API, and the two logo images
+// the sign-in page shows. Everything else (including the app itself) answers 404, so strangers can't even
+// tell what lives here, and a new file added to public/ is private by default instead of by remembering to list it.
+const PUBLIC_PATHS = new Set(["/login", "/login.html", "/logo.png", "/favicon.png"]);
 
 const isPublic = (path) => PUBLIC_PATHS.has(path) || path.startsWith("/api/auth/");
 
