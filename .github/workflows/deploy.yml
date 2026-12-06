@@ -50,6 +50,18 @@ jobs:
           VITE_REPO_NAME: ${{ github.event.repository.name }}
         run: npm run build
 
+      # Reuse the GEMINI_API_KEY Actions secret (also used by the daily sync) for the dashboard's /api/gemini.
+      # Set before deploying because Pages secrets take effect on the next deployment.
+      - name: Copy Gemini key to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then
+            printf '%s' "$GEMINI_API_KEY" | npx wrangler pages secret put GEMINI_API_KEY --project-name bricker-billy
+          fi
+
       - name: Deploy to Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

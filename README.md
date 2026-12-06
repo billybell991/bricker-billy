@@ -124,6 +124,9 @@ Cloudflare Pages Functions in `functions/` guard it:
 5. For automatic deploys, add the repo secrets `CLOUDFLARE_API_TOKEN` (a token with *Cloudflare Pages: Edit*)
    and `CLOUDFLARE_ACCOUNT_ID`. `deploy.yml` then builds and runs `wrangler pages deploy` on every push and after
    each daily sync. To deploy by hand: `npm run deploy`.
+6. The in-app AI (photo identification and **Generate with AI** ads) calls `/api/gemini`, which uses the
+   `GEMINI_API_KEY` Pages secret. `deploy.yml` copies it from the `GEMINI_API_KEY` Actions secret on every deploy,
+   so the key never reaches the browser and there's only one key to rotate.
 
 **Local development**: copy `.dev.vars.example` to `.dev.vars`, then `npm run dev` starts Vite plus
 `wrangler pages dev` for the API. `DEV_USER_EMAIL` signs you in automatically, but only on localhost.
@@ -140,7 +143,7 @@ Cloudflare Pages Functions in `functions/` guard it:
 - **Used Parts** tracks parts missing from used sets (picked from a set's Rebrickable parts list, or imported from your
   BrickLink wanted list) and builds a BrickLink wanted-list XML. Stored in `public/used_parts.json`.
 - **Loose Parts** holds individual pieces you want to sell. **Identify from photo** sends 1–4 photos to Google Gemini
-  (your key, saved in the browser), then checks each guess against Rebrickable so the part number and color are real
+  (through `/api/gemini`, which uses the server's `GEMINI_API_KEY`), then checks each guess against Rebrickable so the part number and color are real
   BrickLink ones; you confirm each row and choose New or Used. On a phone, **Take photo** opens the camera.
   Stock is stored in `public/loose_parts.json`.
 - **Prices**: the `Loose part prices` workflow (`scripts/loose_prices.py`, using the same `BL_*` secrets as the daily

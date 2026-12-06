@@ -4,9 +4,8 @@
 
 import { COLORS, parseColor } from "./usedParts.js";
 import { lookupPart, searchParts } from "./rebrickable.js";
+import { generateContent } from "./gemini.js";
 
-export const GEMINI_KEY_STORAGE = "gemini_api_key"; // shared with the ad generator
-const GEMINI_MODEL = "gemini-2.5-flash";
 const MAX_EDGE = 1600;
 
 const COLOR_NAMES = COLORS.map((c) => c.name);
@@ -76,24 +75,11 @@ export function parseGeminiParts(text) {
     }));
 }
 
-export async function askGemini(images, apiKey) {
-  const resp = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: PROMPT }, ...images.map((b64) => ({ inline_data: { mime_type: "image/jpeg", data: b64 } }))] }],
-        generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0.2 },
-      }),
-    }
-  );
-  if (resp.status === 400 || resp.status === 403) throw new Error("Gemini rejected the request. Check the API key.");
-  if (resp.status === 429) throw new Error("Gemini is rate limiting requests. Wait a minute and try again.");
-  if (!resp.ok) throw new Error(`Gemini responded ${resp.status}.`);
-  const json = await resp.json();
-  const text = json?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") ?? "";
-  if (!text) throw new Error(json?.promptFeedback?.blockReason ? "Gemini declined to look at that photo." : "Gemini returned nothing.");
+export async function askGemini(images) {
+  const text = await generateContent({
+    contents: [{ parts: [{ text: PROMPT }, ...images.map((b64) => ({ inline_data: { mime_type: "image/jpeg", data: b64 } }))] }],
+    generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0.2 },
+  });
   return parseGeminiParts(text);
 }
 

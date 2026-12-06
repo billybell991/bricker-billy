@@ -3,3 +3,5 @@
 DEV_USER_EMAIL=billybell991@gmail.com
 # Needed only to try the real sign-in flow locally (any random string of 32+ characters).
 SESSION_SECRET=
+# Needed only to try photo identification / AI ads locally (Google AI Studio key).
+GEMINI_API_KEY=

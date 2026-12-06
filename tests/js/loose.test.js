@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseGeminiParts } from "../../src/lib/identify.js";
+import { onRequestPost as geminiProxy } from "../../functions/api/gemini.js";
 import {
   addLots,
   buildStoreXml,
@@ -113,5 +114,34 @@ describe("BrickLink store upload XML", () => {
     const fig = xml.split("<ITEM>").find((s) => s.includes("sw0083"));
     expect(fig).not.toContain("<COLOR>");
     expect(fig).toContain("<PRICE>4.50</PRICE>");
+  });
+});
+
+describe("Gemini proxy", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const post = (body) => new Request("https://x/api/gemini", { method: "POST", body: JSON.stringify(body) });
+
+  it("sends the server's key in a header, never the URL", async () => {
+    const fetchMock = vi.fn(async () => new Response('{"candidates":[]}', { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const resp = await geminiProxy({ request: post({ contents: [{ parts: [{ text: "hi" }] }] }), env: { GEMINI_API_KEY: "server-key" } });
+    expect(resp.status).toBe(200);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).not.toContain("server-key");
+    expect(init.headers["x-goog-api-key"]).toBe("server-key");
+    expect(JSON.parse(init.body).contents[0].parts[0].text).toBe("hi");
+  });
+
+  it("answers 503 when the key isn't configured, without calling Gemini", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const resp = await geminiProxy({ request: post({ contents: [] }), env: {} });
+    expect(resp.status).toBe(503);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects a body without contents", async () => {
+    const resp = await geminiProxy({ request: post({ prompt: "x" }), env: { GEMINI_API_KEY: "k" } });
+    expect(resp.status).toBe(400);
   });
 });

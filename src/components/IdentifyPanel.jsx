@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Camera, ImagePlus, Loader2, Plus, Trash2, X, Check, AlertTriangle } from "lucide-react";
 import { COLORS, itemImageUrl } from "../lib/usedParts.js";
 import { REBRICKABLE_KEY_STORAGE } from "../lib/rebrickable.js";
-import { GEMINI_KEY_STORAGE, prepareImage, askGemini, verifyParts } from "../lib/identify.js";
+import { prepareImage, askGemini, verifyParts } from "../lib/identify.js";
 import { createLot } from "../lib/looseParts.js";
 import { inputCls, labelCls, Thumb } from "./usedPartsShared.jsx";
 
@@ -132,7 +132,6 @@ function ResultRow({ row, onChange, onRemove }) {
 
 // Photos → proposed parts → review → add to stock.
 export function IdentifyPanel({ onAdd }) {
-  const [geminiKey, setGeminiKey] = useState(() => localStorage.getItem(GEMINI_KEY_STORAGE) || "");
   const [rbKey, setRbKey] = useState(() => localStorage.getItem(REBRICKABLE_KEY_STORAGE) || "");
   const [photos, setPhotos] = useState([]); // { name, base64, preview }
   const [phase, setPhase] = useState({ kind: "idle", msg: "" });
@@ -162,7 +161,7 @@ export function IdentifyPanel({ onAdd }) {
     setRows([]);
     try {
       setPhase({ kind: "working", msg: "Looking at your photos…" });
-      const guesses = await askGemini(photos.map((p) => p.base64), geminiKey);
+      const guesses = await askGemini(photos.map((p) => p.base64));
       if (!guesses.length) throw new Error("No LEGO pieces were found. Try a closer, brighter photo with the pieces spread out.");
       const verified = await verifyParts(guesses, rbKey, (i, n) => setPhase({ kind: "working", msg: `Checking part ${i} of ${n} against the catalog…` }));
       setRows(verified);
@@ -171,9 +170,6 @@ export function IdentifyPanel({ onAdd }) {
       if (e.status === 401 || e.status === 403) {
         localStorage.removeItem(REBRICKABLE_KEY_STORAGE);
         setRbKey("");
-      } else if (/Gemini rejected/.test(e.message)) {
-        localStorage.removeItem(GEMINI_KEY_STORAGE);
-        setGeminiKey("");
       }
       setError(e.message || "Something went wrong.");
       setPhase({ kind: "idle", msg: "" });
@@ -186,9 +182,6 @@ export function IdentifyPanel({ onAdd }) {
     setPhotos([]);
   };
 
-  if (!geminiKey) {
-    return <KeyForm label="Gemini API key" help="Photo identification uses Google Gemini. Get a free key at" href="https://aistudio.google.com/apikey" storageKey={GEMINI_KEY_STORAGE} onSaved={setGeminiKey} />;
-  }
   if (!rbKey) {
     return <KeyForm label="Rebrickable API key" help="Matches are checked against Rebrickable's parts catalog. Get your free key at" href="https://rebrickable.com/api/" storageKey={REBRICKABLE_KEY_STORAGE} onSaved={setRbKey} />;
   }
