@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseGeminiParts } from "../../src/lib/identify.js";
 import { onRequestPost as geminiProxy } from "../../functions/api/gemini.js";
+import { onRequestGet as rebrickableProxy } from "../../functions/api/rebrickable/[[path]].js";
+import { onRequestPost as saveRbKey } from "../../functions/api/settings/rebrickable-key.js";
 import {
   addLots,
   buildStoreXml,
@@ -143,5 +145,50 @@ describe("Gemini proxy", () => {
   it("rejects a body without contents", async () => {
     const resp = await geminiProxy({ request: post({ prompt: "x" }), env: { GEMINI_API_KEY: "k" } });
     expect(resp.status).toBe(400);
+  });
+});
+
+describe("Rebrickable proxy", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const kv = (initial = {}) => {
+    const store = new Map(Object.entries(initial));
+    return { store, get: async (k) => store.get(k) ?? null, put: async (k, v) => void store.set(k, v) };
+  };
+  const ok = () => new Response('{"results":[]}', { status: 200 });
+
+  it("forwards the path and query with the key saved from the app", async () => {
+    const fetchMock = vi.fn(async () => ok());
+    vi.stubGlobal("fetch", fetchMock);
+    const request = new Request("https://x/api/rebrickable/sets/10270-1/parts/?page=2&page_size=1000");
+    const resp = await rebrickableProxy({ request, env: { DASHBOARD_KV: kv({ "config:rebrickable_key": "kv-key" }) } });
+    expect(resp.status).toBe(200);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("https://rebrickable.com/api/v3/lego/sets/10270-1/parts/?page=2&page_size=1000");
+    expect(init.headers.Authorization).toBe("key kv-key");
+  });
+
+  it("asks for a key when none is stored", async () => {
+    const resp = await rebrickableProxy({ request: new Request("https://x/api/rebrickable/parts/3001/"), env: { DASHBOARD_KV: kv() } });
+    expect(resp.status).toBe(503);
+    expect((await resp.json()).needsKey).toBe(true);
+  });
+
+  const saveReq = (key) => new Request("https://x/api/settings/rebrickable-key", { method: "POST", body: JSON.stringify({ key }) });
+  const adminEnv = (store) => ({ ADMIN_EMAILS: "owner@example.com", DASHBOARD_KV: store });
+
+  it("saves a key Rebrickable accepts", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ok()));
+    const store = kv();
+    const resp = await saveRbKey({ request: saveReq(" good "), env: adminEnv(store), data: { email: "owner@example.com" } });
+    expect(resp.status).toBe(200);
+    expect(store.store.get("config:rebrickable_key")).toBe("good");
+  });
+
+  it("refuses a key Rebrickable rejects, and non-admins", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 401 })));
+    const store = kv();
+    expect((await saveRbKey({ request: saveReq("bad"), env: adminEnv(store), data: { email: "owner@example.com" } })).status).toBe(400);
+    expect((await saveRbKey({ request: saveReq("good"), env: adminEnv(store), data: { email: "guest@example.com" } })).status).toBe(403);
+    expect(store.store.size).toBe(0);
   });
 });

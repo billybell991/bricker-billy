@@ -1,42 +1,11 @@
 import { useRef, useState } from "react";
 import { Camera, ImagePlus, Loader2, Plus, Trash2, X, Check, AlertTriangle } from "lucide-react";
 import { COLORS, itemImageUrl } from "../lib/usedParts.js";
-import { REBRICKABLE_KEY_STORAGE } from "../lib/rebrickable.js";
 import { prepareImage, askGemini, verifyParts } from "../lib/identify.js";
 import { createLot } from "../lib/looseParts.js";
-import { inputCls, labelCls, Thumb } from "./usedPartsShared.jsx";
+import { inputCls, labelCls, Thumb, RebrickableKeyForm } from "./usedPartsShared.jsx";
 
 const MAX_PHOTOS = 4;
-
-function KeyForm({ label, help, href, storageKey, onSaved }) {
-  const [value, setValue] = useState("");
-  const save = () => {
-    const key = value.trim();
-    if (!key) return;
-    localStorage.setItem(storageKey, key);
-    onSaved(key);
-  };
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="text-xs text-slate-300">
-        {help}{" "}
-        <a href={href} target="_blank" rel="noreferrer" className="text-sky-300 underline">{href.replace("https://", "")}</a>. It's saved only in this browser.
-      </p>
-      <div className="flex gap-2">
-        <input
-          className={`${inputCls} flex-1`}
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), save())}
-          placeholder={label}
-        />
-        <button type="button" onClick={save} disabled={!value.trim()} className="bg-lego-blue hover:bg-blue-600 disabled:opacity-40 text-white text-xs font-bold px-3 py-2 rounded-lg">
-          Save
-        </button>
-      </div>
-    </div>
-  );
-}
 
 function ResultRow({ row, onChange, onRemove }) {
   const patch = (fields) => onChange({ ...row, ...fields });
@@ -132,7 +101,7 @@ function ResultRow({ row, onChange, onRemove }) {
 
 // Photos → proposed parts → review → add to stock.
 export function IdentifyPanel({ onAdd }) {
-  const [rbKey, setRbKey] = useState(() => localStorage.getItem(REBRICKABLE_KEY_STORAGE) || "");
+  const [needsKey, setNeedsKey] = useState(false);
   const [photos, setPhotos] = useState([]); // { name, base64, preview }
   const [phase, setPhase] = useState({ kind: "idle", msg: "" });
   const [rows, setRows] = useState([]);
@@ -163,14 +132,11 @@ export function IdentifyPanel({ onAdd }) {
       setPhase({ kind: "working", msg: "Looking at your photos…" });
       const guesses = await askGemini(photos.map((p) => p.base64));
       if (!guesses.length) throw new Error("No LEGO pieces were found. Try a closer, brighter photo with the pieces spread out.");
-      const verified = await verifyParts(guesses, rbKey, (i, n) => setPhase({ kind: "working", msg: `Checking part ${i} of ${n} against the catalog…` }));
+      const verified = await verifyParts(guesses, (i, n) => setPhase({ kind: "working", msg: `Checking part ${i} of ${n} against the catalog…` }));
       setRows(verified);
       setPhase({ kind: "idle", msg: "" });
     } catch (e) {
-      if (e.status === 401 || e.status === 403) {
-        localStorage.removeItem(REBRICKABLE_KEY_STORAGE);
-        setRbKey("");
-      }
+      if (e.needsKey) setNeedsKey(true);
       setError(e.message || "Something went wrong.");
       setPhase({ kind: "idle", msg: "" });
     }
@@ -182,8 +148,16 @@ export function IdentifyPanel({ onAdd }) {
     setPhotos([]);
   };
 
-  if (!rbKey) {
-    return <KeyForm label="Rebrickable API key" help="Matches are checked against Rebrickable's parts catalog. Get your free key at" href="https://rebrickable.com/api/" storageKey={REBRICKABLE_KEY_STORAGE} onSaved={setRbKey} />;
+  if (needsKey) {
+    return (
+      <RebrickableKeyForm
+        message="Matches are checked against Rebrickable's parts catalog, but it isn't connected yet."
+        onSaved={() => {
+          setNeedsKey(false);
+          setError("");
+        }}
+      />
+    );
   }
 
   return (

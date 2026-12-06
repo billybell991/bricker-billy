@@ -1,8 +1,8 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
 import { colorName, itemKey, itemImageUrl, wantedLookup } from "../lib/usedParts.js";
-import { REBRICKABLE_KEY_STORAGE, fetchSetInventory } from "../lib/rebrickable.js";
-import { inputCls, Thumb, WantedBadge } from "./usedPartsShared.jsx";
+import { fetchSetInventory } from "../lib/rebrickable.js";
+import { inputCls, Thumb, WantedBadge, RebrickableKeyForm } from "./usedPartsShared.jsx";
 
 export const inventoryRowKey = (item) => `${itemKey(item)}|${item.spare}`;
 
@@ -11,9 +11,7 @@ const NO_TRACKED = new Set();
 // Loads a set's full parts list (Rebrickable → BrickLink IDs) and lets the user tick the missing ones.
 // Selection is owned by the parent as { rowKey: qty } so it can decide what "add" means.
 export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected, setSelected, onInventory }) {
-  const [apiKey, setApiKey] = useState(() => localStorage.getItem(REBRICKABLE_KEY_STORAGE) || "");
-  const [keyInput, setKeyInput] = useState("");
-  const [state, setState] = useState({ loading: false, error: "", inventory: null });
+  const [state, setState] = useState({ loading: false, error: "", needsKey: false, inventory: null });
   const [filter, setFilter] = useState("");
   const [showSpares, setShowSpares] = useState(false);
   const [reloadTick, setReloadTick] = useState(0);
@@ -26,29 +24,22 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
   useEffect(() => {
     const request = ++requestRef.current;
     setSelectedRef.current({});
-    if (!apiKey || !setId) {
-      setState({ loading: false, error: "", inventory: null });
+    if (!setId) {
+      setState({ loading: false, error: "", needsKey: false, inventory: null });
       return;
     }
-    setState({ loading: true, error: "", inventory: null });
-    fetchSetInventory(setId, apiKey)
+    setState({ loading: true, error: "", needsKey: false, inventory: null });
+    fetchSetInventory(setId)
       .then((inventory) => {
         if (request !== requestRef.current) return;
-        setState({ loading: false, error: "", inventory });
+        setState({ loading: false, error: "", needsKey: false, inventory });
         onInventoryRef.current?.(inventory);
       })
       .catch((e) => {
         if (request !== requestRef.current) return;
-        setState({ loading: false, error: e.message || "Could not load the parts list.", inventory: null });
+        setState({ loading: false, error: e.message || "Could not load the parts list.", needsKey: !!e.needsKey, inventory: null });
       });
-  }, [setId, apiKey, reloadTick]);
-
-  const saveKey = () => {
-    const key = keyInput.trim();
-    if (!key) return;
-    localStorage.setItem(REBRICKABLE_KEY_STORAGE, key);
-    setApiKey(key);
-  };
+  }, [setId, reloadTick]);
 
   const rows = useMemo(() => {
     const q = filter.trim().toLowerCase();
@@ -70,56 +61,19 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
     });
   };
 
-  if (!apiKey) {
-    // Not a <form>: this component also renders inside the Add Used Set form, and forms can't nest.
-    return (
-      <div className="flex flex-col gap-2">
-        <p className="text-xs text-slate-300">
-          Parts lists come from Rebrickable (they map each part and color to BrickLink IDs). Paste your free API key from{" "}
-          <a href="https://rebrickable.com/api/" target="_blank" rel="noreferrer" className="text-sky-300 underline">rebrickable.com/api</a>.
-          It's saved only in this browser.
-        </p>
-        <div className="flex gap-2">
-          <input
-            className={`${inputCls} flex-1`}
-            value={keyInput}
-            onChange={(e) => setKeyInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                saveKey();
-              }
-            }}
-            placeholder="Rebrickable API key"
-          />
-          <button type="button" onClick={saveKey} disabled={!keyInput.trim()} className="bg-lego-blue hover:bg-blue-600 disabled:opacity-40 text-white text-xs font-bold px-3 py-2 rounded-lg">
-            Save &amp; load
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   if (!setId) return <p className="text-xs text-slate-500">Enter a set number to see its parts.</p>;
 
   if (state.loading) {
     return <p className="text-xs text-slate-400 flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Loading parts list for {setId}…</p>;
   }
 
+  if (state.needsKey) return <RebrickableKeyForm message={state.error} onSaved={() => setReloadTick((t) => t + 1)} />;
+
   if (state.error) {
     return (
       <div className="text-xs text-red-300 flex items-center gap-3 flex-wrap">
         <span>{state.error}</span>
         <button onClick={() => setReloadTick((t) => t + 1)} className="underline">Retry</button>
-        <button
-          onClick={() => {
-            localStorage.removeItem(REBRICKABLE_KEY_STORAGE);
-            setApiKey("");
-          }}
-          className="underline"
-        >
-          Change API key
-        </button>
       </div>
     );
   }

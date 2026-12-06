@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { fetchMe, postLogout } from "./authApi.js";
+import { migrateLocalRebrickableKey } from "./rebrickable.js";
 
 const AuthContext = createContext(null);
 
@@ -20,6 +21,7 @@ export function AuthGate({ children }) {
         return;
       }
       setState({ status: "signedIn", user, error: "" });
+      if (user.isAdmin) migrateLocalRebrickableKey();
     } catch (err) {
       setState({ status: "error", user: null, error: err.message || "Could not reach the server." });
     }

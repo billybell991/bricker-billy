@@ -89,7 +89,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  * Attaches catalog matches to each guess. A number Rebrickable recognises is "verified"; otherwise the best text
  * matches are offered as alternatives and the row is flagged for a look. Sequential, to stay inside Rebrickable's rate limit.
  */
-export async function verifyParts(guesses, rbKey, onProgress = () => {}) {
+export async function verifyParts(guesses, onProgress = () => {}) {
   const out = [];
   for (let i = 0; i < guesses.length; i++) {
     onProgress(i + 1, guesses.length);
@@ -97,13 +97,13 @@ export async function verifyParts(guesses, rbKey, onProgress = () => {}) {
     let match = null;
     let alternatives = [];
     try {
-      if (g.part_number) match = await lookupPart(g.part_number, rbKey);
+      if (g.part_number) match = await lookupPart(g.part_number);
       if (!match || g.isMinifig) {
         await sleep(200);
-        alternatives = await searchParts(g.name, rbKey, 6);
+        alternatives = await searchParts(g.name, 6);
       }
     } catch (e) {
-      if (e.status === 401 || e.status === 403) throw e; // bad key: stop, don't fail every row
+      if (e.needsKey) throw e; // no working key: stop, don't fail every row
       if (e.status === 429) {
         await sleep(1500);
       }
