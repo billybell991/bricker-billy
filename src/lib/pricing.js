@@ -2,7 +2,9 @@
 // Market value itself stays untouched: ROI, sell signals and portfolio totals are based on it.
 export const LIST_PRICE_PCT = 90;
 
+// Never rounds a real price down to nothing: BrickLink's smallest price is a cent.
 export function listPrice(marketValue, pct = LIST_PRICE_PCT) {
   const value = Number(marketValue) || 0;
-  return value > 0 ? Math.round(value * pct) / 100 : 0;
+  if (value <= 0) return 0;
+  return Math.max(0.01, Math.round(value * pct) / 100);
 }

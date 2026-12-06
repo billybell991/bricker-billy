@@ -135,6 +135,24 @@ Cloudflare Pages Functions in `functions/` guard it:
 
 ---
 
+## 6b. Used Parts and Loose Parts
+
+- **Used Parts** tracks parts missing from used sets (picked from a set's Rebrickable parts list, or imported from your
+  BrickLink wanted list) and builds a BrickLink wanted-list XML. Stored in `public/used_parts.json`.
+- **Loose Parts** holds individual pieces you want to sell. **Identify from photo** sends 1–4 photos to Google Gemini
+  (your key, saved in the browser), then checks each guess against Rebrickable so the part number and color are real
+  BrickLink ones; you confirm each row and choose New or Used. On a phone, **Take photo** opens the camera.
+  Stock is stored in `public/loose_parts.json`.
+- **Prices**: the `Loose part prices` workflow (`scripts/loose_prices.py`, using the same `BL_*` secrets as the daily
+  sync) writes `public/loose_prices.json`: the 6-month average **sold** price per part/color/condition, falling back to
+  the current store-listing average when nothing sold. It runs when `loose_parts.json` changes, weekly, and on demand
+  (**Refresh from BrickLink**). The suggested listing price is 90% of that (`LIST_PRICE_PCT` in `src/lib/pricing.js`);
+  you can type your own price per lot.
+- **Store upload**: **Download store XML** produces a BrickLink inventory upload file (Inventory → Upload). Lots without
+  a price are left out.
+
+---
+
 ## 7. Business Rules
 
 | Signal | Criteria |

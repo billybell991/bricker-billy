@@ -11,10 +11,11 @@ const API = "https://rebrickable.com/api/v3/lego";
 async function rbGet(path, key, params = {}) {
   const url = path.startsWith("http") ? path : `${API}${path}?${new URLSearchParams(params)}`;
   const resp = await fetch(url, { headers: { Authorization: `key ${key}`, Accept: "application/json" } });
-  if (resp.status === 401 || resp.status === 403) throw new Error("Rebrickable rejected the API key.");
-  if (resp.status === 404) throw new Error("Rebrickable doesn't know that set number.");
-  if (resp.status === 429) throw new Error("Rebrickable is rate limiting requests. Try again in a minute.");
-  if (!resp.ok) throw new Error(`Rebrickable responded ${resp.status}.`);
+  const fail = (message) => Object.assign(new Error(message), { status: resp.status });
+  if (resp.status === 401 || resp.status === 403) throw fail("Rebrickable rejected the API key.");
+  if (resp.status === 404) throw fail("Rebrickable doesn't know that set or part number.");
+  if (resp.status === 429) throw fail("Rebrickable is rate limiting requests. Try again in a minute.");
+  if (!resp.ok) throw fail(`Rebrickable responded ${resp.status}.`);
   return resp.json();
 }
 
@@ -105,4 +106,30 @@ export async function fetchSetInventory(setId, key) {
     fetchMinifigs(setId, key),
   ]);
   return { name: info?.name || "", year: info?.year || null, items: [...minifigs, ...mapSetParts(rows)] };
+}
+
+// ── Single-part lookups (used by the photo identifier) ───────────────────────
+
+// Rebrickable part → the number BrickLink knows it by (falls back to Rebrickable's own).
+const toCatalogPart = (p) => ({
+  item_no: p?.external_ids?.BrickLink?.[0] || p?.part_num || "",
+  rb_part_num: p?.part_num || "",
+  name: p?.name || "",
+  img: p?.part_img_url || "",
+});
+
+/** A part by number, or null when Rebrickable doesn't have it. Other errors (bad key, rate limit) propagate. */
+export async function lookupPart(partNum, key) {
+  try {
+    return toCatalogPart(await rbGet(`/parts/${encodeURIComponent(partNum)}/`, key));
+  } catch (e) {
+    if (e.status === 404) return null;
+    throw e;
+  }
+}
+
+/** Best text matches for a part description, most relevant first. */
+export async function searchParts(query, key, limit = 6) {
+  const page = await rbGet("/parts/", key, { search: query, page_size: limit });
+  return (page.results || []).map(toCatalogPart).filter((p) => p.item_no);
 }

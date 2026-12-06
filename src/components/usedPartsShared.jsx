@@ -8,7 +8,7 @@ export const STATUS_STYLE = {
   received: "bg-green-500/15 text-green-300 border-green-500/30",
 };
 
-export function Thumb({ src, className = "w-10 h-10" }) {
+export function Thumb({ src, fallback = "", className = "w-10 h-10" }) {
   if (!src) return <div className={`${className} bg-black/20 rounded-lg shrink-0`} />;
   return (
     <img
@@ -18,8 +18,16 @@ export function Thumb({ src, className = "w-10 h-10" }) {
       referrerPolicy="no-referrer"
       className={`${className} object-contain bg-black/20 rounded-lg shrink-0`}
       onError={(e) => {
-        if (e.target.src.endsWith(".png")) e.target.src = e.target.src.replace(/\.png$/, ".jpg");
-        else e.target.style.visibility = "hidden";
+        const el = e.target;
+        if (el.src.endsWith(".png") && !el.dataset.triedJpg) {
+          el.dataset.triedJpg = "1";
+          el.src = el.src.replace(/\.png$/, ".jpg");
+        } else if (fallback && !el.dataset.triedFallback) {
+          el.dataset.triedFallback = "1";
+          el.src = fallback;
+        } else {
+          el.style.visibility = "hidden";
+        }
       }}
     />
   );

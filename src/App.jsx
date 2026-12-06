@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from "react";
-import { RefreshCw, Search, SlidersHorizontal, LayoutGrid, List, Plus, Trash2, Github, LogOut, Download, Printer, BarChart3, User } from "lucide-react";
+import { RefreshCw, Search, SlidersHorizontal, LayoutGrid, List, Plus, Trash2, Github, Download, Printer, BarChart3, User } from "lucide-react";
 import { SetCard } from "./components/SetCard.jsx";
 import { AdModal } from "./components/AdModal.jsx";
 import { ChartSection } from "./components/Charts.jsx";
@@ -12,7 +12,11 @@ import { SoldModal } from "./components/SoldModal.jsx";
 import { SoldSetsModal } from "./components/SoldSetsModal.jsx";
 import { UsedPartsModal } from "./components/UsedPartsModal.jsx";
 import { UsageModal } from "./components/UsageModal.jsx";
+import { LoosePartsModal } from "./components/LoosePartsModal.jsx";
+import { HeaderMenu } from "./components/HeaderMenu.jsx";
 import { useAuth } from "./lib/auth.jsx";
+import { useLooseParts } from "./lib/useLooseParts.js";
+import { persistLoosePartsRaw } from "./lib/looseParts.js";
 import { useUsedParts } from "./lib/useUsedParts.js";
 import { LIST_PRICE_PCT, listPrice } from "./lib/pricing.js";
 import { persistUsedPartsRaw, countOutstanding } from "./lib/usedParts.js";
@@ -640,6 +644,7 @@ const persistDeletedIdsToGitHub = queuedGhWrite(persistDeletedIdsToGitHubRaw);
 const persistListingOverridesToGitHub = queuedGhWrite(persistListingOverridesToGitHubRaw);
 const persistSetMetaToGitHub = queuedGhWrite(persistSetMetaToGitHubRaw);
 const persistUsedPartsToGitHub = queuedGhWrite(persistUsedPartsRaw);
+const persistLoosePartsToGitHub = queuedGhWrite(persistLoosePartsRaw);
 
 // ── Manual workflow trigger ───────────────────────────────────────────────────
 const SYNC_WORKFLOW_FILE = "sync.yml";
@@ -789,6 +794,8 @@ export default function App() {
 
   const usedParts = useUsedParts({ token: ghToken, persist: persistUsedPartsToGitHub, onUnauthorized: handleTokenExpired });
   const [showUsedParts, setShowUsedParts] = useState(false);
+  const looseParts = useLooseParts({ token: ghToken, persist: persistLoosePartsToGitHub, onUnauthorized: handleTokenExpired });
+  const [showLooseParts, setShowLooseParts] = useState(false);
 
   // Sync button: if a GH token is connected, trigger the workflow run remotely
   // and wait for it to complete; otherwise just refetch the published data.json.
@@ -1530,111 +1537,72 @@ export default function App() {
   return (
     <div className="min-h-screen">
       {/* ── Header ── */}
-      <header className="sticky top-0 z-40 bg-lego-dark/90 backdrop-blur-md border-b border-white/10 px-6 py-4">
-        <div className="max-w-screen-xl mx-auto flex items-center justify-between gap-4 flex-wrap">
+      <header className="md:sticky md:top-0 z-40 bg-lego-dark/90 backdrop-blur-md border-b border-white/10 px-4 sm:px-6 py-3 md:py-4">
+        <div className="max-w-screen-xl mx-auto flex items-center justify-between gap-x-4 gap-y-3 flex-wrap">
           <div className="flex items-center gap-3">
             <img src="./logo.png" alt="Bricker Billy" className="w-14 h-14 object-contain" />
             <div>
               <h1 className="text-xl font-black text-white leading-none">Bricker Billy</h1>
               <p className="text-[10px] text-slate-400 tracking-wider uppercase">LEGO Investment Dashboard</p>
+              <p className="text-[10px] text-slate-500 mt-0.5">{syncStatus || `Synced ${lastSynced}`}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 text-xs text-slate-400">
-              <RefreshCw size={12} />
-              <span>
-                {syncStatus || `Last synced: ${lastSynced}`}
-              </span>
-            </div>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <button
+              onClick={() => setShowSoldSets(true)}
+              className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-2.5 py-2 rounded-xl transition-colors"
+            >
+              📦 Sold ({soldSets.length})
+            </button>
+            <button
+              onClick={() => setShowUsedParts(true)}
+              className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
+              title="Parts to order from BrickLink for used sets"
+            >
+              🧩 Used Parts ({countOutstanding(usedParts.sets)})
+            </button>
+            <button
+              onClick={() => setShowLooseParts(true)}
+              className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
+              title="Identify loose pieces from a photo and list them in your BrickLink store"
+            >
+              🔩 Loose Parts ({looseParts.stock.length})
+            </button>
+            <button
+              onClick={() => setShowManualModal(true)}
+              className="flex items-center gap-1.5 bg-lego-blue hover:bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
+            >
+              <Plus size={14} />
+              Add Set
+            </button>
+
+            <span className="w-px h-6 bg-white/10 hidden sm:block" />
+
             <button
               onClick={handleSyncClick}
               disabled={syncing}
-              className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              title={ghToken ? "Trigger Daily LEGO Sync workflow and refresh" : "Re-fetch data.json"}
+              className="flex items-center justify-center bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white w-9 h-9 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              title={syncing ? "Syncing…" : ghToken ? "Sync now: run the daily LEGO sync and refresh" : "Reload the latest data"}
             >
-              <RefreshCw size={13} className={syncing ? "animate-spin" : ""} />
-              {syncing ? "Syncing\u2026" : "Sync"}
+              <RefreshCw size={14} className={syncing ? "animate-spin" : ""} />
             </button>
 
-            <button
-              onClick={handleExportCsv}
-              className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
-              title="Download active + sold inventory as CSV"
-            >
-              <Download size={13} />
-              Export
-            </button>
-
-            <button
-              onClick={() => setShowShippingLabels(true)}
-              className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
-            >
-              <Printer size={13} />
-              Labels
-            </button>
-
-            {/* GitHub token connect / disconnect */}
-            {ghToken ? (
-              <button
-                onClick={handleGhDisconnect}
-                title="Disconnect GitHub — stops cross-device sync"
-                className="flex items-center gap-1.5 bg-green-500/10 hover:bg-red-500/10 border border-green-500/30 hover:border-red-500/30 text-green-400 hover:text-red-400 text-xs font-bold px-3 py-2 rounded-xl transition-colors"
-              >
-                <Github size={13} />
-                <LogOut size={12} />
-              </button>
-            ) : (
-              <button
-                onClick={() => setShowTokenModal(true)}
-                title="Connect GitHub to sync data across devices"
-                className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
-              >
-                <Github size={13} />
-                Connect
-              </button>
-            )}
-
-            {user.isAdmin && (
-              <button
-                onClick={() => setShowUsage(true)}
-                title="Who has signed in"
-                className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
-              >
-                <BarChart3 size={13} />
-                Activity
-              </button>
-            )}
-            <button
-              onClick={signOut}
-              title={`Signed in as ${user.email} — click to sign out`}
-              className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
-            >
-              <User size={13} />
-              Sign out
-            </button>
+            <HeaderMenu
+              items={[
+                { label: "Export CSV", icon: <Download size={14} />, hint: "Active + sold inventory", onClick: handleExportCsv },
+                { label: "Shipping labels", icon: <Printer size={14} />, hint: "Print address labels", onClick: () => setShowShippingLabels(true) },
+                { divider: true },
+                ghToken
+                  ? { label: "GitHub connected", icon: <Github size={14} />, hint: "Click to disconnect (stops cross-device sync)", tone: "good", onClick: handleGhDisconnect }
+                  : { label: "Connect GitHub", icon: <Github size={14} />, hint: "Sync your data across devices", onClick: () => setShowTokenModal(true) },
+                { label: "Sign-in activity", icon: <BarChart3 size={14} />, hint: "Who has signed in", hidden: !user.isAdmin, onClick: () => setShowUsage(true) },
+                { divider: true },
+                { heading: `Signed in as ${user.email}` },
+                { label: "Sign out", icon: <User size={14} />, onClick: signOut },
+              ]}
+            />
           </div>
-
-          <button
-            onClick={() => setShowUsedParts(true)}
-            className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
-            title="Parts to order from BrickLink for used sets"
-          >
-            🧩 Used Parts ({countOutstanding(usedParts.sets)})
-          </button>
-          <button
-            onClick={() => setShowSoldSets(true)}
-            className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
-          >
-            📦 Sold ({soldSets.length})
-          </button>
-          <button
-            onClick={() => setShowManualModal(true)}
-            className="flex items-center gap-1.5 bg-lego-blue hover:bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
-          >
-            <Plus size={14} />
-            Add Set
-          </button>
         </div>
       </header>
 
@@ -1919,6 +1887,18 @@ export default function App() {
           onClose={() => setShowSoldSets(false)}
           onRemove={handleUnsell}
           onPurge={handlePurgeSold}
+        />
+      )}
+
+      {/* ── Loose Parts Modal ── */}
+      {showLooseParts && (
+        <LoosePartsModal
+          stock={looseParts.stock}
+          update={looseParts.update}
+          status={looseParts.status}
+          token={ghToken}
+          onUnauthorized={handleTokenExpired}
+          onClose={() => setShowLooseParts(false)}
         />
       )}
 
