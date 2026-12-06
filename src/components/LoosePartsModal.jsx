@@ -11,7 +11,8 @@ import {
 } from "../lib/looseParts.js";
 import { LIST_PRICE_PCT } from "../lib/pricing.js";
 import { dispatchWorkflow } from "../lib/githubFile.js";
-import { addLots } from "../lib/looseParts.js";
+import { addLots, priceKey } from "../lib/looseParts.js";
+import { fetchLivePrice } from "../lib/blPrice.js";
 import { IdentifyPanel } from "./IdentifyPanel.jsx";
 import { inputCls, Thumb } from "./usedPartsShared.jsx";
 
@@ -163,8 +164,23 @@ export function LoosePartsModal({ stock, update, status, token, onUnauthorized, 
     reloadPrices();
   }, [reloadPrices]);
 
+  // Lots the price job hasn't reached yet (new, or stock not synced to GitHub) are priced live from BrickLink.
+  const [livePrices, setLivePrices] = useState({});
+  const missingKeys = prices
+    ? [...new Set(stock.filter((l) => !l.price && !prices[priceKey(l)]).map(priceKey))].join(",")
+    : "";
+  useEffect(() => {
+    if (!missingKeys) return;
+    for (const key of missingKeys.split(",")) {
+      const [type, item_no, color_id, condition] = key.split("|");
+      fetchLivePrice({ type, item_no, color_id: Number(color_id), condition })
+        .then((entry) => setLivePrices((p) => ({ ...p, [key]: entry })))
+        .catch(() => {});
+    }
+  }, [missingKeys]);
+
   const statusColor = { saved: "text-green-400", saving: "text-slate-400", error: "text-red-400", local: "text-amber-300", idle: "text-slate-500" }[status.kind];
-  const priceMap = prices ?? {};
+  const priceMap = useMemo(() => ({ ...livePrices, ...(prices ?? {}) }), [livePrices, prices]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={(e) => e.target === e.currentTarget && onClose()}>
