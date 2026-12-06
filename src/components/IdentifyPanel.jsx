@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, ImagePlus, Loader2, Plus, Trash2, X, Check, AlertTriangle } from "lucide-react";
-import { COLORS, itemImageUrl } from "../lib/usedParts.js";
+import { COLORS, itemCatalogUrl, itemImageUrl } from "../lib/usedParts.js";
 import { prepareImage, identifyPhotos } from "../lib/identify.js";
 import { createLot, priceKey } from "../lib/looseParts.js";
 import { LIST_PRICE_PCT, listPrice } from "../lib/pricing.js";
@@ -72,11 +72,29 @@ function ResultRow({ row, price, onChange, onRemove }) {
       <div className="flex items-start gap-3">
         <div className="flex items-center gap-1 shrink-0">
           {row.crop && <img src={row.crop} alt="Your piece" title="Your piece" className="w-16 h-16 object-contain bg-black/20 rounded-lg" />}
-          <Thumb src={row.item_no ? itemImageUrl(row) : ""} fallback={row.img} className="w-16 h-16" />
+          {row.item_no.trim() ? (
+            <a href={itemCatalogUrl({ ...row, item_no: row.item_no.trim() })} target="_blank" rel="noreferrer" title="Open on BrickLink">
+              <Thumb src={itemImageUrl(row)} fallback={row.img} className="w-16 h-16 hover:ring-1 hover:ring-sky-400" />
+            </a>
+          ) : (
+            <Thumb src="" className="w-16 h-16" />
+          )}
         </div>
         <div className="flex-1 min-w-0 flex flex-col gap-1.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <p className="text-sm text-white font-semibold truncate">{row.name || "Unnamed piece"}</p>
+            {row.item_no.trim() ? (
+              <a
+                href={itemCatalogUrl({ ...row, item_no: row.item_no.trim() })}
+                target="_blank"
+                rel="noreferrer"
+                className="text-sm text-sky-300 hover:underline font-semibold truncate"
+                title="Open on BrickLink"
+              >
+                {row.name || row.item_no}
+              </a>
+            ) : (
+              <p className="text-sm text-white font-semibold truncate">Unnamed piece</p>
+            )}
             <MatchBadge score={row.score} />
           </div>
           <div className="flex items-end gap-2 flex-wrap">
