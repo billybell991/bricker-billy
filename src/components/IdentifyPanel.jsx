@@ -1,46 +1,61 @@
 import { useRef, useState } from "react";
 import { Camera, ImagePlus, Loader2, Plus, Trash2, X, Check, AlertTriangle } from "lucide-react";
 import { COLORS, itemImageUrl } from "../lib/usedParts.js";
-import { prepareImage, askGemini, verifyParts } from "../lib/identify.js";
+import { prepareImage, identifyPhotos } from "../lib/identify.js";
 import { createLot } from "../lib/looseParts.js";
-import { inputCls, labelCls, Thumb, RebrickableKeyForm } from "./usedPartsShared.jsx";
+import { inputCls, labelCls, Thumb } from "./usedPartsShared.jsx";
 
 const MAX_PHOTOS = 4;
 
+const pct = (score) => `${Math.round(score * 100)}%`;
+
+function MatchBadge({ score }) {
+  if (score == null) {
+    return <span className="text-[10px] font-bold rounded-full px-1.5 py-0.5 border bg-slate-500/15 text-slate-300 border-slate-500/30">entered by hand</span>;
+  }
+  const good = score >= 0.8;
+  return (
+    <span
+      className={`text-[10px] font-bold rounded-full px-1.5 py-0.5 border flex items-center gap-1 ${
+        good ? "bg-green-500/15 text-green-300 border-green-500/30" : "bg-amber-500/15 text-amber-300 border-amber-500/30"
+      }`}
+      title="How closely the catalog picture matches your piece. Always compare the two pictures."
+    >
+      {good ? <Check size={10} /> : <AlertTriangle size={10} />} {pct(score)} match
+    </span>
+  );
+}
+
 function ResultRow({ row, onChange, onRemove }) {
   const patch = (fields) => onChange({ ...row, ...fields });
-  const pickAlternative = (itemNo) => {
-    const alt = row.alternatives.find((a) => a.item_no === itemNo);
-    if (!alt) return;
+  const pickAlternative = (alt) => {
+    const current = { item_no: row.item_no, name: row.name, img: row.img, score: row.score, type: row.type };
     patch({
       item_no: alt.item_no,
       name: alt.name,
       img: alt.img,
-      verified: true,
-      alternatives: [{ item_no: row.item_no, name: row.name, img: row.img }, ...row.alternatives.filter((a) => a.item_no !== itemNo)].filter((a) => a.item_no),
+      score: alt.score,
+      type: alt.type,
+      alternatives: [current, ...row.alternatives.filter((a) => a.item_no !== alt.item_no)].filter((a) => a.item_no && a.score != null),
     });
   };
-  const lowConfidence = !row.verified && row.confidence < 0.5;
 
   return (
     <div className="bg-white/5 border border-white/10 rounded-xl p-3 flex flex-col gap-2">
       <div className="flex items-start gap-3">
-        <Thumb src={row.item_no ? itemImageUrl(row) : ""} fallback={row.img} className="w-14 h-14" />
+        <div className="flex items-center gap-1 shrink-0">
+          {row.crop && <img src={row.crop} alt="Your piece" title="Your piece" className="w-16 h-16 object-contain bg-black/20 rounded-lg" />}
+          <Thumb src={row.item_no ? itemImageUrl(row) : ""} fallback={row.img} className="w-16 h-16" />
+        </div>
         <div className="flex-1 min-w-0 flex flex-col gap-1.5">
           <div className="flex items-center gap-2 flex-wrap">
             <p className="text-sm text-white font-semibold truncate">{row.name || "Unnamed piece"}</p>
-            {row.verified ? (
-              <span className="text-[10px] font-bold rounded-full px-1.5 py-0.5 border bg-green-500/15 text-green-300 border-green-500/30 flex items-center gap-1"><Check size={10} /> in catalog</span>
-            ) : (
-              <span className="text-[10px] font-bold rounded-full px-1.5 py-0.5 border bg-amber-500/15 text-amber-300 border-amber-500/30 flex items-center gap-1" title="Gemini's part number wasn't found. Compare the picture with your piece.">
-                <AlertTriangle size={10} /> check match{lowConfidence ? " (unsure)" : ""}
-              </span>
-            )}
+            <MatchBadge score={row.score} />
           </div>
           <div className="flex items-end gap-2 flex-wrap">
             <div>
-              <label className={labelCls}>Part #</label>
-              <input className={`${inputCls} w-28 font-mono`} value={row.item_no} onChange={(e) => patch({ item_no: e.target.value, verified: false })} />
+              <label className={labelCls}>{row.type === "M" ? "Minifig #" : "Part #"}</label>
+              <input className={`${inputCls} w-28 font-mono`} value={row.item_no} onChange={(e) => patch({ item_no: e.target.value, name: "", img: "", score: null })} />
             </div>
             {row.type === "P" && (
               <div>
@@ -50,7 +65,7 @@ function ResultRow({ row, onChange, onRemove }) {
                   value={row.color_id}
                   onChange={(e) => patch({ color_id: Number(e.target.value) })}
                 >
-                  <option value={0}>{row.colorGuess ? `Pick a color (saw "${row.colorGuess}")` : "Pick a color"}</option>
+                  <option value={0}>Pick a color</option>
                   {COLORS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </div>
@@ -85,10 +100,24 @@ function ResultRow({ row, onChange, onRemove }) {
             </div>
           </div>
           {row.alternatives.length > 0 && (
-            <select className={`${inputCls} text-xs max-w-md`} value="" onChange={(e) => pickAlternative(e.target.value)}>
-              <option value="">Not it? Other catalog matches…</option>
-              {row.alternatives.map((a) => <option key={a.item_no} value={a.item_no}>{a.item_no} — {a.name}</option>)}
-            </select>
+            <div className="flex flex-col gap-1">
+              <p className="text-[10px] text-slate-400 uppercase tracking-wider">Not it? Tap the right one</p>
+              <div className="flex gap-1.5 overflow-x-auto pb-1">
+                {row.alternatives.map((a) => (
+                  <button
+                    key={a.item_no}
+                    type="button"
+                    onClick={() => pickAlternative(a)}
+                    title={`${a.item_no} — ${a.name}`}
+                    className="shrink-0 w-20 flex flex-col items-center gap-0.5 rounded-lg border border-white/10 bg-black/20 hover:border-lego-blue p-1"
+                  >
+                    <Thumb src={a.img} className="w-12 h-12" />
+                    <span className="text-[10px] font-mono text-slate-300 truncate w-full text-center">{a.item_no}</span>
+                    <span className="text-[10px] text-slate-500">{pct(a.score)}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
         </div>
         <button type="button" onClick={onRemove} className="text-slate-500 hover:text-red-400 shrink-0" title="Remove this row">
@@ -99,12 +128,13 @@ function ResultRow({ row, onChange, onRemove }) {
   );
 }
 
+const blankRow = (crop = "") => ({ key: `m${Date.now()}${Math.random().toString(36).slice(2, 5)}`, type: "P", item_no: "", name: "", img: "", crop, color_id: 0, qty: 1, condition: "U", score: null, alternatives: [] });
 // Photos → proposed parts → review → add to stock.
 export function IdentifyPanel({ onAdd }) {
-  const [needsKey, setNeedsKey] = useState(false);
   const [photos, setPhotos] = useState([]); // { name, base64, preview }
   const [phase, setPhase] = useState({ kind: "idle", msg: "" });
   const [rows, setRows] = useState([]);
+  const [unmatched, setUnmatched] = useState([]); // { label, crop }
   const [error, setError] = useState("");
   const fileRef = useRef(null);
   const cameraRef = useRef(null);
@@ -128,15 +158,14 @@ export function IdentifyPanel({ onAdd }) {
   const identify = async () => {
     setError("");
     setRows([]);
+    setUnmatched([]);
     try {
-      setPhase({ kind: "working", msg: "Looking at your photos…" });
-      const guesses = await askGemini(photos.map((p) => p.base64));
-      if (!guesses.length) throw new Error("No LEGO pieces were found. Try a closer, brighter photo with the pieces spread out.");
-      const verified = await verifyParts(guesses, (i, n) => setPhase({ kind: "working", msg: `Checking part ${i} of ${n} against the catalog…` }));
-      setRows(verified);
+      setPhase({ kind: "working", msg: "Finding pieces in your photo…" });
+      const result = await identifyPhotos(photos, (msg) => setPhase({ kind: "working", msg }));
+      setRows(result.rows);
+      setUnmatched(result.unmatched);
       setPhase({ kind: "idle", msg: "" });
     } catch (e) {
-      if (e.needsKey) setNeedsKey(true);
       setError(e.message || "Something went wrong.");
       setPhase({ kind: "idle", msg: "" });
     }
@@ -145,20 +174,9 @@ export function IdentifyPanel({ onAdd }) {
   const addToStock = () => {
     onAdd(ready.map((r) => createLot({ type: r.type, item_no: r.item_no, color_id: r.color_id, name: r.name, qty: r.qty, condition: r.condition })));
     setRows([]);
+    setUnmatched([]);
     setPhotos([]);
   };
-
-  if (needsKey) {
-    return (
-      <RebrickableKeyForm
-        message="Matches are checked against Rebrickable's parts catalog, but it isn't connected yet."
-        onSaved={() => {
-          setNeedsKey(false);
-          setError("");
-        }}
-      />
-    );
-  }
 
   return (
     <div className="flex flex-col gap-4 overflow-y-auto flex-1 min-h-0">
@@ -213,19 +231,41 @@ export function IdentifyPanel({ onAdd }) {
         {error && <p className="text-xs text-red-300" role="alert">{error}</p>}
       </div>
 
-      {rows.length > 0 && (
+      {(rows.length > 0 || unmatched.length > 0) && (
         <>
           <p className="text-xs text-slate-400">
-            Found {rows.length} kind{rows.length === 1 ? "" : "s"} of piece. Compare each picture with your piece, fix anything that's off, and set New or Used.
+            Found {rows.length} kind{rows.length === 1 ? "" : "s"} of piece. The left picture is your piece, the right one is the catalog match:
+            compare them, tap a different match if it's off, and set New or Used.
             {missingColor > 0 && <span className="text-amber-300"> {missingColor} still need a color.</span>}
           </p>
           <div className="flex flex-col gap-2">
             {rows.map((r) => (
               <ResultRow key={r.key} row={r} onChange={(next) => setRows((all) => all.map((x) => (x.key === r.key ? next : x)))} onRemove={() => setRows((all) => all.filter((x) => x.key !== r.key))} />
             ))}
+            {unmatched.length > 0 && (
+              <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl p-3 flex flex-col gap-2">
+                <p className="text-xs text-amber-200">Couldn't identify {unmatched.length === 1 ? "this piece" : `these ${unmatched.length} pieces`}. Tap one to enter it by hand.</p>
+                <div className="flex gap-2 flex-wrap">
+                  {unmatched.map((u, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      title={u.label}
+                      onClick={() => {
+                        setRows((all) => [...all, blankRow(u.crop)]);
+                        setUnmatched((all) => all.filter((_, n) => n !== i));
+                      }}
+                      className="rounded-lg border border-white/10 hover:border-lego-blue"
+                    >
+                      <img src={u.crop} alt={u.label} className="w-16 h-16 object-contain bg-black/20 rounded-lg" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <button
               type="button"
-              onClick={() => setRows((all) => [...all, { key: `m${Date.now()}`, type: "P", item_no: "", name: "", img: "", color_id: 0, colorGuess: "", qty: 1, condition: "U", verified: false, confidence: 1, alternatives: [] }])}
+              onClick={() => setRows((all) => [...all, blankRow()])}
               className="self-start flex items-center gap-1.5 text-xs text-slate-300 hover:text-white"
             >
               <Plus size={13} /> Add a row by hand

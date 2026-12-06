@@ -1,38 +1,34 @@
-// Photo → loose parts. Gemini looks at the photos and proposes parts; every proposal is then checked against
-// Rebrickable's catalog so the part number is a real BrickLink one. Gemini is good at "what is this" and bad at
-// exact part numbers, so the number is treated as a hint and the user confirms every row.
+// Photo → loose parts, in two steps:
+//  1. Gemini finds each separate object in the photo and returns its bounding box. It's good at "where is each piece",
+//     and bad at exact LEGO part numbers, so it isn't asked for them.
+//  2. Each object is cropped and sent to Brickognize, a recognizer trained only on LEGO, which returns BrickLink item
+//     numbers and colors with similarity scores. The user confirms every row against the cropped picture.
 
 import { COLORS, parseColor } from "./usedParts.js";
-import { lookupPart, searchParts } from "./rebrickable.js";
 import { generateContent } from "./gemini.js";
 
 const MAX_EDGE = 1600;
+const BRICKOGNIZE = "https://api.brickognize.com/predict";
+const MAX_OBJECTS = 40;
+const CONCURRENCY = 3;
 
-const COLOR_NAMES = COLORS.map((c) => c.name);
+const DETECT_PROMPT = `The photo shows loose LEGO pieces on a surface. Find every separate LEGO object.
+- A complete minifigure is one object (kind "minifig"). A loose head, torso or legs is a "part".
+- Pieces snapped or clipped together (e.g. a wheel in its tire) are one object. Pieces that merely touch are separate objects.
+- Give each object its own tight box, even when several look identical.
+Ignore anything that isn't LEGO. For each object return box_2d as [ymin, xmin, ymax, xmax] normalized to 0-1000,
+a short label, and kind. Return a JSON array only.`;
 
-const PROMPT = `You are cataloguing loose LEGO pieces for resale on BrickLink. The photo(s) show pieces scattered on a surface.
-For each distinct piece type AND color, return one entry:
-- part_number: the LEGO design ID / BrickLink part number ONLY if you are confident (e.g. "3001", "3023", "30374"). Otherwise "".
-- name: a short BrickLink-style description, e.g. "Brick 2 x 4", "Plate 1 x 2", "Minifigure Head", "Wheel 14mm D. x 6mm".
-- color: EXACTLY one of these BrickLink color names: ${COLOR_NAMES.join(", ")}.
-- quantity: how many of that piece you can see (count carefully; if pieces overlap, give your best estimate).
-- is_minifigure: true only for a complete minifigure (not loose heads, torsos or legs, which are parts).
-- confidence: 0 to 1 for how sure you are of the part identity.
-Combine identical pieces, including across photos. Ignore anything that is not a LEGO piece. Return a JSON array only.`;
-
-const SCHEMA = {
+const DETECT_SCHEMA = {
   type: "ARRAY",
   items: {
     type: "OBJECT",
     properties: {
-      part_number: { type: "STRING" },
-      name: { type: "STRING" },
-      color: { type: "STRING" },
-      quantity: { type: "INTEGER" },
-      is_minifigure: { type: "BOOLEAN" },
-      confidence: { type: "NUMBER" },
+      box_2d: { type: "ARRAY", items: { type: "INTEGER" } },
+      label: { type: "STRING" },
+      kind: { type: "STRING", enum: ["part", "minifig"] },
     },
-    required: ["name", "color", "quantity"],
+    required: ["box_2d", "kind"],
   },
 };
 
@@ -49,82 +45,152 @@ export async function prepareImage(file) {
   return { base64: dataUrl.split(",")[1], preview: dataUrl };
 }
 
-/** Pulls the JSON array out of a Gemini reply, tolerating code fences and stray text. */
-export function parseGeminiParts(text) {
+/** Pulls the detected objects out of Gemini's reply. Boxes become 0-1 fractions; unusable boxes are dropped. */
+export function parseDetections(text) {
   const cleaned = String(text ?? "").replace(/```(?:json)?/gi, "").trim();
   const start = cleaned.indexOf("[");
   const end = cleaned.lastIndexOf("]");
-  if (start < 0 || end < start) throw new Error("Gemini didn't return a parts list. Try a clearer photo.");
+  if (start < 0 || end < start) throw new Error("Gemini didn't find any pieces. Try a clearer photo.");
   let rows;
   try {
     rows = JSON.parse(cleaned.slice(start, end + 1));
   } catch {
     throw new Error("Gemini's answer couldn't be read. Try again.");
   }
-  if (!Array.isArray(rows)) throw new Error("Gemini didn't return a parts list.");
+  if (!Array.isArray(rows)) throw new Error("Gemini didn't return a list of pieces.");
+  const clamp = (v) => Math.min(1, Math.max(0, Number(v) / 1000));
   return rows
-    .filter((r) => r && typeof r === "object" && String(r.name || r.part_number || "").trim())
-    .map((r) => ({
-      part_number: String(r.part_number ?? "").trim(),
-      name: String(r.name ?? "").trim(),
-      color_id: parseColor(r.color),
-      color_guess: String(r.color ?? "").trim(),
-      qty: Math.max(1, parseInt(r.quantity, 10) || 1),
-      isMinifig: r.is_minifigure === true,
-      confidence: Math.min(1, Math.max(0, Number(r.confidence) || 0)),
-    }));
+    .filter((r) => Array.isArray(r?.box_2d) && r.box_2d.length === 4 && r.box_2d.every((v) => Number.isFinite(Number(v))))
+    .map((r) => {
+      const [y1, x1, y2, x2] = r.box_2d.map(clamp);
+      return {
+        box: { top: Math.min(y1, y2), left: Math.min(x1, x2), bottom: Math.max(y1, y2), right: Math.max(x1, x2) },
+        label: String(r.label ?? "").trim(),
+        isMinifig: r.kind === "minifig",
+      };
+    })
+    .filter((d) => d.box.right - d.box.left > 0.005 && d.box.bottom - d.box.top > 0.005)
+    .slice(0, MAX_OBJECTS);
 }
 
-export async function askGemini(images) {
+export async function detectPieces(base64) {
   const text = await generateContent({
-    contents: [{ parts: [{ text: PROMPT }, ...images.map((b64) => ({ inline_data: { mime_type: "image/jpeg", data: b64 } }))] }],
-    generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0.2 },
+    contents: [{ parts: [{ text: DETECT_PROMPT }, { inline_data: { mime_type: "image/jpeg", data: base64 } }] }],
+    generationConfig: { responseMimeType: "application/json", responseSchema: DETECT_SCHEMA, temperature: 0.2 },
   });
-  return parseGeminiParts(text);
+  return parseDetections(text);
 }
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const loadImage = (src) =>
+  new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("Couldn't read that photo."));
+    img.src = src;
+  });
+
+/** Cuts one object out of the photo with a margin around it. Returns a JPEG blob and a preview data URL. */
+async function cropObject(img, box) {
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+  const pad = 0.12 * Math.max((box.right - box.left) * w, (box.bottom - box.top) * h);
+  const left = Math.max(0, box.left * w - pad);
+  const top = Math.max(0, box.top * h - pad);
+  const width = Math.min(w, box.right * w + pad) - left;
+  const height = Math.min(h, box.bottom * h + pad) - top;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width));
+  canvas.height = Math.max(1, Math.round(height));
+  canvas.getContext("2d").drawImage(img, left, top, width, height, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
+  return { blob, preview: canvas.toDataURL("image/jpeg", 0.8) };
+}
+
+async function recognize(blob, isMinifig) {
+  const form = new FormData();
+  form.append("query_image", blob, "piece.jpg");
+  const url = isMinifig ? `${BRICKOGNIZE}/figs/?top_k_items=5` : `${BRICKOGNIZE}/parts/?top_k_items=5&predict_color=true`;
+  const resp = await fetch(url, { method: "POST", body: form });
+  if (resp.status === 429) throw new Error("Brickognize is rate limiting requests. Wait a minute and try again.");
+  if (!resp.ok) throw new Error(`Brickognize responded ${resp.status}.`);
+  return resp.json();
+}
+
+const brickLinkColor = (c) => {
+  const id = Number(c?.id);
+  return COLORS.some((x) => x.id === id) ? id : parseColor(c?.name);
+};
+
+/** Turns one Brickognize answer into a row for the review list (or null when nothing matched). */
+export function toRow(result, { isMinifig, label, crop }, key) {
+  const candidates = (result?.items || [])
+    .filter((i) => i?.id)
+    .map((i) => ({ item_no: String(i.id), name: i.name || "", img: i.img_url || "", score: Number(i.score) || 0, type: i.type === "fig" ? "M" : "P" }));
+  if (!candidates.length) return null;
+  const best = candidates[0];
+  const colors = (result.colors || []).map((c) => ({ id: brickLinkColor(c), score: Number(c.score) || 0 })).filter((c) => c.id);
+  return {
+    key,
+    type: isMinifig || best.type === "M" ? "M" : "P",
+    item_no: best.item_no,
+    name: best.name,
+    img: best.img,
+    crop,
+    label,
+    color_id: colors[0]?.id || 0,
+    qty: 1,
+    condition: "U",
+    score: best.score,
+    alternatives: candidates.slice(1),
+  };
+}
+
+/** Same item and color found more than once (in one photo or across photos) becomes one row with a higher quantity. */
+export function mergeRows(rows) {
+  const merged = new Map();
+  for (const row of rows) {
+    const id = `${row.type}|${row.item_no}|${row.type === "M" ? 0 : row.color_id}`;
+    const existing = merged.get(id);
+    if (existing) existing.qty += row.qty;
+    else merged.set(id, { ...row });
+  }
+  return [...merged.values()];
+}
 
 /**
- * Attaches catalog matches to each guess. A number Rebrickable recognises is "verified"; otherwise the best text
- * matches are offered as alternatives and the row is flagged for a look. Sequential, to stay inside Rebrickable's rate limit.
+ * Photos → review rows. onProgress(message) reports each step. Pieces Brickognize can't match are returned in `unmatched`
+ * (with their crops) so the user can add them by hand.
  */
-export async function verifyParts(guesses, onProgress = () => {}) {
-  const out = [];
-  for (let i = 0; i < guesses.length; i++) {
-    onProgress(i + 1, guesses.length);
-    const g = guesses[i];
-    let match = null;
-    let alternatives = [];
-    try {
-      if (g.part_number) match = await lookupPart(g.part_number);
-      if (!match || g.isMinifig) {
-        await sleep(200);
-        alternatives = await searchParts(g.name, 6);
-      }
-    } catch (e) {
-      if (e.needsKey) throw e; // no working key: stop, don't fail every row
-      if (e.status === 429) {
-        await sleep(1500);
-      }
-    }
-    const best = match || alternatives[0] || null;
-    out.push({
-      key: `${Date.now().toString(36)}${i}`,
-      type: g.isMinifig ? "M" : "P",
-      item_no: best?.item_no || g.part_number,
-      name: best?.name || g.name,
-      img: best?.img || "",
-      color_id: g.color_id,
-      colorUnrecognised: !g.color_id,
-      colorGuess: g.color_guess,
-      qty: g.qty,
-      condition: "U",
-      verified: !!match,
-      confidence: g.confidence,
-      alternatives: alternatives.filter((a) => a.item_no !== best?.item_no),
-    });
-    await sleep(200);
+export async function identifyPhotos(photos, onProgress = () => {}) {
+  const objects = [];
+  for (let p = 0; p < photos.length; p++) {
+    onProgress(photos.length > 1 ? `Finding pieces in photo ${p + 1} of ${photos.length}…` : "Finding pieces in your photo…");
+    const detections = await detectPieces(photos[p].base64);
+    const img = await loadImage(photos[p].preview);
+    for (const d of detections) objects.push({ ...d, ...(await cropObject(img, d.box)) });
   }
-  return out;
+  if (!objects.length) throw new Error("No LEGO pieces were found. Try a closer, brighter photo with the pieces spread out.");
+
+  const rows = [];
+  const unmatched = [];
+  let done = 0;
+  let firstError = null;
+  const queue = objects.map((o, i) => ({ ...o, i }));
+  const worker = async () => {
+    for (let o = queue.shift(); o; o = queue.shift()) {
+      try {
+        const row = toRow(await recognize(o.blob, o.isMinifig), { isMinifig: o.isMinifig, label: o.label, crop: o.preview }, `${Date.now().toString(36)}${o.i}`);
+        if (row) rows.push({ ...row, order: o.i });
+        else unmatched.push({ label: o.label, crop: o.preview });
+      } catch (e) {
+        firstError ??= e;
+        unmatched.push({ label: o.label, crop: o.preview });
+      }
+      onProgress(`Identifying piece ${++done} of ${objects.length}…`);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, objects.length) }, worker));
+  if (!rows.length && firstError) throw firstError;
+  rows.sort((a, b) => a.order - b.order);
+  return { rows: mergeRows(rows.map(({ order: _order, ...r }) => r)), unmatched };
 }

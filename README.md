@@ -127,7 +127,7 @@ Cloudflare Pages Functions in `functions/` guard it:
 6. The in-app AI (photo identification and **Generate with AI** ads) calls `/api/gemini`, which uses the
    `GEMINI_API_KEY` Pages secret. `deploy.yml` copies it from the `GEMINI_API_KEY` Actions secret on every deploy,
    so the key never reaches the browser and there's only one key to rotate.
-7. Rebrickable (set parts lists and photo-match checks) goes through `/api/rebrickable/*` with a key kept on the
+7. Rebrickable (set parts lists) goes through `/api/rebrickable/*` with a key kept on the
    server in `DASHBOARD_KV` (`config:rebrickable_key`). A key an older version saved in the browser is moved there
    automatically the next time an admin opens the app; if there's none, the app asks once and saves it server-side.
    A `REBRICKABLE_API_KEY` Pages secret, if set, takes priority.
@@ -146,9 +146,11 @@ Cloudflare Pages Functions in `functions/` guard it:
 
 - **Used Parts** tracks parts missing from used sets (picked from a set's Rebrickable parts list, or imported from your
   BrickLink wanted list) and builds a BrickLink wanted-list XML. Stored in `public/used_parts.json`.
-- **Loose Parts** holds individual pieces you want to sell. **Identify from photo** sends 1–4 photos to Google Gemini
-  (through `/api/gemini`, which uses the server's `GEMINI_API_KEY`), then checks each guess against Rebrickable (through `/api/rebrickable`) so the part number and color are real
-  BrickLink ones; you confirm each row and choose New or Used. On a phone, **Take photo** opens the camera.
+- **Loose Parts** holds individual pieces you want to sell. **Identify from photo** (1–4 photos) has Google Gemini find each
+  piece and its outline (through `/api/gemini`, which uses the server's `GEMINI_API_KEY`), crops each one, and sends the crop
+  to [Brickognize](https://brickognize.com), a free LEGO-only recognizer that returns BrickLink part/minifig numbers and colors
+  with a match score. Each row shows your piece next to the catalog picture, plus other likely matches to tap; you confirm
+  and choose New or Used. On a phone, **Take photo** opens the camera.
   Stock is stored in `public/loose_parts.json`.
 - **Prices**: the `Loose part prices` workflow (`scripts/loose_prices.py`, using the same `BL_*` secrets as the daily
   sync) writes `public/loose_prices.json`: the 6-month average **sold** price per part/color/condition, falling back to

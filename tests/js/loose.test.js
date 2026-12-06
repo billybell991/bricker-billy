@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { parseGeminiParts } from "../../src/lib/identify.js";
+import { mergeRows, parseDetections, toRow } from "../../src/lib/identify.js";
 import { onRequestPost as geminiProxy } from "../../functions/api/gemini.js";
 import { onRequestGet as rebrickableProxy } from "../../functions/api/rebrickable/[[path]].js";
 import { onRequestPost as saveRbKey } from "../../functions/api/settings/rebrickable-key.js";
@@ -22,28 +22,44 @@ const prices = {
 
 const lot = (over = {}) => createLot({ type: "P", item_no: "3001", color_id: 5, qty: 10, condition: "U", ...over });
 
-describe("reading Gemini's answer", () => {
-  it("parses a plain array, mapping color names to BrickLink ids", () => {
-    const rows = parseGeminiParts(JSON.stringify([{ part_number: "3001", name: "Brick 2 x 4", color: "Light Bluish Gray", quantity: 3, confidence: 0.9 }]));
-    expect(rows).toEqual([
-      { part_number: "3001", name: "Brick 2 x 4", color_id: 86, color_guess: "Light Bluish Gray", qty: 3, isMinifig: false, confidence: 0.9 },
-    ]);
+describe("finding pieces (Gemini boxes)", () => {
+  it("turns [ymin, xmin, ymax, xmax] on 0-1000 into fractions, fixing swapped corners and clamping", () => {
+    const [d] = parseDetections('```json\n[{"box_2d":[600,900,200,1200],"label":"bar","kind":"part"}]\n```');
+    expect(d).toEqual({ box: { top: 0.2, left: 0.9, bottom: 0.6, right: 1 }, label: "bar", isMinifig: false });
   });
 
-  it("tolerates code fences and surrounding chatter", () => {
-    const text = 'Here you go:\n```json\n[{"name":"Plate 1 x 2","color":"red","quantity":2}]\n```\nHope that helps';
-    expect(parseGeminiParts(text)).toMatchObject([{ name: "Plate 1 x 2", color_id: 5, qty: 2 }]);
+  it("drops malformed and zero-size boxes, and rejects text with no list", () => {
+    const text = JSON.stringify([{ box_2d: [1, 2, 3] }, { box_2d: [100, 100, 101, 400] }, { box_2d: [0, 0, 500, 500], kind: "minifig" }]);
+    expect(parseDetections(text)).toMatchObject([{ isMinifig: true }]);
+    expect(() => parseDetections("I can't see any pieces")).toThrow();
+  });
+});
+
+describe("Brickognize matches", () => {
+  const result = {
+    items: [
+      { id: "63965", name: "Bar 6L with Stop Ring", img_url: "a.webp", type: "part", score: 0.89 },
+      { id: "87994", name: "Bar 3L", img_url: "b.webp", type: "part", score: 0.6 },
+    ],
+    colors: [{ id: "86", name: "Light Bluish Gray", score: 0.7 }],
+  };
+
+  it("uses the best match and keeps the rest as alternatives, with its BrickLink color", () => {
+    const row = toRow(result, { isMinifig: false, label: "bar", crop: "data:x" }, "k");
+    expect(row).toMatchObject({ type: "P", item_no: "63965", color_id: 86, score: 0.89, crop: "data:x" });
+    expect(row.alternatives.map((a) => a.item_no)).toEqual(["87994"]);
   });
 
-  it("keeps unknown colors visible (id 0) and clamps junk quantities and confidence", () => {
-    const [row] = parseGeminiParts('[{"name":"Tile","color":"Mauve-ish","quantity":0,"confidence":7}]');
-    expect(row).toMatchObject({ color_id: 0, color_guess: "Mauve-ish", qty: 1, confidence: 1 });
+  it("returns nothing when there's no match, and treats figures as minifigs", () => {
+    expect(toRow({ items: [] }, { isMinifig: false }, "k")).toBeNull();
+    expect(toRow({ items: [{ id: "sw0268", type: "fig", score: 0.8 }] }, { isMinifig: true }, "k").type).toBe("M");
   });
 
-  it("drops empty rows and rejects text with no list", () => {
-    expect(parseGeminiParts('[{"name":""},{"name":"Brick","color":"Red","quantity":1}]')).toHaveLength(1);
-    expect(() => parseGeminiParts("I can't see any pieces")).toThrow();
-    expect(() => parseGeminiParts("[not json]")).toThrow();
+  it("merges the same item and color into one row with the combined quantity", () => {
+    const a = toRow(result, { isMinifig: false }, "a");
+    const b = toRow(result, { isMinifig: false }, "b");
+    const c = { ...toRow(result, { isMinifig: false }, "c"), color_id: 11 };
+    expect(mergeRows([a, b, c]).map((r) => r.qty)).toEqual([2, 1]);
   });
 });
 

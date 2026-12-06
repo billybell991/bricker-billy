@@ -142,29 +142,3 @@ export async function fetchSetInventory(setId) {
   ]);
   return { name: info?.name || "", year: info?.year || null, items: [...minifigs, ...mapSetParts(rows)] };
 }
-
-// ── Single-part lookups (used by the photo identifier) ───────────────────────
-
-// Rebrickable part → the number BrickLink knows it by (falls back to Rebrickable's own).
-const toCatalogPart = (p) => ({
-  item_no: p?.external_ids?.BrickLink?.[0] || p?.part_num || "",
-  rb_part_num: p?.part_num || "",
-  name: p?.name || "",
-  img: p?.part_img_url || "",
-});
-
-/** A part by number, or null when Rebrickable doesn't have it. Other errors (bad key, rate limit) propagate. */
-export async function lookupPart(partNum) {
-  try {
-    return toCatalogPart(await rbGet(`/parts/${encodeURIComponent(partNum)}/`));
-  } catch (e) {
-    if (e.status === 404) return null;
-    throw e;
-  }
-}
-
-/** Best text matches for a part description, most relevant first. */
-export async function searchParts(query, limit = 6) {
-  const page = await rbGet("/parts/", { search: query, page_size: limit });
-  return (page.results || []).map(toCatalogPart).filter((p) => p.item_no);
-}
