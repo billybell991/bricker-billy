@@ -1,0 +1,96 @@
+// BrickLink API price guide, called from the server with the BL_* secrets (copied from the GitHub Actions secrets on
+// every deploy). Mirrors scripts/loose_prices.py: CAD, North America, 6-month sold average, falling back to the average
+// of current store listings. Results are cached in KV so the same part isn't looked up again for a week.
+
+const API = "https://api.bricklink.com/api/store/v1";
+const CURRENCY = "CAD";
+const REGION = "north_america";
+const ITEM_TYPES = { P: "part", M: "minifig" };
+const CACHE_TTL = 7 * 24 * 3600;
+const EMPTY_CACHE_TTL = 24 * 3600;
+
+const rfc3986 = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+
+/** OAuth 1.0a HMAC-SHA1 Authorization header for one request. nonce/timestamp are injectable for tests. */
+export async function oauthHeader(method, url, creds, nonce = crypto.randomUUID().replace(/-/g, ""), timestamp = Math.floor(Date.now() / 1000)) {
+  const u = new URL(url);
+  const oauth = {
+    oauth_consumer_key: creds.consumerKey,
+    oauth_nonce: nonce,
+    oauth_signature_method: "HMAC-SHA1",
+    oauth_timestamp: String(timestamp),
+    oauth_token: creds.token,
+    oauth_version: "1.0",
+  };
+  const params = [...u.searchParams.entries(), ...Object.entries(oauth)]
+    .map(([k, v]) => [rfc3986(k), rfc3986(v)])
+    .sort(([ak, av], [bk, bv]) => (ak === bk ? (av < bv ? -1 : 1) : ak < bk ? -1 : 1))
+    .map(([k, v]) => `${k}=${v}`)
+    .join("&");
+  const base = [method.toUpperCase(), rfc3986(`${u.origin}${u.pathname}`), rfc3986(params)].join("&");
+  const signingKey = `${rfc3986(creds.consumerSecret)}&${rfc3986(creds.tokenSecret)}`;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(signingKey), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+  const sig = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(base)))));
+  const fields = { ...oauth, oauth_signature: sig };
+  return `OAuth realm="", ${Object.entries(fields).map(([k, v]) => `${rfc3986(k)}="${rfc3986(v)}"`).join(", ")}`;
+}
+
+export const hasBrickLinkCreds = (env) => !!(env.BL_CONSUMER_KEY && env.BL_CONSUMER_SECRET && env.BL_TOKEN && env.BL_TOKEN_SECRET);
+
+const credsFrom = (env) => ({
+  consumerKey: env.BL_CONSUMER_KEY,
+  consumerSecret: env.BL_CONSUMER_SECRET,
+  token: env.BL_TOKEN,
+  tokenSecret: env.BL_TOKEN_SECRET,
+});
+
+/** Same key the dashboard and scripts/loose_prices.py use. */
+export const priceKey = ({ type, item_no, color_id, condition }) => `${type}|${item_no}|${type === "P" ? Number(color_id) || 0 : 0}|${condition}`;
+
+function guideUrl(item, guideType) {
+  let url =
+    `${API}/items/${ITEM_TYPES[item.type]}/${encodeURIComponent(item.item_no)}/price` +
+    `?guide_type=${guideType}&new_or_used=${item.condition}&currency_code=${CURRENCY}&region=${REGION}`;
+  if (item.type === "P" && Number(item.color_id)) url += `&color_id=${Number(item.color_id)}`;
+  return url;
+}
+
+/** Summary figures from a price-guide response, or null when BrickLink reports nothing usable. */
+export function parseGuide(payload) {
+  if (payload?.meta?.code !== 200) return null;
+  const d = payload.data || {};
+  const avg = Number(d.avg_price) || 0;
+  if (avg <= 0) return null;
+  const round = (v) => Math.round((Number(v) || 0) * 10000) / 10000;
+  return { avg: round(avg), min: round(d.min_price), max: round(d.max_price), qty_sold: parseInt(d.unit_quantity, 10) || 0 };
+}
+
+async function getGuide(item, guideType, creds, fetchImpl) {
+  const url = guideUrl(item, guideType);
+  const resp = await fetchImpl(url, { headers: { Authorization: await oauthHeader("GET", url, creds), Accept: "application/json" } });
+  if (resp.status === 404) return null; // no such item/color
+  const payload = await resp.json().catch(() => null);
+  if (!resp.ok || (payload?.meta?.code && payload.meta.code !== 200 && payload.meta.code !== 404)) {
+    throw new Error(payload?.meta?.description || payload?.meta?.message || `BrickLink responded ${resp.status}`);
+  }
+  return parseGuide(payload);
+}
+
+/** { avg, min, max, qty_sold, source: "sold" | "stock" | "none", updated }. Throws on API/auth errors. */
+export async function lookupPrice(env, item, fetchImpl = fetch) {
+  const cacheKey = `price:${priceKey(item)}`;
+  const cached = await env.DASHBOARD_KV.get(cacheKey, "json");
+  if (cached) return cached;
+
+  const creds = credsFrom(env);
+  const updated = new Date().toISOString();
+  let entry;
+  const sold = await getGuide(item, "sold", creds, fetchImpl);
+  if (sold) entry = { ...sold, source: "sold", updated };
+  else {
+    const stock = await getGuide(item, "stock", creds, fetchImpl);
+    entry = stock ? { ...stock, qty_sold: 0, source: "stock", updated } : { avg: 0, min: 0, max: 0, qty_sold: 0, source: "none", updated };
+  }
+  await env.DASHBOARD_KV.put(cacheKey, JSON.stringify(entry), { expirationTtl: entry.source === "none" ? EMPTY_CACHE_TTL : CACHE_TTL });
+  return entry;
+}

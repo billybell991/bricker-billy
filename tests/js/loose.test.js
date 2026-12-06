@@ -3,6 +3,7 @@ import { mergeRows, parseDetections, toRow } from "../../src/lib/identify.js";
 import { onRequestPost as geminiProxy } from "../../functions/api/gemini.js";
 import { onRequestGet as rebrickableProxy } from "../../functions/api/rebrickable/[[path]].js";
 import { onRequestPost as saveRbKey } from "../../functions/api/settings/rebrickable-key.js";
+import { lookupPrice, oauthHeader } from "../../functions/_lib/bricklink.js";
 import {
   addLots,
   buildStoreXml,
@@ -206,5 +207,50 @@ describe("Rebrickable proxy", () => {
     expect((await saveRbKey({ request: saveReq("bad"), env: adminEnv(store), data: { email: "owner@example.com" } })).status).toBe(400);
     expect((await saveRbKey({ request: saveReq("good"), env: adminEnv(store), data: { email: "guest@example.com" } })).status).toBe(403);
     expect(store.store.size).toBe(0);
+  });
+});
+
+describe("BrickLink live prices", () => {
+  it("signs requests per OAuth 1.0a (Twitter's published example)", async () => {
+    const url = `https://api.twitter.com/1.1/statuses/update.json?include_entities=true&status=${encodeURIComponent("Hello Ladies + Gentlemen, a signed OAuth request!")}`;
+    const header = await oauthHeader(
+      "POST",
+      url,
+      {
+        consumerKey: "xvz1evFS4wEEPTGEFPHBog",
+        consumerSecret: "kAcSOqF21Fu85e7zjz7ZN2U4ZRhfV3WpwPAoE3Z7kBw",
+        token: "370773112-GmHxMAgYyLbNEtIKZeRNFsMKPR9EyMZeS9weJAEb",
+        tokenSecret: "LswwdoUaIvS8ltyTt5jkRh4J50vUPVVHtR2YPi5kE",
+      },
+      "kYjzVBB8Y0ZFabxSWbWovY3uYSQ2pTgmZeNu2VS4cg",
+      1318622958
+    );
+    expect(header).toContain('oauth_signature="hCtSmYh%2BiHYCEqBWrE7C7hYmtUk%3D"');
+  });
+
+  const env = () => {
+    const store = new Map();
+    return {
+      BL_CONSUMER_KEY: "ck", BL_CONSUMER_SECRET: "cs", BL_TOKEN: "t", BL_TOKEN_SECRET: "ts",
+      DASHBOARD_KV: { store, get: async (k) => (store.has(k) ? JSON.parse(store.get(k)) : null), put: async (k, v) => void store.set(k, v) },
+    };
+  };
+  const guide = (avg, qty = 0) => new Response(JSON.stringify({ meta: { code: 200 }, data: { avg_price: String(avg), min_price: "0", max_price: "0", unit_quantity: qty } }));
+
+  it("uses the 6-month sold average (CAD, North America, color) and caches it", async () => {
+    const e = env();
+    const fetchMock = vi.fn(async () => guide(0.2, 40));
+    const item = { type: "P", item_no: "3001", color_id: 5, condition: "U" };
+    expect(await lookupPrice(e, item, fetchMock)).toMatchObject({ avg: 0.2, qty_sold: 40, source: "sold" });
+    expect(fetchMock.mock.calls[0][0]).toMatch(/items\/part\/3001\/price\?guide_type=sold&new_or_used=U&currency_code=CAD&region=north_america&color_id=5$/);
+    await lookupPrice(e, item, fetchMock);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls back to current listings, then to 'none'", async () => {
+    const stockFirst = vi.fn().mockResolvedValueOnce(guide(0)).mockResolvedValueOnce(guide(0.5));
+    expect(await lookupPrice(env(), { type: "M", item_no: "sw0268", color_id: 0, condition: "U" }, stockFirst)).toMatchObject({ avg: 0.5, source: "stock" });
+    const nothing = vi.fn(async () => new Response("{}", { status: 404 }));
+    expect(await lookupPrice(env(), { type: "P", item_no: "x", color_id: 1, condition: "N" }, nothing)).toMatchObject({ avg: 0, source: "none" });
   });
 });

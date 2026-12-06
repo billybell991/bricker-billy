@@ -1,13 +1,40 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Camera, ImagePlus, Loader2, Plus, Trash2, X, Check, AlertTriangle } from "lucide-react";
 import { COLORS, itemImageUrl } from "../lib/usedParts.js";
 import { prepareImage, identifyPhotos } from "../lib/identify.js";
-import { createLot } from "../lib/looseParts.js";
+import { createLot, priceKey } from "../lib/looseParts.js";
+import { LIST_PRICE_PCT, listPrice } from "../lib/pricing.js";
+import { fetchLivePrice } from "../lib/blPrice.js";
 import { inputCls, labelCls, Thumb } from "./usedPartsShared.jsx";
 
 const MAX_PHOTOS = 4;
 
 const pct = (score) => `${Math.round(score * 100)}%`;
+const money = (v) => `$${v.toFixed(2)}`;
+const priceable = (r) => r.item_no.trim() && (r.type === "M" || r.color_id);
+
+// The suggested listing price for a row, from the live BrickLink lookup: 90% of the 6-month sold average.
+function PriceInfo({ row, price }) {
+  if (!priceable(row)) return null;
+  if (!price || price.status === "loading") {
+    return <p className="text-xs text-slate-500 flex items-center gap-1.5"><Loader2 size={11} className="animate-spin" /> Checking BrickLink price…</p>;
+  }
+  if (price.status === "error") return <p className="text-xs text-red-300">{price.error}</p>;
+  const { entry } = price;
+  const each = listPrice(entry.avg);
+  if (!(each > 0)) return <p className="text-xs text-slate-400">No BrickLink sales or listings for this part, color and condition.</p>;
+  const basis =
+    entry.source === "sold"
+      ? `${LIST_PRICE_PCT}% of the ${money(entry.avg)} average of ${entry.qty_sold} sold in 6 months`
+      : `${LIST_PRICE_PCT}% of the ${money(entry.avg)} average of current listings (no sales in 6 months)`;
+  return (
+    <p className="text-xs text-slate-300">
+      Sell at <span className="text-green-300 font-bold">{money(each)}</span> each
+      {row.qty > 1 && <span className="text-slate-400"> · {money(each * row.qty)} for {row.qty}</span>}
+      <span className="text-slate-500"> · {basis}</span>
+    </p>
+  );
+}
 
 function MatchBadge({ score }) {
   if (score == null) {
@@ -26,7 +53,7 @@ function MatchBadge({ score }) {
   );
 }
 
-function ResultRow({ row, onChange, onRemove }) {
+function ResultRow({ row, price, onChange, onRemove }) {
   const patch = (fields) => onChange({ ...row, ...fields });
   const pickAlternative = (alt) => {
     const current = { item_no: row.item_no, name: row.name, img: row.img, score: row.score, type: row.type };
@@ -99,6 +126,7 @@ function ResultRow({ row, onChange, onRemove }) {
               </div>
             </div>
           </div>
+          <PriceInfo row={row} price={price} />
           {row.alternatives.length > 0 && (
             <div className="flex flex-col gap-1">
               <p className="text-[10px] text-slate-400 uppercase tracking-wider">Not it? Tap the right one</p>
@@ -135,6 +163,7 @@ export function IdentifyPanel({ onAdd }) {
   const [phase, setPhase] = useState({ kind: "idle", msg: "" });
   const [rows, setRows] = useState([]);
   const [unmatched, setUnmatched] = useState([]); // { label, crop }
+  const [prices, setPrices] = useState({}); // priceKey → { status: "loading" | "ok" | "error", entry?, error? }
   const [error, setError] = useState("");
   const fileRef = useRef(null);
   const cameraRef = useRef(null);
@@ -142,7 +171,30 @@ export function IdentifyPanel({ onAdd }) {
   const [canUseCamera] = useState(() => !!window.matchMedia?.("(pointer: coarse)").matches);
   const busy = phase.kind === "working";
   const missingColor = rows.filter((r) => r.type === "P" && !r.color_id).length;
-  const ready = rows.filter((r) => r.item_no.trim() && (r.type === "M" || r.color_id));
+  const ready = rows.filter(priceable);
+
+  // Look up a price for every part/color/condition on the list. Debounced so typing a part number doesn't fire a lookup per key.
+  const wantedKeys = [...new Set(rows.filter(priceable).map((r) => priceKey({ ...r, item_no: r.item_no.trim() })))].join(",");
+  useEffect(() => {
+    if (!wantedKeys) return;
+    const timer = setTimeout(() => {
+      for (const key of wantedKeys.split(",")) {
+        if (prices[key]) continue;
+        const [type, item_no, color_id, condition] = key.split("|");
+        setPrices((p) => ({ ...p, [key]: { status: "loading" } }));
+        fetchLivePrice({ type, item_no, color_id: Number(color_id), condition })
+          .then((entry) => setPrices((p) => ({ ...p, [key]: { status: "ok", entry } })))
+          .catch((e) => setPrices((p) => ({ ...p, [key]: { status: "error", error: e.message } })));
+      }
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [wantedKeys]);
+
+  const rowPrice = (r) => (priceable(r) ? prices[priceKey({ ...r, item_no: r.item_no.trim() })] : undefined);
+  const listTotal = ready.reduce((sum, r) => {
+    const p = rowPrice(r);
+    return p?.status === "ok" ? sum + listPrice(p.entry.avg) * r.qty : sum;
+  }, 0);
 
   const addFiles = async (fileList) => {
     setError("");
@@ -240,7 +292,7 @@ export function IdentifyPanel({ onAdd }) {
           </p>
           <div className="flex flex-col gap-2">
             {rows.map((r) => (
-              <ResultRow key={r.key} row={r} onChange={(next) => setRows((all) => all.map((x) => (x.key === r.key ? next : x)))} onRemove={() => setRows((all) => all.filter((x) => x.key !== r.key))} />
+              <ResultRow key={r.key} row={r} price={rowPrice(r)} onChange={(next) => setRows((all) => all.map((x) => (x.key === r.key ? next : x)))} onRemove={() => setRows((all) => all.filter((x) => x.key !== r.key))} />
             ))}
             {unmatched.length > 0 && (
               <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl p-3 flex flex-col gap-2">
@@ -272,7 +324,10 @@ export function IdentifyPanel({ onAdd }) {
             </button>
           </div>
           <div className="sticky bottom-0 bg-lego-card/95 backdrop-blur py-3 flex items-center justify-between gap-3 border-t border-white/10">
-            <p className="text-xs text-slate-400">{ready.length} of {rows.length} ready · {ready.reduce((n, r) => n + r.qty, 0)} pieces</p>
+            <p className="text-xs text-slate-400">
+              {ready.length} of {rows.length} ready · {ready.reduce((n, r) => n + r.qty, 0)} pieces
+              {listTotal > 0 && <span className="text-green-300 font-bold"> · {money(listTotal)} at list price</span>}
+            </p>
             <button
               type="button"
               onClick={addToStock}

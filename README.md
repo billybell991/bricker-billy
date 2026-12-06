@@ -126,7 +126,8 @@ Cloudflare Pages Functions in `functions/` guard it:
    each daily sync. To deploy by hand: `npm run deploy`.
 6. The in-app AI (photo identification and **Generate with AI** ads) calls `/api/gemini`, which uses the
    `GEMINI_API_KEY` Pages secret. `deploy.yml` copies it from the `GEMINI_API_KEY` Actions secret on every deploy,
-   so the key never reaches the browser and there's only one key to rotate.
+   so the key never reaches the browser and there's only one key to rotate. The `BL_*` BrickLink secrets are
+   copied the same way for live part prices (`/api/bl-price`).
 7. Rebrickable (set parts lists) goes through `/api/rebrickable/*` with a key kept on the
    server in `DASHBOARD_KV` (`config:rebrickable_key`). A key an older version saved in the browser is moved there
    automatically the next time an admin opens the app; if there's none, the app asks once and saves it server-side.
@@ -157,6 +158,9 @@ Cloudflare Pages Functions in `functions/` guard it:
   the current store-listing average when nothing sold. It runs when `loose_parts.json` changes, weekly, and on demand
   (**Refresh from BrickLink**). The suggested listing price is 90% of that (`LIST_PRICE_PCT` in `src/lib/pricing.js`);
   you can type your own price per lot.
+- **Prices while reviewing a photo**: each identified row shows its suggested price right away from `/api/bl-price`,
+  which asks BrickLink for the same figures (CAD, North America, sold average then listings) using the `BL_*` Pages
+  secrets that `deploy.yml` copies from the Actions secrets. Lookups are cached in `DASHBOARD_KV` for a week.
 - **Store upload**: **Download store XML** produces a BrickLink inventory upload file (Inventory → Upload). Lots without
   a price are left out.
 
