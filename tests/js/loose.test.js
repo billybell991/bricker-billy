@@ -3,7 +3,8 @@ import { mergeRows, parseDetections, toRow } from "../../src/lib/identify.js";
 import { onRequestPost as geminiProxy } from "../../functions/api/gemini.js";
 import { onRequestGet as rebrickableProxy } from "../../functions/api/rebrickable/[[path]].js";
 import { onRequestPost as saveRbKey } from "../../functions/api/settings/rebrickable-key.js";
-import { lookupPrice, oauthHeader, storeInventory, summarizeInventory } from "../../functions/_lib/bricklink.js";
+import { lookupPrice, oauthHeader, setLotFromRequest, storeInventory, summarizeInventory } from "../../functions/_lib/bricklink.js";
+import { onRequestPost as addSet } from "../../functions/api/bl-add-set.js";
 import { onRequestGet as getLoose, onRequestPut as putLoose } from "../../functions/api/loose-parts.js";
 import {
   addLots,
@@ -260,19 +261,21 @@ describe("BrickLink live prices", () => {
 describe("BrickLink store inventory", () => {
   const lot = (type, no, color, cond, qty) => ({ item: { no, type }, color_id: color, new_or_used: cond, quantity: qty });
 
-  it("adds up lots per item and color, split by condition, ignoring color for minifigs and skipping sets", () => {
+  it("adds up lots per item and color, split by condition, ignoring color for minifigs, keeping set lot ids", () => {
     const items = summarizeInventory([
       lot("PART", "3001", 5, "U", 10), lot("PART", "3001", 5, "U", 4), lot("PART", "3001", 5, "N", 2),
-      lot("PART", "3001", 11, "U", 1), lot("MINIFIG", "sw0268", 0, "U", 1), lot("SET", "10270-1", 0, "N", 1),
+      lot("PART", "3001", 11, "U", 1), lot("MINIFIG", "sw0268", 0, "U", 1),
+      { ...lot("SET", "10270-1", 0, "N", 1), inventory_id: 77 }, lot("GEAR", "x", 0, "N", 1),
     ]);
     expect(items).toEqual({
       "P|3001|5": { N: 2, U: 14, lots: 3 },
       "P|3001|11": { N: 0, U: 1, lots: 1 },
       "M|sw0268|0": { N: 0, U: 1, lots: 1 },
+      "S|10270-1|0": { N: 1, U: 0, lots: 1, ids: [77] },
     });
   });
 
-  it("asks for parts and minifigs, caches the summary, and refetches when asked", async () => {
+  it("asks for parts, minifigs and sets, caches the summary, and refetches when asked", async () => {
     const store = new Map();
     const env = {
       BL_CONSUMER_KEY: "ck", BL_CONSUMER_SECRET: "cs", BL_TOKEN: "t", BL_TOKEN_SECRET: "ts",
@@ -280,7 +283,7 @@ describe("BrickLink store inventory", () => {
     };
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ meta: { code: 200 }, data: [lot("PART", "3001", 5, "U", 3)] })));
     expect((await storeInventory(env, {}, fetchMock)).items).toEqual({ "P|3001|5": { N: 0, U: 3, lots: 1 } });
-    expect(fetchMock.mock.calls[0][0]).toMatch(/\/inventories\?item_type=part,minifig$/);
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/inventories\?item_type=part,minifig,set$/);
     await storeInventory(env, {}, fetchMock);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     await storeInventory(env, { fresh: true }, fetchMock);
@@ -319,5 +322,56 @@ describe("loose parts shared across devices", () => {
     expect(stale.status).toBe(409);
     expect((await stale.json()).list.map((l) => l.id)).toEqual(["a"]);
     expect((await put(env, [{ nope: 1 }], 1)).status).toBe(400);
+  });
+});
+
+describe("adding a set to the BrickLink store", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const good = { set_no: "21045", condition: "N", completeness: "S", quantity: 2, unit_price: 117.15, description: " Mint box ", remarks: "", stock_room: false };
+
+  it("builds a BrickLink lot, adding the -1 suffix and a fixed-point price", () => {
+    expect(setLotFromRequest(good).lot).toEqual({
+      item: { no: "21045-1", type: "SET" }, color_id: 0, quantity: 2, unit_price: "117.1500", new_or_used: "N",
+      completeness: "S", description: "Mint box", remarks: "", is_retain: false, is_stock_room: false,
+    });
+    expect(setLotFromRequest({ ...good, stock_room: true }).lot).toMatchObject({ is_stock_room: true, stock_room_id: "A" });
+  });
+
+  it("rejects bad input: sealed+used, no price, silly quantity, junk set number", () => {
+    expect(setLotFromRequest({ ...good, condition: "U" }).error).toBeTruthy();
+    expect(setLotFromRequest({ ...good, unit_price: 0 }).error).toBeTruthy();
+    expect(setLotFromRequest({ ...good, quantity: 500 }).error).toBeTruthy();
+    expect(setLotFromRequest({ ...good, set_no: "10270-1; DROP" }).error).toBeTruthy();
+  });
+
+  const env = (deleted) => ({
+    ADMIN_EMAILS: "owner@example.com", BL_CONSUMER_KEY: "ck", BL_CONSUMER_SECRET: "cs", BL_TOKEN: "t", BL_TOKEN_SECRET: "ts",
+    DASHBOARD_KV: { get: async () => null, put: async () => {}, delete: async (k) => deleted.push(k) },
+  });
+  const call = (e, email = "owner@example.com", body = good) =>
+    addSet({ env: e, data: { email }, request: new Request("https://x/api/bl-add-set", { method: "POST", body: JSON.stringify(body) }) });
+
+  it("POSTs the lot to BrickLink, returns the new inventory id, and drops the cached store summary", async () => {
+    const deleted = [];
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ meta: { code: 201 }, data: { inventory_id: 555 } })));
+    vi.stubGlobal("fetch", fetchMock);
+    const resp = await call(env(deleted));
+    expect(await resp.json()).toEqual({ inventory_id: 555, item_no: "21045-1" });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toMatch(/\/inventories$/);
+    expect(init.method).toBe("POST");
+    expect(init.headers.Authorization).toMatch(/^OAuth /);
+    expect(JSON.parse(init.body).item).toEqual({ no: "21045-1", type: "SET" });
+    expect(deleted).toEqual(["inventory:summary"]);
+  });
+
+  it("is admin-only, and passes BrickLink's refusal through", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ meta: { code: 400, description: "Invalid item" } }), { status: 400 }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect((await call(env([]), "guest@example.com")).status).toBe(403);
+    expect(fetchMock).not.toHaveBeenCalled();
+    const resp = await call(env([]));
+    expect(resp.status).toBe(502);
+    expect((await resp.json()).error).toContain("Invalid item");
   });
 });

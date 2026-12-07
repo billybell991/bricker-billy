@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef } from "react";
-import { Megaphone, TrendingUp, Trash2 } from "lucide-react";
+import { Megaphone, Store, TrendingUp, Trash2 } from "lucide-react";
 import { SignalBadge } from "./Badges.jsx";
 import { HoverTrigger } from "./SetHoverCard.jsx";
 import { LIST_PRICE_PCT, listPrice } from "../lib/pricing.js";
 
 const LISTING_OPTIONS = ["LB", "FB", "Both"];
 
-export function SetCard({ set, onAdClick, onListingChange, onMetaChange, onSell }) {
+export function SetCard({ set, onAdClick, onBrickLinkClick, onListingChange, onMetaChange, onSell }) {
   const [listing, setListing] = useState(set.selling_on || "");
   const [notes, setNotes] = useState(set.notes || "");
   const notesTimeoutRef = useRef(null);
@@ -14,6 +14,10 @@ export function SetCard({ set, onAdClick, onListingChange, onMetaChange, onSell 
   useEffect(() => {
     setNotes(set.notes || "");
   }, [set.notes]);
+
+  useEffect(() => {
+    setListing(set.selling_on || "");
+  }, [set.selling_on]);
 
   const handleListingChange = (e) => {
     const val = e.target.value;
@@ -216,6 +220,17 @@ export function SetCard({ set, onAdClick, onListingChange, onMetaChange, onSell 
             <Megaphone size={12} />
             Ad
           </button>
+
+          {onBrickLinkClick && (
+            <button
+              onClick={() => onBrickLinkClick(set)}
+              className="flex items-center gap-1 bg-lego-blue/10 hover:bg-lego-blue/20 border border-lego-blue/40 text-sky-300 hover:text-sky-200 text-xs font-bold px-2.5 py-1.5 rounded-xl transition-all shrink-0"
+              title="Add to my BrickLink store"
+            >
+              <Store size={12} />
+              BL
+            </button>
+          )}
 
           {/* Sell button */}
           {onSell && (

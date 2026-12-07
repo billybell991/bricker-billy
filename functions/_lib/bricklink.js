@@ -97,7 +97,8 @@ export async function lookupPrice(env, item, fetchImpl = fetch) {
 
 const INVENTORY_KV = "inventory:summary";
 const INVENTORY_TTL = 600;
-const INVENTORY_TYPES = { PART: "P", MINIFIG: "M" };
+const INVENTORY_TYPES = { PART: "P", MINIFIG: "M", SET: "S" };
+const MAX_IDS = 5;
 
 /** Key for "the same item and color" in the store, regardless of condition. */
 export const stockKey = ({ type, item_no, color_id }) => `${type}|${item_no}|${type === "P" ? Number(color_id) || 0 : 0}`;
@@ -112,17 +113,18 @@ export function summarizeInventory(lots) {
     const entry = (items[key] ??= { N: 0, U: 0, lots: 0 });
     entry[lot.new_or_used === "N" ? "N" : "U"] += Number(lot.quantity) || 0;
     entry.lots += 1;
+    if (type === "S" && lot.inventory_id && (entry.ids ??= []).length < MAX_IDS) entry.ids.push(lot.inventory_id);
   }
   return items;
 }
 
-/** Your BrickLink store's parts and minifigs, summarized. Cached for 10 minutes unless fresh is set. */
+/** Your BrickLink store's parts, minifigs and sets, summarized (sets also keep a few lot ids to link to). Cached for 10 minutes unless fresh is set. */
 export async function storeInventory(env, { fresh = false } = {}, fetchImpl = fetch) {
   if (!fresh) {
     const cached = await env.DASHBOARD_KV.get(INVENTORY_KV, "json");
     if (cached) return cached;
   }
-  const url = `${API}/inventories?item_type=part,minifig`;
+  const url = `${API}/inventories?item_type=part,minifig,set`;
   const resp = await fetchImpl(url, { headers: { Authorization: await oauthHeader("GET", url, credsFrom(env)), Accept: "application/json" } });
   const payload = await resp.json().catch(() => null);
   if (!resp.ok || payload?.meta?.code !== 200) {
@@ -131,4 +133,54 @@ export async function storeInventory(env, { fresh = false } = {}, fetchImpl = fe
   const summary = { updated: new Date().toISOString(), items: summarizeInventory(payload.data) };
   await env.DASHBOARD_KV.put(INVENTORY_KV, JSON.stringify(summary), { expirationTtl: INVENTORY_TTL });
   return summary;
+}
+
+const COMPLETENESS = new Set(["S", "C", "B"]);
+const clip = (s, n) => String(s ?? "").trim().slice(0, n);
+
+/** Checks and normalizes a "list this set" request. Returns { lot } or { error }. */
+export function setLotFromRequest(body) {
+  const setNo = clip(body?.set_no, 30);
+  if (!/^[A-Za-z0-9]+(-\d+)?$/.test(setNo)) return { error: "That doesn't look like a set number." };
+  const quantity = parseInt(body.quantity, 10);
+  if (!(quantity >= 1 && quantity <= 99)) return { error: "Quantity must be 1 to 99." };
+  const price = Number(body.unit_price);
+  if (!(price > 0 && price < 100000)) return { error: "Enter a price above $0." };
+  const condition = body.condition === "U" ? "U" : body.condition === "N" ? "N" : null;
+  if (!condition) return { error: "Pick New or Used." };
+  const completeness = COMPLETENESS.has(body.completeness) ? body.completeness : null;
+  if (!completeness || (completeness === "S" && condition === "U")) return { error: "Pick how complete the set is (sealed only applies to new)." };
+  const stockRoom = body.stock_room === true;
+  return {
+    lot: {
+      item: { no: /-\d+$/.test(setNo) ? setNo : `${setNo}-1`, type: "SET" },
+      color_id: 0,
+      quantity,
+      unit_price: price.toFixed(4),
+      new_or_used: condition,
+      completeness,
+      description: clip(body.description, 255),
+      remarks: clip(body.remarks, 255),
+      is_retain: false,
+      is_stock_room: stockRoom,
+      ...(stockRoom ? { stock_room_id: "A" } : {}),
+    },
+  };
+}
+
+/** Creates one lot in your BrickLink store. Returns the new inventory_id; throws with BrickLink's message on failure. */
+export async function addInventoryLot(env, lot, fetchImpl = fetch) {
+  const url = `${API}/inventories`;
+  const resp = await fetchImpl(url, {
+    method: "POST",
+    headers: { Authorization: await oauthHeader("POST", url, credsFrom(env)), Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify(lot),
+  });
+  const payload = await resp.json().catch(() => null);
+  const code = payload?.meta?.code;
+  if (!resp.ok || (code !== 200 && code !== 201) || !payload?.data?.inventory_id) {
+    throw new Error(payload?.meta?.description || payload?.meta?.message || `BrickLink responded ${resp.status}`);
+  }
+  await env.DASHBOARD_KV.delete?.(INVENTORY_KV); // the next store check must include the new lot
+  return payload.data.inventory_id;
 }

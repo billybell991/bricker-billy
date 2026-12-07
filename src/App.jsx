@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } fro
 import { RefreshCw, Search, SlidersHorizontal, LayoutGrid, List, Plus, Trash2, Github, Download, Printer, BarChart3, User } from "lucide-react";
 import { SetCard } from "./components/SetCard.jsx";
 import { AdModal } from "./components/AdModal.jsx";
+import { AddToBrickLinkModal } from "./components/AddToBrickLinkModal.jsx";
 import { ChartSection } from "./components/Charts.jsx";
 import { SummaryBar } from "./components/SummaryBar.jsx";
 import { SignalListModal } from "./components/SignalListModal.jsx";
@@ -864,6 +865,7 @@ export default function App() {
   const [listSort, setListSort] = useState({ col: "roi", dir: "desc" });
   const [viewMode, setViewMode] = useState("grid"); // grid | list
   const [selectedSet, setSelectedSet] = useState(null); // for ad modal
+  const [blTarget, setBlTarget] = useState(null); // for the Add to BrickLink modal
   const [signalModalSignal, setSignalModalSignal] = useState(null); // for signal list modal
   const [listingOverrides, setListingOverrides] = useState({});
   const [setMeta, setSetMeta] = useState({}); // { [setId]: { notes, condition } }
@@ -1120,6 +1122,14 @@ export default function App() {
       }
       return next;
     });
+  };
+
+  // After a set is added to the BrickLink store, mark that many copies (the clicked one first) as listed there.
+  const markListedOnBrickLink = (set, qty) => {
+    const copies = sets
+      .filter((s) => s.set_id === set.set_id && s.condition === set.condition && !/BL|Both/.test(s.selling_on || ""))
+      .sort((a, b) => (b.id === set.id) - (a.id === set.id));
+    for (const s of copies.slice(0, qty)) handleListingChange(s.id, s.selling_on === "FB" ? "Both" : "BL");
   };
 
   // patch is a partial { notes?, condition? } merged into the set's existing meta
@@ -1701,6 +1711,7 @@ export default function App() {
                 key={s.id}
                 set={s}
                 onAdClick={setSelectedSet}
+                onBrickLinkClick={setBlTarget}
                 onListingChange={handleListingChange}
                 onMetaChange={handleSetMetaChange}
                 onSell={setSellTarget}
@@ -1834,6 +1845,13 @@ export default function App() {
                           Ad →
                         </button>
                         <button
+                          onClick={() => setBlTarget(s)}
+                          className="text-xs bg-lego-blue/10 hover:bg-lego-blue/20 border border-lego-blue/40 text-sky-300 hover:text-sky-200 px-3 py-1 rounded-lg transition-all font-bold whitespace-nowrap"
+                          title="Add to my BrickLink store"
+                        >
+                          + BL
+                        </button>
+                        <button
                           onClick={() => setSellTarget(s)}
                           className="text-slate-600 hover:text-green-400 p-1 rounded-lg transition-colors"
                           title="Mark as sold"
@@ -1858,6 +1876,15 @@ export default function App() {
       {/* ── Ad Modal ── */}
       {selectedSet && (
         <AdModal set={selectedSet} onClose={() => setSelectedSet(null)} />
+      )}
+
+      {blTarget && (
+        <AddToBrickLinkModal
+          set={blTarget}
+          copies={sets.filter((s) => s.set_id === blTarget.set_id && s.condition === blTarget.condition).length}
+          onListed={(qty) => markListedOnBrickLink(blTarget, qty)}
+          onClose={() => setBlTarget(null)}
+        />
       )}
 
       {/* ── Signal List Modal ── */}

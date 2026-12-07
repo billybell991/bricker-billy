@@ -162,6 +162,10 @@ Cloudflare Pages Functions in `functions/` guard it:
 - **Already in your store**: both the photo results and the Stock list show how many of each part (same color,
   split New/Used) your BrickLink store already has, from `/api/bl-inventory` (all lots including stockrooms, cached
   10 minutes; **Recheck store** refreshes it).
+- **Add a set to BrickLink**: the **BL** button on each set (next to **Ad**) opens a review screen prefilled with the set
+  number, condition, completeness, quantity (copies you own) and a price of 90% of the set's 6-month average, and shows
+  whether your store already has it. **Add to BrickLink** creates the lot through `/api/bl-add-set` (admins only,
+  BrickLink API `POST /inventories`), then links to the new lot and marks those copies as listed on BrickLink.
 - **Store upload**: **Download store XML** produces a BrickLink inventory upload file (Inventory → Upload). Lots without
   a price are left out.
 
