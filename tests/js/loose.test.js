@@ -3,7 +3,7 @@ import { mergeRows, parseDetections, toRow } from "../../src/lib/identify.js";
 import { onRequestPost as geminiProxy } from "../../functions/api/gemini.js";
 import { onRequestGet as rebrickableProxy } from "../../functions/api/rebrickable/[[path]].js";
 import { onRequestPost as saveRbKey } from "../../functions/api/settings/rebrickable-key.js";
-import { lookupPrice, oauthHeader, setLotFromRequest, storeInventory, summarizeInventory } from "../../functions/_lib/bricklink.js";
+import { addPartLot, lookupPrice, oauthHeader, partLotFromRequest, setLotFromRequest, storeInventory, summarizeInventory } from "../../functions/_lib/bricklink.js";
 import { onRequestPost as addSet } from "../../functions/api/bl-add-set.js";
 import { onRequestGet as getLoose, onRequestPut as putLoose } from "../../functions/api/loose-parts.js";
 import {
@@ -271,7 +271,7 @@ describe("BrickLink store inventory", () => {
       "P|3001|5": { N: 2, U: 14, lots: 3 },
       "P|3001|11": { N: 0, U: 1, lots: 1 },
       "M|sw0268|0": { N: 0, U: 1, lots: 1 },
-      "S|10270-1|0": { N: 1, U: 0, lots: 1, ids: [77] },
+      "S|10270-1|0": { N: 1, U: 0, lots: 1, ids: [77], lot: { N: 77 } },
     });
   });
 
@@ -373,5 +373,50 @@ describe("adding a set to the BrickLink store", () => {
     const resp = await call(env([]));
     expect(resp.status).toBe(502);
     expect((await resp.json()).error).toContain("Invalid item");
+  });
+});
+
+describe("adding loose parts to the BrickLink store", () => {
+  const body = { type: "P", item_no: "2412b", color_id: 7, condition: "U", quantity: 15, unit_price: 0.03, remarks: "drawer 4" };
+
+  it("checks input: color required for parts, sane quantity, minifigs ignore color", () => {
+    expect(partLotFromRequest(body)).toMatchObject({
+      key: "P|2412b|7", condition: "U", quantity: 15,
+      lot: { item: { no: "2412b", type: "PART" }, color_id: 7, quantity: 15, unit_price: "0.0300", new_or_used: "U", remarks: "drawer 4" },
+    });
+    expect(partLotFromRequest({ ...body, color_id: 0 }).error).toBeTruthy();
+    expect(partLotFromRequest({ ...body, quantity: 0 }).error).toBeTruthy();
+    expect(partLotFromRequest({ ...body, type: "M", item_no: "sw0268", color_id: 9 })).toMatchObject({ key: "M|sw0268|0", lot: { color_id: 0, item: { type: "MINIFIG" } } });
+  });
+
+  const kvWith = (summary) => {
+    const store = new Map(summary ? [["inventory:summary", JSON.stringify(summary)]] : []);
+    return { store, get: async (k) => (store.has(k) ? JSON.parse(store.get(k)) : null), put: async (k, v) => void store.set(k, v), delete: async (k) => void store.delete(k) };
+  };
+  const envWith = (kv) => ({ BL_CONSUMER_KEY: "ck", BL_CONSUMER_SECRET: "cs", BL_TOKEN: "t", BL_TOKEN_SECRET: "ts", DASHBOARD_KV: kv });
+  const ok = (data = {}) => new Response(JSON.stringify({ meta: { code: 200 }, data }));
+
+  it("tops up the matching lot with +qty and records it in the cached summary", async () => {
+    const kv = kvWith({ updated: "x", items: { "P|2412b|7": { N: 0, U: 26, lots: 1, lot: { U: 900 } } } });
+    const fetchMock = vi.fn(async () => ok({ inventory_id: 900 }));
+    expect(await addPartLot(envWith(kv), partLotFromRequest(body), { merge: true }, fetchMock)).toEqual({ action: "merged", inventory_id: 900 });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect([url, init.method, JSON.parse(init.body)]).toEqual(["https://api.bricklink.com/api/store/v1/inventories/900", "PUT", { quantity: "+15" }]);
+    expect(JSON.parse(kv.store.get("inventory:summary")).items["P|2412b|7"].U).toBe(41);
+  });
+
+  it("creates a new lot when there's none to top up, or the old one is gone", async () => {
+    const kv = kvWith({ updated: "x", items: { "P|2412b|7": { N: 0, U: 26, lots: 1, lot: { U: 900 } } } });
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ meta: { code: 404, description: "not found" } }), { status: 404 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ meta: { code: 201 }, data: { inventory_id: 901 } })));
+    expect(await addPartLot(envWith(kv), partLotFromRequest(body), { merge: true }, fetchMock)).toEqual({ action: "created", inventory_id: 901 });
+    expect(fetchMock.mock.calls[1][1].method).toBe("POST");
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).item).toEqual({ no: "2412b", type: "PART" });
+  });
+
+  it("won't create a lot without a price", async () => {
+    const kv = kvWith({ updated: "x", items: {} });
+    await expect(addPartLot(envWith(kv), partLotFromRequest({ ...body, unit_price: 0 }), { merge: true }, vi.fn())).rejects.toThrow("No price");
   });
 });

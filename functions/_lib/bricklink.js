@@ -114,6 +114,8 @@ export function summarizeInventory(lots) {
     entry[lot.new_or_used === "N" ? "N" : "U"] += Number(lot.quantity) || 0;
     entry.lots += 1;
     if (type === "S" && lot.inventory_id && (entry.ids ??= []).length < MAX_IDS) entry.ids.push(lot.inventory_id);
+    const cond = lot.new_or_used === "N" ? "N" : "U";
+    if (lot.inventory_id && !entry.lot?.[cond]) entry.lot = { ...entry.lot, [cond]: lot.inventory_id };
   }
   return items;
 }
@@ -183,4 +185,88 @@ export async function addInventoryLot(env, lot, fetchImpl = fetch) {
   }
   await env.DASHBOARD_KV.delete?.(INVENTORY_KV); // the next store check must include the new lot
   return payload.data.inventory_id;
+}
+
+const LOT_TYPES = { P: "PART", M: "MINIFIG" };
+
+/** Checks and normalizes one loose-parts lot. Returns { lot, key, condition } or { error }. */
+export function partLotFromRequest(body) {
+  const type = body?.type === "M" ? "M" : body?.type === "P" ? "P" : null;
+  if (!type) return { error: "Unknown item type." };
+  const itemNo = clip(body.item_no, 40);
+  if (!/^[A-Za-z0-9.\-]+$/.test(itemNo)) return { error: "That doesn't look like a part number." };
+  const colorId = type === "P" ? parseInt(body.color_id, 10) || 0 : 0;
+  if (type === "P" && !colorId) return { error: "Pick a color first." };
+  const quantity = parseInt(body.quantity, 10);
+  if (!(quantity >= 1 && quantity <= 9999)) return { error: "Quantity must be 1 to 9999." };
+  const condition = body.condition === "N" ? "N" : body.condition === "U" ? "U" : null;
+  if (!condition) return { error: "Pick New or Used." };
+  const price = Number(body.unit_price);
+  return {
+    key: stockKey({ type, item_no: itemNo, color_id: colorId }),
+    condition,
+    quantity,
+    lot: {
+      item: { no: itemNo, type: LOT_TYPES[type] },
+      color_id: colorId,
+      quantity,
+      unit_price: price > 0 && price < 100000 ? price.toFixed(4) : null,
+      new_or_used: condition,
+      remarks: clip(body.remarks, 255),
+      is_retain: false,
+      is_stock_room: false,
+    },
+  };
+}
+
+async function blWrite(env, method, url, body, fetchImpl) {
+  const resp = await fetchImpl(url, {
+    method,
+    headers: { Authorization: await oauthHeader(method, url, credsFrom(env)), Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const payload = await resp.json().catch(() => null);
+  const code = payload?.meta?.code;
+  if (!resp.ok || (code !== 200 && code !== 201)) {
+    throw Object.assign(new Error(payload?.meta?.description || payload?.meta?.message || `BrickLink responded ${resp.status}`), { code: code || resp.status });
+  }
+  return payload.data;
+}
+
+/** Keeps the cached store summary in step with a lot just added, so the next part in a batch sees it. */
+async function rememberLot(env, key, condition, inventoryId, quantity) {
+  const summary = await env.DASHBOARD_KV.get(INVENTORY_KV, "json");
+  if (!summary) return;
+  const entry = (summary.items[key] ??= { N: 0, U: 0, lots: 0 });
+  entry[condition] += quantity;
+  if (!entry.lot?.[condition]) {
+    entry.lot = { ...entry.lot, [condition]: inventoryId };
+    entry.lots += 1;
+  }
+  await env.DASHBOARD_KV.put(INVENTORY_KV, JSON.stringify(summary), { expirationTtl: INVENTORY_TTL });
+}
+
+/**
+ * Puts one loose-parts lot in the store. With merge, an existing lot of the same part/color/condition gets its quantity
+ * raised (its price is left alone); otherwise, or if that lot has gone, a new lot is created at unit_price.
+ * Returns { action: "merged" | "created", inventory_id }.
+ */
+export async function addPartLot(env, { lot, key, condition, quantity }, { merge = true } = {}, fetchImpl = fetch) {
+  if (merge) {
+    const existing = (await storeInventory(env, {}, fetchImpl)).items?.[key]?.lot?.[condition];
+    if (existing) {
+      try {
+        await blWrite(env, "PUT", `${API}/inventories/${existing}`, { quantity: `+${quantity}` }, fetchImpl);
+        await rememberLot(env, key, condition, existing, quantity);
+        return { action: "merged", inventory_id: existing };
+      } catch (e) {
+        if (e.code !== 404) throw e; // the lot sold out or was deleted since: create a new one below
+      }
+    }
+  }
+  if (!lot.unit_price) throw new Error("No price: type one in first.");
+  const data = await blWrite(env, "POST", `${API}/inventories`, lot, fetchImpl);
+  if (!data?.inventory_id) throw new Error("BrickLink didn't return the new lot.");
+  await rememberLot(env, key, condition, data.inventory_id, quantity);
+  return { action: "created", inventory_id: data.inventory_id };
 }

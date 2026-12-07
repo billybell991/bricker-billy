@@ -14,3 +14,15 @@ export async function addSetToBrickLink(fields) {
   if (!resp.ok) throw new Error(body.error || `Adding failed (${resp.status}).`);
   return body;
 }
+
+/** One loose-parts lot → { action: "merged" | "created", inventory_id }; throws with the server's message. */
+export async function addLotToBrickLink(fields) {
+  const resp = await fetch("/api/bl-add-lot", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(fields),
+  });
+  const body = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(body.error || `Adding failed (${resp.status}).`);
+  return body;
+}

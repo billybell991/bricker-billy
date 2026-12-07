@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { X, Download, RefreshCw, Trash2, Camera, Boxes } from "lucide-react";
+import { X, Download, RefreshCw, Trash2, Camera, Boxes, Upload } from "lucide-react";
 import { colorName, itemImageUrl, itemCatalogUrl } from "../lib/usedParts.js";
 import { CONDITION_LABEL, addLots, buildStoreXml, lotPrice, priceKey, stockTotals } from "../lib/looseParts.js";
 import { LIST_PRICE_PCT } from "../lib/pricing.js";
 import { fetchLivePrice } from "../lib/blPrice.js";
 import { StoreCount, useStoreInventory } from "../lib/storeInventory.jsx";
 import { IdentifyPanel } from "./IdentifyPanel.jsx";
+import { AddLotsToBrickLinkModal } from "./AddLotsToBrickLinkModal.jsx";
 import { inputCls, Thumb } from "./usedPartsShared.jsx";
 
 const money = (n) => `$${n.toFixed(2)}`;
@@ -22,6 +23,7 @@ function priceNote(source, entry) {
 
 function StockPanel({ stock, update, prices, store }) {
   const [message, setMessage] = useState("");
+  const [showAdd, setShowAdd] = useState(false);
   const totals = useMemo(() => stockTotals(stock, prices), [stock, prices]);
   const sorted = useMemo(
     () => [...stock].sort((a, b) => a.item_no.localeCompare(b.item_no, undefined, { numeric: true }) || a.color_id - b.color_id),
@@ -41,7 +43,7 @@ function StockPanel({ stock, update, prices, store }) {
   };
 
   const clearAll = () => {
-    if (!window.confirm(`Remove all ${stock.length} lot${stock.length === 1 ? "" : "s"} from Loose Parts on every device? Do this after uploading the XML to BrickLink.`)) return;
+    if (!window.confirm(`Remove all ${stock.length} lot${stock.length === 1 ? "" : "s"} from Loose Parts on every device? (Add to BrickLink removes added lots by itself; use this after an XML upload.)`)) return;
     update(() => []);
   };
 
@@ -67,8 +69,11 @@ function StockPanel({ stock, update, prices, store }) {
         <button onClick={store.refresh} disabled={store.loading} className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg" title="Re-check how many of each part your BrickLink store has">
           <RefreshCw size={13} className={store.loading ? "animate-spin" : ""} /> Recheck store
         </button>
-        <button onClick={download} className="flex items-center gap-1.5 bg-lego-blue hover:bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-lg">
-          <Download size={13} /> Download store XML
+        <button onClick={() => setShowAdd(true)} className="flex items-center gap-1.5 bg-green-600 hover:bg-green-500 text-white text-xs font-bold px-3 py-2 rounded-lg" title="Review, then add these lots to your BrickLink store">
+          <Upload size={13} /> Add to BrickLink
+        </button>
+        <button onClick={download} className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg" title="Backup: a file for BrickLink's Inventory → Upload page">
+          <Download size={13} /> Download XML
         </button>
         <button onClick={clearAll} className="flex items-center gap-1.5 bg-lego-card hover:bg-red-600/20 border border-red-500/40 text-red-300 hover:text-red-200 text-xs font-bold px-3 py-2 rounded-lg" title="Empty the list after uploading it to BrickLink">
           <Trash2 size={13} /> Clear list
@@ -76,6 +81,15 @@ function StockPanel({ stock, update, prices, store }) {
       </div>
       {message && <p className="text-xs text-sky-300">{message}</p>}
       {store.error && <p className="text-xs text-red-300">{store.error}</p>}
+      {showAdd && (
+        <AddLotsToBrickLinkModal
+          stock={stock}
+          prices={prices}
+          store={store}
+          onDone={(added) => update((all) => all.filter((l) => !added.has(l.id)))}
+          onClose={() => setShowAdd(false)}
+        />
+      )}
 
       <div className="overflow-y-auto overflow-x-auto flex-1">
         <table className="w-full text-sm min-w-[720px]">
@@ -135,7 +149,7 @@ function StockPanel({ stock, update, prices, store }) {
         </table>
       </div>
       <p className="text-[11px] text-slate-500">
-        Prices are in CAD. Lots upload as new inventory lines, so if you already sell a part in the same color and condition, merge the quantities on BrickLink.
+        Prices are in CAD. <b>Add to BrickLink</b> tops up a lot you already have in the same color and condition (keeping its price) and creates new lots for the rest. The XML download always creates new lots.
       </p>
     </div>
   );

@@ -166,6 +166,11 @@ Cloudflare Pages Functions in `functions/` guard it:
   number, condition, completeness, quantity (copies you own) and a price of 90% of the set's 6-month average, and shows
   whether your store already has it. **Add to BrickLink** creates the lot through `/api/bl-add-set` (admins only,
   BrickLink API `POST /inventories`), then links to the new lot and marks those copies as listed on BrickLink.
+- **Add loose parts to BrickLink**: **Add to BrickLink** on the Stock tab shows what will happen to each lot (top up the
+  store lot with the same part/color/condition, keeping its price, or create a new lot at the suggested price; lots with
+  no price are skipped), then sends them one at a time through `/api/bl-add-lot` (admins only). Lots BrickLink accepts
+  are removed from Loose Parts and link to their store lot; failures stay with the reason. **Download XML** remains as a
+  backup (it always creates new lots).
 - **Store upload**: **Download store XML** produces a BrickLink inventory upload file (Inventory → Upload). Lots without
   a price are left out.
 
