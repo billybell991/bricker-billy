@@ -14,6 +14,8 @@ export const onRequestPost = async ({ request, env, data }) => {
   try {
     return json(await addPartLot(env, parsed, { merge: body.merge !== false }));
   } catch (e) {
+    // Rate limiting is temporary: a distinct status lets the browser wait and retry instead of giving up.
+    if (e.code === 429 || /too many requests|rate limit/i.test(e.message)) return json({ error: "BrickLink is rate limiting requests.", retry: true }, 429);
     return json({ error: `BrickLink didn't accept it: ${e.message}` }, 502);
   }
 };

@@ -6,7 +6,7 @@ import { createLot, priceKey } from "../lib/looseParts.js";
 import { LIST_PRICE_PCT, listPrice } from "../lib/pricing.js";
 import { fetchLivePrice } from "../lib/blPrice.js";
 import { StoreCount } from "../lib/storeInventory.jsx";
-import { inputCls, labelCls, Thumb } from "./usedPartsShared.jsx";
+import { QtyStepper, inputCls, labelCls, Thumb } from "./usedPartsShared.jsx";
 
 const MAX_PHOTOS = 4;
 
@@ -118,14 +118,7 @@ function ResultRow({ row, price, store, onChange, onRemove }) {
             )}
             <div>
               <label className={labelCls}>Qty</label>
-              <input
-                className={`${inputCls} w-16`}
-                type="number"
-                min="1"
-                value={row.qty}
-                onChange={(e) => patch({ qty: Math.max(1, parseInt(e.target.value, 10) || 1) })}
-                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-              />
+              <QtyStepper value={row.qty} onChange={(qty) => patch({ qty })} />
             </div>
             <div>
               <label className={labelCls}>Condition</label>

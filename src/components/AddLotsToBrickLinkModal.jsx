@@ -2,7 +2,7 @@ import { useState } from "react";
 import { X, Loader2, CheckCircle2, AlertTriangle, ExternalLink, Upload } from "lucide-react";
 import { colorName, itemImageUrl } from "../lib/usedParts.js";
 import { CONDITION_LABEL, lotPrice } from "../lib/looseParts.js";
-import { addLotToBrickLink, inventoryLotUrl } from "../lib/blListing.js";
+import { LOT_GAP_MS, addLotToBrickLink, inventoryLotUrl, pause } from "../lib/blListing.js";
 import { stockKey } from "../lib/storeInventory.jsx";
 import { Thumb } from "./usedPartsShared.jsx";
 
@@ -28,6 +28,7 @@ export function AddLotsToBrickLinkModal({ stock, prices, store, onDone, onClose 
   const [phase, setPhase] = useState("review"); // review | adding | done
   const [results, setResults] = useState({}); // lot id → { ok, action, inventory_id } | { ok: false, error }
   const [lots] = useState(stock); // fixed when opened: added lots leave the stock list but stay on this screen
+  const [waiting, setWaiting] = useState("");
   const plans = lots.map((lot) => ({ lot, plan: planLot(lot, prices, store.inventory) }));
   const sendable = plans.filter((p) => p.plan.action !== "skip");
   const done = Object.keys(results).length;
@@ -35,22 +36,27 @@ export function AddLotsToBrickLinkModal({ stock, prices, store, onDone, onClose 
   const run = async () => {
     setPhase("adding");
     const out = {};
-    for (const { lot, plan } of sendable) {
+    for (const [i, { lot, plan }] of sendable.entries()) {
+      if (i > 0) await pause(LOT_GAP_MS);
       try {
-        const r = await addLotToBrickLink({
-          type: lot.type,
-          item_no: lot.item_no,
-          color_id: lot.color_id,
-          condition: lot.condition,
-          quantity: lot.qty,
-          unit_price: plan.price ?? lotPrice(lot, prices).price,
-          remarks: lot.note,
-          merge: true,
-        });
+        const r = await addLotToBrickLink(
+          {
+            type: lot.type,
+            item_no: lot.item_no,
+            color_id: lot.color_id,
+            condition: lot.condition,
+            quantity: lot.qty,
+            unit_price: plan.price ?? lotPrice(lot, prices).price,
+            remarks: lot.note,
+            merge: true,
+          },
+          (seconds) => setWaiting(`BrickLink asked us to slow down. Trying again in ${seconds}s…`)
+        );
         out[lot.id] = { ok: true, ...r };
       } catch (e) {
         out[lot.id] = { ok: false, error: e.message };
       }
+      setWaiting("");
       setResults({ ...out });
     }
     const added = new Set(Object.entries(out).filter(([, r]) => r.ok).map(([id]) => id));
@@ -81,6 +87,7 @@ export function AddLotsToBrickLinkModal({ stock, prices, store, onDone, onClose 
           <p className="text-xs text-slate-400 flex items-center gap-1.5"><Loader2 size={12} className="animate-spin" /> Checking your store for lots to top up…</p>
         )}
         {store.error && <p className="text-xs text-red-300">{store.error} Every part will be added as a new lot.</p>}
+        {waiting && <p className="text-xs text-amber-300 flex items-center gap-1.5"><Loader2 size={12} className="animate-spin" /> {waiting}</p>}
 
         <div className="overflow-y-auto flex-1 flex flex-col divide-y divide-white/5">
           {plans.map(({ lot, plan }) => {

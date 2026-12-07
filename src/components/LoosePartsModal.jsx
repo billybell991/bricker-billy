@@ -7,7 +7,7 @@ import { fetchLivePrice } from "../lib/blPrice.js";
 import { StoreCount, useStoreInventory } from "../lib/storeInventory.jsx";
 import { IdentifyPanel } from "./IdentifyPanel.jsx";
 import { AddLotsToBrickLinkModal } from "./AddLotsToBrickLinkModal.jsx";
-import { inputCls, Thumb } from "./usedPartsShared.jsx";
+import { QtyStepper, inputCls, Thumb } from "./usedPartsShared.jsx";
 
 const money = (n) => `$${n.toFixed(2)}`;
 
@@ -121,7 +121,7 @@ function StockPanel({ stock, update, prices, store }) {
                     </select>
                   </td>
                   <td className="py-1.5 pr-2">
-                    <input type="number" min="1" value={lot.qty} onChange={(e) => patch(lot.id, { qty: Math.max(1, parseInt(e.target.value, 10) || 1) })} className={`${inputCls} w-20`} />
+                    <QtyStepper value={lot.qty} onChange={(qty) => patch(lot.id, { qty })} />
                   </td>
                   <td className="py-1.5 pr-2">
                     <div className="flex items-center gap-2">

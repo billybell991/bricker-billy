@@ -1,5 +1,22 @@
 import { useState } from "react";
+import { Minus, Plus } from "lucide-react";
 import { saveRebrickableKey } from "../lib/rebrickable.js";
+
+/** − value + buttons for a whole-number quantity (no typing), sized for tapping on a phone. */
+export function QtyStepper({ value, onChange, min = 1, max = 9999 }) {
+  const btn = "w-9 h-9 flex items-center justify-center border border-white/10 bg-lego-accent/30 text-slate-200 hover:bg-white/10 disabled:opacity-30";
+  return (
+    <div className="flex items-center">
+      <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} className={`${btn} rounded-l-lg`} aria-label="One fewer">
+        <Minus size={14} />
+      </button>
+      <span className="w-10 h-9 flex items-center justify-center border-y border-white/10 bg-lego-accent/30 text-sm font-bold text-white select-none">{value}</span>
+      <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} className={`${btn} rounded-r-lg`} aria-label="One more">
+        <Plus size={14} />
+      </button>
+    </div>
+  );
+}
 
 export const inputCls =
   "bg-lego-accent/30 border border-white/10 text-white text-sm rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-lego-blue placeholder-slate-600";

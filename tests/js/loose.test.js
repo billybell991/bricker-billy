@@ -5,6 +5,7 @@ import { onRequestGet as rebrickableProxy } from "../../functions/api/rebrickabl
 import { onRequestPost as saveRbKey } from "../../functions/api/settings/rebrickable-key.js";
 import { addPartLot, lookupPrice, oauthHeader, partLotFromRequest, setLotFromRequest, storeInventory, summarizeInventory } from "../../functions/_lib/bricklink.js";
 import { onRequestPost as addSet } from "../../functions/api/bl-add-set.js";
+import { onRequestPost as addLot } from "../../functions/api/bl-add-lot.js";
 import { onRequestGet as getLoose, onRequestPut as putLoose } from "../../functions/api/loose-parts.js";
 import {
   addLots,
@@ -418,5 +419,14 @@ describe("adding loose parts to the BrickLink store", () => {
   it("won't create a lot without a price", async () => {
     const kv = kvWith({ updated: "x", items: {} });
     await expect(addPartLot(envWith(kv), partLotFromRequest({ ...body, unit_price: 0 }), { merge: true }, vi.fn())).rejects.toThrow("No price");
+  });
+
+  it("answers 429 (so the browser waits and retries) when BrickLink rate limits", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ meta: { code: 429, description: "TOO_MANY_REQUESTS" } }), { status: 429 })));
+    const env = { ...envWith(kvWith({ updated: "x", items: {} })), ADMIN_EMAILS: "owner@example.com" };
+    const resp = await addLot({ env, data: { email: "owner@example.com" }, request: new Request("https://x/api/bl-add-lot", { method: "POST", body: JSON.stringify(body) }) });
+    expect(resp.status).toBe(429);
+    expect((await resp.json()).retry).toBe(true);
+    vi.unstubAllGlobals();
   });
 });
