@@ -18,6 +18,7 @@ import {
   stockTotals,
 } from "../../src/lib/looseParts.js";
 import { listPrice } from "../../src/lib/pricing.js";
+import { fetchLivePrice } from "../../src/lib/blPrice.js";
 
 const prices = {
   "P|3001|5|U": { avg: 0.2, source: "sold", qty_sold: 40 },
@@ -428,5 +429,32 @@ describe("adding loose parts to the BrickLink store", () => {
     expect(resp.status).toBe(429);
     expect((await resp.json()).retry).toBe(true);
     vi.unstubAllGlobals();
+  });
+});
+
+describe("live price lookup in the browser", () => {
+  const item = (item_no) => ({ type: "P", item_no, color_id: 5, condition: "U" });
+  const ok = () => new Response(JSON.stringify({ avg: 0.2, source: "sold", qty_sold: 4 }), { status: 200 });
+
+  it("retries when the phone drops the request, then succeeds", async () => {
+    const fetchImpl = vi.fn().mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce(ok());
+    const entry = await fetchLivePrice(item("retry-1"), { fetchImpl, retryDelays: [0, 0] });
+    expect(entry.avg).toBe(0.2);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives a clear message after the retries run out, and a later call tries again", async () => {
+    const fetchImpl = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+    await expect(fetchLivePrice(item("retry-2"), { fetchImpl, retryDelays: [0, 0] })).rejects.toThrow("Couldn't reach the price lookup");
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+    await new Promise((r) => setTimeout(r, 0));
+    const again = vi.fn().mockResolvedValue(ok());
+    expect((await fetchLivePrice(item("retry-2"), { fetchImpl: again, retryDelays: [] })).avg).toBe(0.2);
+  });
+
+  it("doesn't retry a server error answer", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: "BrickLink lookup failed." }), { status: 502 }));
+    await expect(fetchLivePrice(item("retry-3"), { fetchImpl, retryDelays: [0, 0] })).rejects.toThrow("BrickLink lookup failed.");
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 });

@@ -15,12 +15,21 @@ const money = (v) => `$${v.toFixed(2)}`;
 const priceable = (r) => r.item_no.trim() && (r.type === "M" || r.color_id);
 
 // The suggested listing price for a row, from the live BrickLink lookup: 90% of the 6-month sold average.
-function PriceInfo({ row, price }) {
+function PriceInfo({ row, price, onRetry }) {
   if (!priceable(row)) return null;
   if (!price || price.status === "loading") {
     return <p className="text-xs text-slate-500 flex items-center gap-1.5"><Loader2 size={11} className="animate-spin" /> Checking BrickLink price…</p>;
   }
-  if (price.status === "error") return <p className="text-xs text-red-300">{price.error}</p>;
+  if (price.status === "error") {
+    return (
+      <p className="text-xs text-red-300 flex items-center gap-2 flex-wrap">
+        {price.error}
+        <button type="button" onClick={onRetry} className="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-slate-100 font-bold">
+          Retry
+        </button>
+      </p>
+    );
+  }
   const { entry } = price;
   const each = listPrice(entry.avg);
   if (!(each > 0)) return <p className="text-xs text-slate-400">No BrickLink sales or listings for this part, color and condition.</p>;
@@ -54,7 +63,7 @@ function MatchBadge({ score }) {
   );
 }
 
-function ResultRow({ row, price, store, onChange, onRemove }) {
+function ResultRow({ row, price, store, onChange, onRemove, onRetryPrice }) {
   const patch = (fields) => onChange({ ...row, ...fields });
   const pickAlternative = (alt) => {
     const current = { item_no: row.item_no, name: row.name, img: row.img, score: row.score, type: row.type };
@@ -138,7 +147,7 @@ function ResultRow({ row, price, store, onChange, onRemove }) {
               </div>
             </div>
           </div>
-          <PriceInfo row={row} price={price} />
+          <PriceInfo row={row} price={price} onRetry={onRetryPrice} />
           <StoreCount item={row} store={store} />
           {row.alternatives.length > 0 && (
             <div className="flex flex-col gap-1">
@@ -177,6 +186,7 @@ export function IdentifyPanel({ onAdd, store }) {
   const [rows, setRows] = useState([]);
   const [unmatched, setUnmatched] = useState([]); // { label, crop }
   const [prices, setPrices] = useState({}); // priceKey → { status: "loading" | "ok" | "error", entry?, error? }
+  const [priceRound, setPriceRound] = useState(0); // bumped to re-run lookups that failed
   const [error, setError] = useState("");
   const fileRef = useRef(null);
   const cameraRef = useRef(null);
@@ -201,7 +211,24 @@ export function IdentifyPanel({ onAdd, store }) {
       }
     }, 500);
     return () => clearTimeout(timer);
-  }, [wantedKeys]);
+  }, [wantedKeys, priceRound]);
+
+  const retryFailedPrices = () => {
+    setPrices((p) => Object.fromEntries(Object.entries(p).filter(([, v]) => v.status !== "error")));
+    setPriceRound((n) => n + 1);
+  };
+  // Coming back to the page (after the camera, a locked screen or a dropped connection) retries any red price.
+  useEffect(() => {
+    const onBack = () => {
+      if (document.visibilityState === "visible") retryFailedPrices();
+    };
+    document.addEventListener("visibilitychange", onBack);
+    window.addEventListener("online", onBack);
+    return () => {
+      document.removeEventListener("visibilitychange", onBack);
+      window.removeEventListener("online", onBack);
+    };
+  }, []);
 
   const rowPrice = (r) => (priceable(r) ? prices[priceKey({ ...r, item_no: r.item_no.trim() })] : undefined);
   const listTotal = ready.reduce((sum, r) => {
@@ -306,7 +333,7 @@ export function IdentifyPanel({ onAdd, store }) {
           </p>
           <div className="flex flex-col gap-2">
             {rows.map((r) => (
-              <ResultRow key={r.key} row={r} price={rowPrice(r)} store={store} onChange={(next) => setRows((all) => all.map((x) => (x.key === r.key ? next : x)))} onRemove={() => setRows((all) => all.filter((x) => x.key !== r.key))} />
+              <ResultRow key={r.key} row={r} price={rowPrice(r)} store={store} onRetryPrice={retryFailedPrices} onChange={(next) => setRows((all) => all.map((x) => (x.key === r.key ? next : x)))} onRemove={() => setRows((all) => all.filter((x) => x.key !== r.key))} />
             ))}
             {unmatched.length > 0 && (
               <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl p-3 flex flex-col gap-2">
