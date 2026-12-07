@@ -40,6 +40,11 @@ function StockPanel({ stock, update, prices, store }) {
     setMessage(`Downloaded ${count} lot${count === 1 ? "" : "s"}${skipped ? `; ${skipped} without a price were left out` : ""}. On BrickLink: Inventory → Upload.`);
   };
 
+  const clearAll = () => {
+    if (!window.confirm(`Remove all ${stock.length} lot${stock.length === 1 ? "" : "s"} from Loose Parts on every device? Do this after uploading the XML to BrickLink.`)) return;
+    update(() => []);
+  };
+
   if (!stock.length) {
     return (
       <div className="flex-1 flex items-center justify-center py-16 text-slate-500 text-center">
@@ -64,6 +69,9 @@ function StockPanel({ stock, update, prices, store }) {
         </button>
         <button onClick={download} className="flex items-center gap-1.5 bg-lego-blue hover:bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-lg">
           <Download size={13} /> Download store XML
+        </button>
+        <button onClick={clearAll} className="flex items-center gap-1.5 bg-lego-card hover:bg-red-600/20 border border-red-500/40 text-red-300 hover:text-red-200 text-xs font-bold px-3 py-2 rounded-lg" title="Empty the list after uploading it to BrickLink">
+          <Trash2 size={13} /> Clear list
         </button>
       </div>
       {message && <p className="text-xs text-sky-300">{message}</p>}
