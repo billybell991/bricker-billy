@@ -1,17 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { X, Download, RefreshCw, Trash2, Camera, Boxes } from "lucide-react";
 import { colorName, itemImageUrl, itemCatalogUrl } from "../lib/usedParts.js";
-import {
-  PRICES_WORKFLOW,
-  CONDITION_LABEL,
-  buildStoreXml,
-  fetchLoosePrices,
-  lotPrice,
-  stockTotals,
-} from "../lib/looseParts.js";
+import { CONDITION_LABEL, addLots, buildStoreXml, lotPrice, priceKey, stockTotals } from "../lib/looseParts.js";
 import { LIST_PRICE_PCT } from "../lib/pricing.js";
-import { dispatchWorkflow } from "../lib/githubFile.js";
-import { addLots, priceKey } from "../lib/looseParts.js";
 import { fetchLivePrice } from "../lib/blPrice.js";
 import { StoreCount, useStoreInventory } from "../lib/storeInventory.jsx";
 import { IdentifyPanel } from "./IdentifyPanel.jsx";
@@ -29,7 +20,7 @@ function priceNote(source, entry) {
   }
 }
 
-function StockPanel({ stock, update, token, prices, pricesLoading, reloadPrices, onUnauthorized, store }) {
+function StockPanel({ stock, update, prices, store }) {
   const [message, setMessage] = useState("");
   const totals = useMemo(() => stockTotals(stock, prices), [stock, prices]);
   const sorted = useMemo(
@@ -47,12 +38,6 @@ function StockPanel({ stock, update, token, prices, pricesLoading, reloadPrices,
     a.click();
     URL.revokeObjectURL(url);
     setMessage(`Downloaded ${count} lot${count === 1 ? "" : "s"}${skipped ? `; ${skipped} without a price were left out` : ""}. On BrickLink: Inventory → Upload.`);
-  };
-
-  const refresh = async () => {
-    const result = await dispatchWorkflow(PRICES_WORKFLOW, token, { force: "true" });
-    if (result.unauthorized) onUnauthorized?.();
-    setMessage(result.ok ? "Pricing started. It takes a few minutes; then press Reload prices." : result.error);
   };
 
   if (!stock.length) {
@@ -74,14 +59,8 @@ function StockPanel({ stock, update, token, prices, pricesLoading, reloadPrices,
           {totals.lots} lot{totals.lots === 1 ? "" : "s"} · {totals.pieces} pieces · listing value <b className="text-green-300">{money(totals.value)}</b>
           {totals.unpriced > 0 && <span className="text-amber-300"> · {totals.unpriced} not priced yet</span>}
         </p>
-        <button onClick={reloadPrices} disabled={pricesLoading} className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg" title="Re-read the latest prices">
-          <RefreshCw size={13} className={pricesLoading ? "animate-spin" : ""} /> Reload prices
-        </button>
         <button onClick={store.refresh} disabled={store.loading} className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg" title="Re-check how many of each part your BrickLink store has">
           <RefreshCw size={13} className={store.loading ? "animate-spin" : ""} /> Recheck store
-        </button>
-        <button onClick={refresh} disabled={!token} className="bg-lego-card hover:bg-white/10 border border-white/10 disabled:opacity-40 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg" title={token ? "Ask BrickLink for fresh prices (runs in the background)" : "Connect GitHub first"}>
-          Refresh from BrickLink
         </button>
         <button onClick={download} className="flex items-center gap-1.5 bg-lego-blue hover:bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-lg">
           <Download size={13} /> Download store XML
@@ -154,40 +133,24 @@ function StockPanel({ stock, update, token, prices, pricesLoading, reloadPrices,
   );
 }
 
-export function LoosePartsModal({ stock, update, status, token, onUnauthorized, onClose }) {
+export function LoosePartsModal({ stock, update, status, onClose }) {
   const [tab, setTab] = useState(stock.length ? "stock" : "identify");
   const store = useStoreInventory();
-  const [prices, setPrices] = useState(null);
-  const [pricesLoading, setPricesLoading] = useState(false);
 
-  const reloadPrices = useCallback(async () => {
-    setPricesLoading(true);
-    const data = await fetchLoosePrices(token);
-    setPrices(data?.items ?? {});
-    setPricesLoading(false);
-  }, [token]);
-
+  // Automatic prices come live from BrickLink (cached on the server for a week).
+  const [prices, setPrices] = useState({});
+  const wantedKeys = [...new Set(stock.filter((l) => !l.price).map(priceKey))].join(",");
   useEffect(() => {
-    reloadPrices();
-  }, [reloadPrices]);
-
-  // Lots the price job hasn't reached yet (new, or stock not synced to GitHub) are priced live from BrickLink.
-  const [livePrices, setLivePrices] = useState({});
-  const missingKeys = prices
-    ? [...new Set(stock.filter((l) => !l.price && !prices[priceKey(l)]).map(priceKey))].join(",")
-    : "";
-  useEffect(() => {
-    if (!missingKeys) return;
-    for (const key of missingKeys.split(",")) {
+    if (!wantedKeys) return;
+    for (const key of wantedKeys.split(",")) {
       const [type, item_no, color_id, condition] = key.split("|");
       fetchLivePrice({ type, item_no, color_id: Number(color_id), condition })
-        .then((entry) => setLivePrices((p) => ({ ...p, [key]: entry })))
+        .then((entry) => setPrices((p) => ({ ...p, [key]: entry })))
         .catch(() => {});
     }
-  }, [missingKeys]);
+  }, [wantedKeys]);
 
-  const statusColor = { saved: "text-green-400", saving: "text-slate-400", error: "text-red-400", local: "text-amber-300", idle: "text-slate-500" }[status.kind];
-  const priceMap = useMemo(() => ({ ...livePrices, ...(prices ?? {}) }), [livePrices, prices]);
+  const statusColor = { saved: "text-green-400", saving: "text-slate-400", error: "text-red-400", idle: "text-slate-500" }[status.kind];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -218,7 +181,7 @@ export function LoosePartsModal({ stock, update, status, token, onUnauthorized, 
         </div>
 
         {tab === "stock" ? (
-          <StockPanel stock={stock} update={update} token={token} prices={priceMap} pricesLoading={pricesLoading} reloadPrices={reloadPrices} onUnauthorized={onUnauthorized} store={store} />
+          <StockPanel stock={stock} update={update} prices={prices} store={store} />
         ) : (
           <IdentifyPanel
             store={store}

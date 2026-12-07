@@ -1,5 +1,5 @@
 // BrickLink API price guide, called from the server with the BL_* secrets (copied from the GitHub Actions secrets on
-// every deploy). Mirrors scripts/loose_prices.py: CAD, North America, 6-month sold average, falling back to the average
+// every deploy). CAD, North America, 6-month sold average (the same basis as the set values), falling back to the average
 // of current store listings. Results are cached in KV so the same part isn't looked up again for a week.
 
 const API = "https://api.bricklink.com/api/store/v1";
@@ -44,7 +44,7 @@ const credsFrom = (env) => ({
   tokenSecret: env.BL_TOKEN_SECRET,
 });
 
-/** Same key the dashboard and scripts/loose_prices.py use. */
+/** Same key as priceKey() in src/lib/looseParts.js. */
 export const priceKey = ({ type, item_no, color_id, condition }) => `${type}|${item_no}|${type === "P" ? Number(color_id) || 0 : 0}|${condition}`;
 
 function guideUrl(item, guideType) {

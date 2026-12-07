@@ -16,7 +16,6 @@ import { LoosePartsModal } from "./components/LoosePartsModal.jsx";
 import { HeaderMenu } from "./components/HeaderMenu.jsx";
 import { useAuth } from "./lib/auth.jsx";
 import { useLooseParts } from "./lib/useLooseParts.js";
-import { persistLoosePartsRaw } from "./lib/looseParts.js";
 import { useUsedParts } from "./lib/useUsedParts.js";
 import { LIST_PRICE_PCT, listPrice } from "./lib/pricing.js";
 import { persistUsedPartsRaw, countOutstanding } from "./lib/usedParts.js";
@@ -644,7 +643,6 @@ const persistDeletedIdsToGitHub = queuedGhWrite(persistDeletedIdsToGitHubRaw);
 const persistListingOverridesToGitHub = queuedGhWrite(persistListingOverridesToGitHubRaw);
 const persistSetMetaToGitHub = queuedGhWrite(persistSetMetaToGitHubRaw);
 const persistUsedPartsToGitHub = queuedGhWrite(persistUsedPartsRaw);
-const persistLoosePartsToGitHub = queuedGhWrite(persistLoosePartsRaw);
 
 // ── Manual workflow trigger ───────────────────────────────────────────────────
 const SYNC_WORKFLOW_FILE = "sync.yml";
@@ -794,7 +792,7 @@ export default function App() {
 
   const usedParts = useUsedParts({ token: ghToken, persist: persistUsedPartsToGitHub, onUnauthorized: handleTokenExpired });
   const [showUsedParts, setShowUsedParts] = useState(false);
-  const looseParts = useLooseParts({ token: ghToken, persist: persistLoosePartsToGitHub, onUnauthorized: handleTokenExpired });
+  const looseParts = useLooseParts();
   const [showLooseParts, setShowLooseParts] = useState(false);
 
   // Sync button: if a GH token is connected, trigger the workflow run remotely
@@ -1896,8 +1894,6 @@ export default function App() {
           stock={looseParts.stock}
           update={looseParts.update}
           status={looseParts.status}
-          token={ghToken}
-          onUnauthorized={handleTokenExpired}
           onClose={() => setShowLooseParts(false)}
         />
       )}

@@ -1,23 +1,19 @@
 // Loose parts: individual pieces (identified from photos) held as store stock to sell on BrickLink.
 //
-// public/loose_parts.json is an array of lots:
+// The stock is an array of lots, kept on the server (/api/loose-parts) so every device shares it:
 //   { id, type ("P" part | "M" minifig), item_no, color_id, name, qty, condition ("N" | "U"), price (null = automatic), note }
-// public/loose_prices.json (written by the "Loose part prices" GitHub Action, never by the browser):
-//   { updated, items: { "<priceKey>": { avg, min, max, qty_sold, source: "sold" | "stock" | "none", updated } } }
+// Automatic prices come live from BrickLink (/api/bl-price, see blPrice.js).
 
-import { listPrice } from "./pricing.js";
 import { newId } from "./usedParts.js";
-import { fetchRepoJson, putRepoJson } from "./githubFile.js";
+import { listPrice } from "./pricing.js";
 
-export const LOOSE_PARTS_FILE = "public/loose_parts.json";
-export const LOOSE_PRICES_FILE = "public/loose_prices.json";
 export const LOOSE_LOCAL_KEY = "loose_parts";
 export const LOOSE_DIRTY_KEY = "loose_parts_dirty";
-export const PRICES_WORKFLOW = "loose-prices.yml";
+export const LOOSE_REMOVED_KEY = "loose_parts_removed";
 
 export const CONDITION_LABEL = { N: "New", U: "Used" };
 
-/** Must match price_key() in scripts/loose_prices.py: the Action files prices under this key. */
+/** Must match priceKey() in functions/_lib/bricklink.js: live prices are cached under this key. */
 export const priceKey = (lot) =>
   [lot.type, lot.item_no, lot.type === "P" ? Number(lot.color_id) || 0 : 0, lot.condition].join("|");
 
@@ -105,26 +101,11 @@ export function buildStoreXml(stock, prices) {
   return { xml: `<INVENTORY>\n${items.join("\n")}\n</INVENTORY>\n`, count: items.length, skipped };
 }
 
-// ── Persistence ──────────────────────────────────────────────────────────────
-
-export async function fetchLoosePartsFile(token) {
-  const file = await fetchRepoJson(LOOSE_PARTS_FILE, token);
-  if (!file || file.unauthorized) return file;
-  return { sha: file.sha, list: sanitizeLooseParts(file.data) };
-}
-
-export const persistLoosePartsRaw = (list, token) =>
-  putRepoJson(LOOSE_PARTS_FILE, list, token, "chore: update loose parts stock");
-
-/** Prices computed by the Action. With a token the repo copy is read (fresher than the deployed site). */
-export async function fetchLoosePrices(token) {
-  const file = await fetchRepoJson(LOOSE_PRICES_FILE, token);
-  if (file?.data) return file.data;
-  try {
-    const r = await fetch(`./loose_prices.json?t=${Date.now()}`, { cache: "no-store" });
-    if (r.ok) return await r.json();
-  } catch {
-    // not published yet
-  }
-  return null;
+/**
+ * Combines another device's copy with this device's unsaved one. This device's lots win; lots only the other copy has
+ * are added (folding into a matching part/color/condition), except ones this device deliberately removed.
+ */
+export function mergeLooseParts(remote, local, removedIds = []) {
+  const skip = new Set([...local.map((l) => l.id), ...removedIds]);
+  return addLots(local, remote.filter((l) => !skip.has(l.id)));
 }

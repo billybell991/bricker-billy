@@ -4,11 +4,13 @@ import { onRequestPost as geminiProxy } from "../../functions/api/gemini.js";
 import { onRequestGet as rebrickableProxy } from "../../functions/api/rebrickable/[[path]].js";
 import { onRequestPost as saveRbKey } from "../../functions/api/settings/rebrickable-key.js";
 import { lookupPrice, oauthHeader, storeInventory, summarizeInventory } from "../../functions/_lib/bricklink.js";
+import { onRequestGet as getLoose, onRequestPut as putLoose } from "../../functions/api/loose-parts.js";
 import {
   addLots,
   buildStoreXml,
   createLot,
   lotPrice,
+  mergeLooseParts,
   priceKey,
   sanitizeLooseParts,
   stockTotals,
@@ -289,5 +291,33 @@ describe("BrickLink store inventory", () => {
     const env = { DASHBOARD_KV: { get: async () => null, put: async () => {} } };
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ meta: { code: 401, description: "INVALID_URI" } }), { status: 401 }));
     await expect(storeInventory(env, {}, fetchMock)).rejects.toThrow("INVALID_URI");
+  });
+});
+
+describe("loose parts shared across devices", () => {
+  const mk = (id, item_no, qty, color_id = 5) => ({ ...createLot({ type: "P", item_no, color_id, qty }), id });
+
+  it("keeps this device's edits, adds the other device's lots, folds same part/color, and honours deletions", () => {
+    const remote = [mk("a", "3001", 1), mk("b", "3023", 4), mk("c", "3024", 2), mk("d", "3001", 3)];
+    const local = [mk("a", "3001", 9), mk("e", "4073", 1)];
+    const merged = mergeLooseParts(remote, local, ["c"]);
+    expect(merged.map((l) => [l.id, l.item_no, l.qty])).toEqual([["a", "3001", 12], ["e", "4073", 1], ["b", "3023", 4]]);
+  });
+
+  const kv = () => {
+    const store = new Map();
+    return { get: async (k) => (store.has(k) ? JSON.parse(store.get(k)) : null), put: async (k, v) => void store.set(k, v) };
+  };
+  const put = (env, list, baseVersion) =>
+    putLoose({ env, data: { email: "owner@example.com" }, request: new Request("https://x/api/loose-parts", { method: "PUT", body: JSON.stringify({ list, baseVersion }) }) });
+
+  it("saves with a version, and refuses a stale write with the current copy", async () => {
+    const env = { DASHBOARD_KV: kv() };
+    expect(await (await getLoose({ env })).json()).toEqual({ version: 0, list: null });
+    expect(await (await put(env, [mk("a", "3001", 1)], 0)).json()).toEqual({ version: 1 });
+    const stale = await put(env, [mk("b", "3023", 1)], 0);
+    expect(stale.status).toBe(409);
+    expect((await stale.json()).list.map((l) => l.id)).toEqual(["a"]);
+    expect((await put(env, [{ nope: 1 }], 1)).status).toBe(400);
   });
 });

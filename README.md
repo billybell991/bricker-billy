@@ -152,15 +152,13 @@ Cloudflare Pages Functions in `functions/` guard it:
   to [Brickognize](https://brickognize.com), a free LEGO-only recognizer that returns BrickLink part/minifig numbers and colors
   with a match score. Each row shows your piece next to the catalog picture, plus other likely matches to tap; you confirm
   and choose New or Used. On a phone, **Take photo** opens the camera.
-  Stock is stored in `public/loose_parts.json`.
-- **Prices**: the `Loose part prices` workflow (`scripts/loose_prices.py`, using the same `BL_*` secrets as the daily
-  sync) writes `public/loose_prices.json`: the 6-month average **sold** price per part/color/condition, falling back to
-  the current store-listing average when nothing sold. It runs when `loose_parts.json` changes, weekly, and on demand
-  (**Refresh from BrickLink**). The suggested listing price is 90% of that (`LIST_PRICE_PCT` in `src/lib/pricing.js`);
-  you can type your own price per lot.
-- **Prices while reviewing a photo**: each identified row shows its suggested price right away from `/api/bl-price`,
-  which asks BrickLink for the same figures (CAD, North America, sold average then listings) using the `BL_*` Pages
-  secrets that `deploy.yml` copies from the Actions secrets. Lookups are cached in `DASHBOARD_KV` for a week.
+  Stock is kept on the server (`/api/loose-parts`, in `DASHBOARD_KV`), so every device sees the same list; each device
+  also keeps a copy for offline use and merges its unsaved changes when it reconnects.
+- **Prices**: every row (while reviewing a photo and in Stock) gets its suggested price from `/api/bl-price`, which asks
+  BrickLink for the 6-month average **sold** price per part/color/condition (CAD, North America), falling back to the
+  current store-listing average when nothing sold. It uses the `BL_*` Pages secrets that `deploy.yml` copies from the
+  Actions secrets, and caches each lookup in `DASHBOARD_KV` for a week. The suggested listing price is 90% of that
+  (`LIST_PRICE_PCT` in `src/lib/pricing.js`); you can type your own price per lot.
 - **Already in your store**: both the photo results and the Stock list show how many of each part (same color,
   split New/Used) your BrickLink store already has, from `/api/bl-inventory` (all lots including stockrooms, cached
   10 minutes; **Recheck store** refreshes it).
