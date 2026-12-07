@@ -94,3 +94,41 @@ export async function lookupPrice(env, item, fetchImpl = fetch) {
   await env.DASHBOARD_KV.put(cacheKey, JSON.stringify(entry), { expirationTtl: entry.source === "none" ? EMPTY_CACHE_TTL : CACHE_TTL });
   return entry;
 }
+
+const INVENTORY_KV = "inventory:summary";
+const INVENTORY_TTL = 600;
+const INVENTORY_TYPES = { PART: "P", MINIFIG: "M" };
+
+/** Key for "the same item and color" in the store, regardless of condition. */
+export const stockKey = ({ type, item_no, color_id }) => `${type}|${item_no}|${type === "P" ? Number(color_id) || 0 : 0}`;
+
+/** Collapses BrickLink inventory lots into { "<stockKey>": { N, U, lots } } (all statuses, stockrooms included). */
+export function summarizeInventory(lots) {
+  const items = {};
+  for (const lot of lots || []) {
+    const type = INVENTORY_TYPES[lot?.item?.type];
+    if (!type || !lot.item.no) continue;
+    const key = stockKey({ type, item_no: lot.item.no, color_id: lot.color_id });
+    const entry = (items[key] ??= { N: 0, U: 0, lots: 0 });
+    entry[lot.new_or_used === "N" ? "N" : "U"] += Number(lot.quantity) || 0;
+    entry.lots += 1;
+  }
+  return items;
+}
+
+/** Your BrickLink store's parts and minifigs, summarized. Cached for 10 minutes unless fresh is set. */
+export async function storeInventory(env, { fresh = false } = {}, fetchImpl = fetch) {
+  if (!fresh) {
+    const cached = await env.DASHBOARD_KV.get(INVENTORY_KV, "json");
+    if (cached) return cached;
+  }
+  const url = `${API}/inventories?item_type=part,minifig`;
+  const resp = await fetchImpl(url, { headers: { Authorization: await oauthHeader("GET", url, credsFrom(env)), Accept: "application/json" } });
+  const payload = await resp.json().catch(() => null);
+  if (!resp.ok || payload?.meta?.code !== 200) {
+    throw new Error(payload?.meta?.description || payload?.meta?.message || `BrickLink responded ${resp.status}`);
+  }
+  const summary = { updated: new Date().toISOString(), items: summarizeInventory(payload.data) };
+  await env.DASHBOARD_KV.put(INVENTORY_KV, JSON.stringify(summary), { expirationTtl: INVENTORY_TTL });
+  return summary;
+}

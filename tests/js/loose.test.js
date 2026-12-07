@@ -3,7 +3,7 @@ import { mergeRows, parseDetections, toRow } from "../../src/lib/identify.js";
 import { onRequestPost as geminiProxy } from "../../functions/api/gemini.js";
 import { onRequestGet as rebrickableProxy } from "../../functions/api/rebrickable/[[path]].js";
 import { onRequestPost as saveRbKey } from "../../functions/api/settings/rebrickable-key.js";
-import { lookupPrice, oauthHeader } from "../../functions/_lib/bricklink.js";
+import { lookupPrice, oauthHeader, storeInventory, summarizeInventory } from "../../functions/_lib/bricklink.js";
 import {
   addLots,
   buildStoreXml,
@@ -252,5 +252,42 @@ describe("BrickLink live prices", () => {
     expect(await lookupPrice(env(), { type: "M", item_no: "sw0268", color_id: 0, condition: "U" }, stockFirst)).toMatchObject({ avg: 0.5, source: "stock" });
     const nothing = vi.fn(async () => new Response("{}", { status: 404 }));
     expect(await lookupPrice(env(), { type: "P", item_no: "x", color_id: 1, condition: "N" }, nothing)).toMatchObject({ avg: 0, source: "none" });
+  });
+});
+
+describe("BrickLink store inventory", () => {
+  const lot = (type, no, color, cond, qty) => ({ item: { no, type }, color_id: color, new_or_used: cond, quantity: qty });
+
+  it("adds up lots per item and color, split by condition, ignoring color for minifigs and skipping sets", () => {
+    const items = summarizeInventory([
+      lot("PART", "3001", 5, "U", 10), lot("PART", "3001", 5, "U", 4), lot("PART", "3001", 5, "N", 2),
+      lot("PART", "3001", 11, "U", 1), lot("MINIFIG", "sw0268", 0, "U", 1), lot("SET", "10270-1", 0, "N", 1),
+    ]);
+    expect(items).toEqual({
+      "P|3001|5": { N: 2, U: 14, lots: 3 },
+      "P|3001|11": { N: 0, U: 1, lots: 1 },
+      "M|sw0268|0": { N: 0, U: 1, lots: 1 },
+    });
+  });
+
+  it("asks for parts and minifigs, caches the summary, and refetches when asked", async () => {
+    const store = new Map();
+    const env = {
+      BL_CONSUMER_KEY: "ck", BL_CONSUMER_SECRET: "cs", BL_TOKEN: "t", BL_TOKEN_SECRET: "ts",
+      DASHBOARD_KV: { get: async (k) => (store.has(k) ? JSON.parse(store.get(k)) : null), put: async (k, v) => void store.set(k, v) },
+    };
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ meta: { code: 200 }, data: [lot("PART", "3001", 5, "U", 3)] })));
+    expect((await storeInventory(env, {}, fetchMock)).items).toEqual({ "P|3001|5": { N: 0, U: 3, lots: 1 } });
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/inventories\?item_type=part,minifig$/);
+    await storeInventory(env, {}, fetchMock);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await storeInventory(env, { fresh: true }, fetchMock);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("surfaces BrickLink's error message", async () => {
+    const env = { DASHBOARD_KV: { get: async () => null, put: async () => {} } };
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ meta: { code: 401, description: "INVALID_URI" } }), { status: 401 }));
+    await expect(storeInventory(env, {}, fetchMock)).rejects.toThrow("INVALID_URI");
   });
 });

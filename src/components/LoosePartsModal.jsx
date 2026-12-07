@@ -13,6 +13,7 @@ import { LIST_PRICE_PCT } from "../lib/pricing.js";
 import { dispatchWorkflow } from "../lib/githubFile.js";
 import { addLots, priceKey } from "../lib/looseParts.js";
 import { fetchLivePrice } from "../lib/blPrice.js";
+import { StoreCount, useStoreInventory } from "../lib/storeInventory.jsx";
 import { IdentifyPanel } from "./IdentifyPanel.jsx";
 import { inputCls, Thumb } from "./usedPartsShared.jsx";
 
@@ -28,7 +29,7 @@ function priceNote(source, entry) {
   }
 }
 
-function StockPanel({ stock, update, token, prices, pricesLoading, reloadPrices, onUnauthorized }) {
+function StockPanel({ stock, update, token, prices, pricesLoading, reloadPrices, onUnauthorized, store }) {
   const [message, setMessage] = useState("");
   const totals = useMemo(() => stockTotals(stock, prices), [stock, prices]);
   const sorted = useMemo(
@@ -76,6 +77,9 @@ function StockPanel({ stock, update, token, prices, pricesLoading, reloadPrices,
         <button onClick={reloadPrices} disabled={pricesLoading} className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg" title="Re-read the latest prices">
           <RefreshCw size={13} className={pricesLoading ? "animate-spin" : ""} /> Reload prices
         </button>
+        <button onClick={store.refresh} disabled={store.loading} className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg" title="Re-check how many of each part your BrickLink store has">
+          <RefreshCw size={13} className={store.loading ? "animate-spin" : ""} /> Recheck store
+        </button>
         <button onClick={refresh} disabled={!token} className="bg-lego-card hover:bg-white/10 border border-white/10 disabled:opacity-40 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg" title={token ? "Ask BrickLink for fresh prices (runs in the background)" : "Connect GitHub first"}>
           Refresh from BrickLink
         </button>
@@ -84,6 +88,7 @@ function StockPanel({ stock, update, token, prices, pricesLoading, reloadPrices,
         </button>
       </div>
       {message && <p className="text-xs text-sky-300">{message}</p>}
+      {store.error && <p className="text-xs text-red-300">{store.error}</p>}
 
       <div className="overflow-y-auto overflow-x-auto flex-1">
         <table className="w-full text-sm min-w-[720px]">
@@ -104,6 +109,7 @@ function StockPanel({ stock, update, token, prices, pricesLoading, reloadPrices,
                       <div className="min-w-0">
                         <a href={itemCatalogUrl(lot)} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline font-mono text-xs">{lot.item_no}</a>
                         <p className="text-[11px] text-slate-400 truncate max-w-[220px]">{lot.name}</p>
+                        <StoreCount item={lot} store={store} />
                       </div>
                     </div>
                   </td>
@@ -150,6 +156,7 @@ function StockPanel({ stock, update, token, prices, pricesLoading, reloadPrices,
 
 export function LoosePartsModal({ stock, update, status, token, onUnauthorized, onClose }) {
   const [tab, setTab] = useState(stock.length ? "stock" : "identify");
+  const store = useStoreInventory();
   const [prices, setPrices] = useState(null);
   const [pricesLoading, setPricesLoading] = useState(false);
 
@@ -211,9 +218,10 @@ export function LoosePartsModal({ stock, update, status, token, onUnauthorized, 
         </div>
 
         {tab === "stock" ? (
-          <StockPanel stock={stock} update={update} token={token} prices={priceMap} pricesLoading={pricesLoading} reloadPrices={reloadPrices} onUnauthorized={onUnauthorized} />
+          <StockPanel stock={stock} update={update} token={token} prices={priceMap} pricesLoading={pricesLoading} reloadPrices={reloadPrices} onUnauthorized={onUnauthorized} store={store} />
         ) : (
           <IdentifyPanel
+            store={store}
             onAdd={(lots) => {
               update((all) => addLots(all, lots));
               setTab("stock");

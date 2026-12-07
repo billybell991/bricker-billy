@@ -5,6 +5,7 @@ import { prepareImage, identifyPhotos } from "../lib/identify.js";
 import { createLot, priceKey } from "../lib/looseParts.js";
 import { LIST_PRICE_PCT, listPrice } from "../lib/pricing.js";
 import { fetchLivePrice } from "../lib/blPrice.js";
+import { StoreCount } from "../lib/storeInventory.jsx";
 import { inputCls, labelCls, Thumb } from "./usedPartsShared.jsx";
 
 const MAX_PHOTOS = 4;
@@ -53,7 +54,7 @@ function MatchBadge({ score }) {
   );
 }
 
-function ResultRow({ row, price, onChange, onRemove }) {
+function ResultRow({ row, price, store, onChange, onRemove }) {
   const patch = (fields) => onChange({ ...row, ...fields });
   const pickAlternative = (alt) => {
     const current = { item_no: row.item_no, name: row.name, img: row.img, score: row.score, type: row.type };
@@ -145,6 +146,7 @@ function ResultRow({ row, price, onChange, onRemove }) {
             </div>
           </div>
           <PriceInfo row={row} price={price} />
+          <StoreCount item={row} store={store} />
           {row.alternatives.length > 0 && (
             <div className="flex flex-col gap-1">
               <p className="text-[10px] text-slate-400 uppercase tracking-wider">Not it? Tap the right one</p>
@@ -176,7 +178,7 @@ function ResultRow({ row, price, onChange, onRemove }) {
 
 const blankRow = (crop = "") => ({ key: `m${Date.now()}${Math.random().toString(36).slice(2, 5)}`, type: "P", item_no: "", name: "", img: "", crop, color_id: 0, qty: 1, condition: "U", score: null, alternatives: [] });
 // Photos → proposed parts → review → add to stock.
-export function IdentifyPanel({ onAdd }) {
+export function IdentifyPanel({ onAdd, store }) {
   const [photos, setPhotos] = useState([]); // { name, base64, preview }
   const [phase, setPhase] = useState({ kind: "idle", msg: "" });
   const [rows, setRows] = useState([]);
@@ -299,6 +301,7 @@ export function IdentifyPanel({ onAdd }) {
           {busy && <p className="text-xs text-slate-400">{phase.msg}</p>}
         </div>
         {error && <p className="text-xs text-red-300" role="alert">{error}</p>}
+        {store.error && <p className="text-xs text-red-300">{store.error}</p>}
       </div>
 
       {(rows.length > 0 || unmatched.length > 0) && (
@@ -310,7 +313,7 @@ export function IdentifyPanel({ onAdd }) {
           </p>
           <div className="flex flex-col gap-2">
             {rows.map((r) => (
-              <ResultRow key={r.key} row={r} price={rowPrice(r)} onChange={(next) => setRows((all) => all.map((x) => (x.key === r.key ? next : x)))} onRemove={() => setRows((all) => all.filter((x) => x.key !== r.key))} />
+              <ResultRow key={r.key} row={r} price={rowPrice(r)} store={store} onChange={(next) => setRows((all) => all.map((x) => (x.key === r.key ? next : x)))} onRemove={() => setRows((all) => all.filter((x) => x.key !== r.key))} />
             ))}
             {unmatched.length > 0 && (
               <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl p-3 flex flex-col gap-2">

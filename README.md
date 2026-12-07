@@ -161,6 +161,9 @@ Cloudflare Pages Functions in `functions/` guard it:
 - **Prices while reviewing a photo**: each identified row shows its suggested price right away from `/api/bl-price`,
   which asks BrickLink for the same figures (CAD, North America, sold average then listings) using the `BL_*` Pages
   secrets that `deploy.yml` copies from the Actions secrets. Lookups are cached in `DASHBOARD_KV` for a week.
+- **Already in your store**: both the photo results and the Stock list show how many of each part (same color,
+  split New/Used) your BrickLink store already has, from `/api/bl-inventory` (all lots including stockrooms, cached
+  10 minutes; **Recheck store** refreshes it).
 - **Store upload**: **Download store XML** produces a BrickLink inventory upload file (Inventory → Upload). Lots without
   a price are left out.
 
