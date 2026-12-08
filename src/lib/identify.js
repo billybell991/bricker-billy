@@ -148,21 +148,11 @@ export function toRow(result, { isMinifig, label, crop }, key) {
 const rowId = (row) => `${row.type}|${row.item_no}|${row.type === "M" ? 0 : row.color_id}`;
 
 /**
- * Same item and color found more than once becomes one row with a higher quantity.
- * With sameSet, the photos are different angles of the same pieces: counts add up within a photo, but across photos only
- * the highest count is kept (a part seen 3 times in one photo and 3 times in another is 3, not 6), and the best-scoring
- * match across the angles represents the row.
+ * Every photo shows the same handful of pieces from a different angle. Counts add up within a photo, but across photos
+ * only the highest count is kept (a part seen 3 times in one photo and 3 times in another is 3, not 6), and the
+ * best-scoring match across the angles represents the row.
  */
-export function mergeRows(rows, { sameSet = false } = {}) {
-  if (!sameSet) {
-    const merged = new Map();
-    for (const row of rows) {
-      const existing = merged.get(rowId(row));
-      if (existing) existing.qty += row.qty;
-      else merged.set(rowId(row), { ...row });
-    }
-    return [...merged.values()];
-  }
+export function mergeRows(rows) {
   const groups = new Map(); // rowId → { best, perPhoto: Map<photo, qty> }
   for (const row of rows) {
     const g = groups.get(rowId(row)) || { best: row, perPhoto: new Map() };
@@ -177,7 +167,7 @@ export function mergeRows(rows, { sameSet = false } = {}) {
  * Photos → review rows. onProgress(message) reports each step. Pieces Brickognize can't match are returned in `unmatched`
  * (with their crops) so the user can add them by hand.
  */
-export async function identifyPhotos(photos, onProgress = () => {}, { sameSet = false } = {}) {
+export async function identifyPhotos(photos, onProgress = () => {}) {
   const objects = [];
   for (let p = 0; p < photos.length; p++) {
     onProgress(photos.length > 1 ? `Finding pieces in photo ${p + 1} of ${photos.length}…` : "Finding pieces in your photo…");
@@ -208,6 +198,6 @@ export async function identifyPhotos(photos, onProgress = () => {}, { sameSet = 
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, objects.length) }, worker));
   if (!rows.length && firstError) throw firstError;
   rows.sort((a, b) => a.order - b.order);
-  const merged = mergeRows(rows.map(({ order: _order, ...r }) => r), { sameSet: sameSet && photos.length > 1 });
+  const merged = mergeRows(rows.map(({ order: _order, ...r }) => r));
   return { rows: merged.map(({ photo: _photo, ...r }) => r), unmatched };
 }

@@ -61,20 +61,12 @@ describe("Brickognize matches", () => {
     expect(toRow({ items: [{ id: "sw0268", type: "fig", score: 0.8 }] }, { isMinifig: true }, "k").type).toBe("M");
   });
 
-  it("merges the same item and color into one row with the combined quantity", () => {
-    const a = toRow(result, { isMinifig: false }, "a");
-    const b = toRow(result, { isMinifig: false }, "b");
-    const c = { ...toRow(result, { isMinifig: false }, "c"), color_id: 11 };
-    expect(mergeRows([a, b, c]).map((r) => r.qty)).toEqual([2, 1]);
-  });
-
-  it("with the same pieces from different angles, takes the highest count per photo and the best match", () => {
-    const at = (key, photo, score) => ({ ...toRow(result, { isMinifig: false }, key), photo, score });
-    const rows = [at("a", 0, 0.7), at("b", 0, 0.7), at("c", 1, 0.9), at("d", 1, 0.9), at("e", 1, 0.9)];
-    const [row, ...rest] = mergeRows(rows, { sameSet: true });
-    expect(rest).toHaveLength(0);
-    expect(row).toMatchObject({ qty: 3, score: 0.9, key: "c" });
-    expect(mergeRows(rows).map((r) => r.qty)).toEqual([5]);
+  it("merges the same item and color within a photo, and keeps the highest count and best match across angles", () => {
+    const at = (key, photo, score, color_id = 5) => ({ ...toRow(result, { isMinifig: false }, key), photo, score, color_id });
+    const rows = [at("a", 0, 0.7), at("b", 0, 0.7), at("c", 1, 0.9), at("d", 1, 0.9), at("e", 1, 0.9), at("f", 0, 0.8, 11)];
+    const merged = mergeRows(rows);
+    expect(merged.map((r) => r.qty)).toEqual([3, 1]);
+    expect(merged[0]).toMatchObject({ score: 0.9, key: "c" });
   });
 });
 
