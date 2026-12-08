@@ -188,7 +188,7 @@ export function IdentifyPanel({ onAdd, store }) {
   const [prices, setPrices] = useState({}); // priceKey → { status: "loading" | "ok" | "error", entry?, error? }
   const [priceRound, setPriceRound] = useState(0); // bumped to re-run lookups that failed
   const [error, setError] = useState("");
-  const fileRef = useRef(null);
+  const [sameSet, setSameSet] = useState(true); // several photos = angles of the same pieces, not more pieces = useRef(null);
   const cameraRef = useRef(null);
   // Phones and tablets get a "Take photo" button that opens the camera directly; desktops just choose a file.
   const [canUseCamera] = useState(() => !!window.matchMedia?.("(pointer: coarse)").matches);
@@ -253,7 +253,7 @@ export function IdentifyPanel({ onAdd, store }) {
     setUnmatched([]);
     try {
       setPhase({ kind: "working", msg: "Finding pieces in your photo…" });
-      const result = await identifyPhotos(photos, (msg) => setPhase({ kind: "working", msg }));
+      const result = await identifyPhotos(photos, (msg) => setPhase({ kind: "working", msg }), { sameSet });
       setRows(result.rows);
       setUnmatched(result.unmatched);
       setPhase({ kind: "idle", msg: "" });
@@ -309,6 +309,15 @@ export function IdentifyPanel({ onAdd, store }) {
           {/* capture="environment" opens the rear camera on phones; one shot at a time */}
           <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
         </div>
+        {photos.length > 1 && (
+          <label className="flex items-start gap-2 text-xs text-slate-300 cursor-pointer">
+            <input type="checkbox" checked={sameSet} onChange={(e) => setSameSet(e.target.checked)} disabled={busy} className="mt-0.5" />
+            <span>
+              <span className="font-bold text-slate-100">These are the same pieces from different angles.</span>{" "}
+              {sameSet ? "Counts won't be added across photos; the best match is kept." : "Counts from every photo are added together (more pieces in each photo)."}
+            </span>
+          </label>
+        )}
         <div className="flex items-center gap-3 flex-wrap">
           <button
             type="button"

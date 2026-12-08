@@ -145,29 +145,45 @@ export function toRow(result, { isMinifig, label, crop }, key) {
   };
 }
 
-/** Same item and color found more than once (in one photo or across photos) becomes one row with a higher quantity. */
-export function mergeRows(rows) {
-  const merged = new Map();
-  for (const row of rows) {
-    const id = `${row.type}|${row.item_no}|${row.type === "M" ? 0 : row.color_id}`;
-    const existing = merged.get(id);
-    if (existing) existing.qty += row.qty;
-    else merged.set(id, { ...row });
+const rowId = (row) => `${row.type}|${row.item_no}|${row.type === "M" ? 0 : row.color_id}`;
+
+/**
+ * Same item and color found more than once becomes one row with a higher quantity.
+ * With sameSet, the photos are different angles of the same pieces: counts add up within a photo, but across photos only
+ * the highest count is kept (a part seen 3 times in one photo and 3 times in another is 3, not 6), and the best-scoring
+ * match across the angles represents the row.
+ */
+export function mergeRows(rows, { sameSet = false } = {}) {
+  if (!sameSet) {
+    const merged = new Map();
+    for (const row of rows) {
+      const existing = merged.get(rowId(row));
+      if (existing) existing.qty += row.qty;
+      else merged.set(rowId(row), { ...row });
+    }
+    return [...merged.values()];
   }
-  return [...merged.values()];
+  const groups = new Map(); // rowId → { best, perPhoto: Map<photo, qty> }
+  for (const row of rows) {
+    const g = groups.get(rowId(row)) || { best: row, perPhoto: new Map() };
+    if ((row.score || 0) > (g.best.score || 0)) g.best = row;
+    g.perPhoto.set(row.photo ?? 0, (g.perPhoto.get(row.photo ?? 0) || 0) + row.qty);
+    groups.set(rowId(row), g);
+  }
+  return [...groups.values()].map(({ best, perPhoto }) => ({ ...best, qty: Math.max(...perPhoto.values()) }));
 }
 
 /**
  * Photos → review rows. onProgress(message) reports each step. Pieces Brickognize can't match are returned in `unmatched`
  * (with their crops) so the user can add them by hand.
  */
-export async function identifyPhotos(photos, onProgress = () => {}) {
+export async function identifyPhotos(photos, onProgress = () => {}, { sameSet = false } = {}) {
   const objects = [];
   for (let p = 0; p < photos.length; p++) {
     onProgress(photos.length > 1 ? `Finding pieces in photo ${p + 1} of ${photos.length}…` : "Finding pieces in your photo…");
     const detections = await detectPieces(photos[p].base64);
     const img = await loadImage(photos[p].preview);
-    for (const d of detections) objects.push({ ...d, ...(await cropObject(img, d.box)) });
+    for (const d of detections) objects.push({ ...d, photo: p, ...(await cropObject(img, d.box)) });
   }
   if (!objects.length) throw new Error("No LEGO pieces were found. Try a closer, brighter photo with the pieces spread out.");
 
@@ -180,7 +196,7 @@ export async function identifyPhotos(photos, onProgress = () => {}) {
     for (let o = queue.shift(); o; o = queue.shift()) {
       try {
         const row = toRow(await recognize(o.blob, o.isMinifig), { isMinifig: o.isMinifig, label: o.label, crop: o.preview }, `${Date.now().toString(36)}${o.i}`);
-        if (row) rows.push({ ...row, order: o.i });
+        if (row) rows.push({ ...row, order: o.i, photo: o.photo });
         else unmatched.push({ label: o.label, crop: o.preview });
       } catch (e) {
         firstError ??= e;
@@ -192,5 +208,6 @@ export async function identifyPhotos(photos, onProgress = () => {}) {
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, objects.length) }, worker));
   if (!rows.length && firstError) throw firstError;
   rows.sort((a, b) => a.order - b.order);
-  return { rows: mergeRows(rows.map(({ order: _order, ...r }) => r)), unmatched };
+  const merged = mergeRows(rows.map(({ order: _order, ...r }) => r), { sameSet: sameSet && photos.length > 1 });
+  return { rows: merged.map(({ photo: _photo, ...r }) => r), unmatched };
 }
