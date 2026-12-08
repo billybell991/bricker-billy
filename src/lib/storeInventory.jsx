@@ -4,9 +4,23 @@ import { useCallback, useEffect, useState } from "react";
 
 let shared = null; // one request per page load, shared by every screen
 
+// A dropped connection (common on phones) rejects fetch with a bare TypeError; try once more before giving up.
+async function fetchInventory(url) {
+  try {
+    return await fetch(url, { cache: "no-store" });
+  } catch {
+    await new Promise((r) => setTimeout(r, 1500));
+    try {
+      return await fetch(url, { cache: "no-store" });
+    } catch {
+      throw new Error("Couldn't reach the server to check your store. Check your connection, then tap Recheck store.");
+    }
+  }
+}
+
 function load(fresh) {
   if (fresh || !shared) {
-    shared = fetch(`/api/bl-inventory${fresh ? "?fresh=1" : ""}`, { cache: "no-store" }).then(async (resp) => {
+    shared = fetchInventory(`/api/bl-inventory${fresh ? "?fresh=1" : ""}`).then(async (resp) => {
       const body = await resp.json().catch(() => ({}));
       if (!resp.ok) throw new Error(body.error || `Store lookup failed (${resp.status}).`);
       return body;
