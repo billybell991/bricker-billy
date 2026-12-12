@@ -27,6 +27,7 @@ import {
 import { PartsPicker, inventoryRowKey } from "./PartsPicker.jsx";
 import { AddUsedSetModal } from "./AddUsedSetModal.jsx";
 import { inputCls, labelCls, STATUS_STYLE, Thumb, WantedBadge } from "./usedPartsShared.jsx";
+import { IntField } from "./NumberFields.jsx";
 
 const typeLabel = (t) => ITEM_TYPES.find((x) => x.value === t)?.label || t;
 const conditionLabel = (c) => CONDITIONS.find((x) => x.value === c)?.label || "Any";
@@ -48,7 +49,7 @@ function AddPartForm({ onAdd }) {
   };
 
   return (
-    <form onSubmit={submit} className="grid grid-cols-2 md:grid-cols-[110px_1fr_1.2fr_70px_90px_1.2fr_auto] gap-2 items-end">
+    <form onSubmit={submit} className="grid grid-cols-2 md:grid-cols-[110px_1fr_1.2fr_120px_90px_1.2fr_auto] gap-2 items-end">
       <div>
         <label className={labelCls}>Type</label>
         <select className={`${inputCls} w-full`} value={form.type} onChange={set("type")}>
@@ -72,7 +73,7 @@ function AddPartForm({ onAdd }) {
       </div>
       <div>
         <label className={labelCls}>Qty</label>
-        <input className={`${inputCls} w-full`} type="number" min="1" value={form.qty} onChange={set("qty")} />
+        <IntField min={1} value={parseInt(form.qty, 10) || 1} onChange={(n) => setForm((f) => ({ ...f, qty: String(n) }))} />
       </div>
       <div>
         <label className={labelCls}>Cond.</label>
@@ -110,14 +111,8 @@ function PartRow({ part, wanted, onChange, onDelete }) {
       <td className="py-1.5 pr-2 text-xs text-slate-300">{typeLabel(part.type)}</td>
       <td className="py-1.5 pr-2 text-xs text-slate-300">{part.type === "P" ? colorName(part.color_id) || "—" : "—"}</td>
       <td className="py-1.5 pr-2 text-xs text-slate-400">{conditionLabel(part.condition)}</td>
-      <td className="py-1.5 pr-2">
-        <input
-          type="number"
-          min="1"
-          value={part.qty}
-          onChange={(e) => onChange({ qty: Math.max(1, parseInt(e.target.value, 10) || 1) })}
-          className={`${inputCls} w-16`}
-        />
+      <td className="py-1.5 pr-2 w-32">
+        <IntField min={1} value={part.qty} onChange={(qty) => onChange({ qty })} />
       </td>
       <td className="py-1.5 pr-2 text-xs text-slate-400">{part.note}</td>
       <td className="py-1.5 pr-2">

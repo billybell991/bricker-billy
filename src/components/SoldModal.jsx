@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { X, DollarSign } from "lucide-react";
+import { DecimalField } from "./NumberFields.jsx";
 
 const PLATFORMS = ["BrickLink", "Facebook", "Kijiji", "eBay", "Other"];
 
@@ -41,13 +42,10 @@ export function SoldModal({ set, onClose, onConfirm }) {
             <label className="text-xs text-slate-400 uppercase tracking-wider mb-1.5 block">Sold For (CAD)</label>
             <div className="relative">
               <DollarSign size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="number"
-                min="0"
-                step="0.01"
+              <DecimalField
                 placeholder="0.00"
                 value={soldFor}
-                onChange={(e) => setSoldFor(e.target.value)}
+                onChange={setSoldFor}
                 className="w-full bg-lego-card border border-white/10 text-white text-sm rounded-xl pl-8 pr-4 py-2.5 focus:outline-none focus:ring-1 focus:ring-lego-blue"
                 autoFocus
               />

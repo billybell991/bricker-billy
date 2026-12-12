@@ -8,6 +8,7 @@ import { StoreCount, useStoreInventory } from "../lib/storeInventory.jsx";
 import { IdentifyPanel } from "./IdentifyPanel.jsx";
 import { AddLotsToBrickLinkModal } from "./AddLotsToBrickLinkModal.jsx";
 import { QtyStepper, inputCls, Thumb } from "./usedPartsShared.jsx";
+import { DecimalField } from "./NumberFields.jsx";
 
 const money = (n) => `$${n.toFixed(2)}`;
 
@@ -125,13 +126,14 @@ function StockPanel({ stock, update, prices, store }) {
                   </td>
                   <td className="py-1.5 pr-2">
                     <div className="flex items-center gap-2">
-                      <input
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        value={lot.price ?? ""}
+                      <DecimalField
+                        value={lot.price}
                         placeholder={price > 0 && source !== "manual" ? price.toFixed(2) : "price"}
-                        onChange={(e) => patch(lot.id, { price: e.target.value === "" ? null : Math.max(0, Number(e.target.value)) })}
+                        onChange={(text) => {
+                          const n = parseFloat(text);
+                          if (text === "") patch(lot.id, { price: null });
+                          else if (!isNaN(n)) patch(lot.id, { price: n });
+                        }}
                         className={`${inputCls} w-24 ${lot.price ? "text-green-300 font-bold" : ""}`}
                         title="Type a price to override the automatic one; clear it to go back to automatic"
                       />

@@ -8,7 +8,7 @@ const SIGNAL_COLORS = {
   "No Data": "border-red-800/40 bg-red-900/5",
 };
 
-export function SignalListModal({ signal, sets, onClose }) {
+export function SignalListModal({ signal, sets, onBrickLinkClick, onClose }) {
   const filtered = sets.filter((s) => s.signal === signal);
   const borderClass = SIGNAL_COLORS[signal] || "border-white/10";
 
@@ -17,7 +17,7 @@ export function SignalListModal({ signal, sets, onClose }) {
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className={`card w-full max-w-2xl max-h-[85vh] flex flex-col border ${borderClass}`}>
+      <div className={`card w-full max-w-3xl max-h-[85vh] flex flex-col border ${borderClass}`}>
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 flex-shrink-0">
           <div className="flex items-center gap-3">
@@ -42,6 +42,7 @@ export function SignalListModal({ signal, sets, onClose }) {
                   <th className="px-4 py-3 text-right">Paid</th>
                   <th className="px-4 py-3 text-right">Value</th>
                   <th className="px-4 py-3 text-right">ROI</th>
+                  {onBrickLinkClick && <th className="px-4 py-3"></th>}
                 </tr>
               </thead>
               <tbody>
@@ -84,6 +85,17 @@ export function SignalListModal({ signal, sets, onClose }) {
                         : <span className="text-slate-500">—</span>
                       }
                     </td>
+                    {onBrickLinkClick && (
+                      <td className="px-4 py-3 text-right">
+                        <button
+                          onClick={() => onBrickLinkClick(s)}
+                          className="text-xs bg-lego-blue/10 hover:bg-lego-blue/20 border border-lego-blue/40 text-sky-300 hover:text-sky-200 px-3 py-1 rounded-lg transition-all font-bold whitespace-nowrap"
+                          title="Add to my BrickLink store"
+                        >
+                          + BL
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

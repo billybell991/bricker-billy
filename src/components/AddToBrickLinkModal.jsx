@@ -4,6 +4,7 @@ import { LIST_PRICE_PCT, listPrice } from "../lib/pricing.js";
 import { addSetToBrickLink, inventoryLotUrl } from "../lib/blListing.js";
 import { stockKey, useStoreInventory } from "../lib/storeInventory.jsx";
 import { inputCls, labelCls } from "./usedPartsShared.jsx";
+import { DecimalField, IntField } from "./NumberFields.jsx";
 
 const money = (n) => `$${Number(n).toFixed(2)}`;
 const COMPLETENESS = { S: "Sealed", C: "Complete", B: "Incomplete" };
@@ -98,7 +99,7 @@ export function AddToBrickLinkModal({ set, copies, onListed, onClose }) {
               </div>
               <div>
                 <label className={labelCls}>Quantity</label>
-                <input className={`${inputCls} w-full`} type="number" min="1" max="99" value={form.quantity} onChange={(e) => patch({ quantity: Math.min(99, Math.max(1, parseInt(e.target.value, 10) || 1)) })} />
+                <IntField min={1} max={99} value={form.quantity} onChange={(quantity) => patch({ quantity })} />
                 {copies > 1 && <p className="text-[10px] text-slate-500 mt-0.5">You own {copies} {isNew ? "new" : "used"}</p>}
               </div>
               <div>
@@ -126,7 +127,7 @@ export function AddToBrickLinkModal({ set, copies, onListed, onClose }) {
               </div>
               <div className="col-span-2">
                 <label className={labelCls}>Price each (CAD)</label>
-                <input className={`${inputCls} w-32 font-bold text-green-300`} type="number" min="0" step="0.01" value={form.unit_price} onChange={(e) => patch({ unit_price: e.target.value })} />
+                <DecimalField className={`${inputCls} w-32 font-bold text-green-300`} value={form.unit_price} onChange={(unit_price) => patch({ unit_price })} />
                 <p className="text-[11px] text-slate-500 mt-1">
                   {suggested > 0
                     ? `Suggested ${money(suggested)}: ${LIST_PRICE_PCT}% of the ${money(set.current_value)} 6-month average sold${set.qty_sold_6m ? ` (${set.qty_sold_6m} sold)` : ""}.`

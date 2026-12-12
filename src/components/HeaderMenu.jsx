@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { MoreHorizontal } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
-/** A "⋯" button with a dropdown. items: { label, icon, onClick, hint, tone, hidden } or { divider: true } or { heading: "text" }. */
-export function HeaderMenu({ items }) {
+/** A labelled button with a dropdown. items: { label, icon, onClick, hint, tone, hidden } or { divider: true } or { heading: "text" }. */
+export function HeaderMenu({ label, icon, items, align = "right" }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -25,13 +25,15 @@ export function HeaderMenu({ items }) {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        title="More"
-        className="flex items-center justify-center bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white w-9 h-9 rounded-xl transition-colors"
+        title={label}
+        className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
       >
-        <MoreHorizontal size={16} />
+        {icon}
+        {label}
+        <ChevronDown size={14} className={`transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 mt-2 w-64 card p-1.5 z-50 shadow-2xl animate-fade-in">
+        <div role="menu" className={`absolute ${align === "left" ? "left-0" : "right-0"} mt-2 w-64 card p-1.5 z-50 shadow-2xl animate-fade-in`}>
           {items.filter((i) => !i.hidden).map((item, n) =>
             item.divider ? (
               <div key={n} className="my-1.5 border-t border-white/10" />

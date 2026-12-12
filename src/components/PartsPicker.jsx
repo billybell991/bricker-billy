@@ -3,6 +3,7 @@ import { Loader2 } from "lucide-react";
 import { colorName, itemKey, itemImageUrl, wantedLookup } from "../lib/usedParts.js";
 import { fetchSetInventory } from "../lib/rebrickable.js";
 import { inputCls, Thumb, WantedBadge, RebrickableKeyForm } from "./usedPartsShared.jsx";
+import { IntField } from "./NumberFields.jsx";
 
 export const inventoryRowKey = (item) => `${itemKey(item)}|${item.spare}`;
 
@@ -110,16 +111,15 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
               const isTracked = tracked.has(itemKey(item));
               return (
                 <tr key={key} className={`border-t border-white/5 ${isTracked ? "opacity-50" : ""}`}>
-                  <td className="py-1.5 pr-2 w-20">
-                    <input
-                      type="number"
-                      min="0"
+                  <td className="py-1.5 pr-2 w-32">
+                    <IntField
+                      min={0}
                       max={item.qty}
                       disabled={!selectable(item)}
                       value={selected[key] ?? 0}
-                      onChange={(e) => setNeeded(item, e.target.value)}
+                      onChange={(n) => setNeeded(item, n)}
                       onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-                      className={`${inputCls} w-16 text-center ${key in selected ? "ring-1 ring-green-500 text-green-300 font-bold" : "text-slate-400"}`}
+                      inputClassName={key in selected ? "ring-1 ring-green-500 text-green-300" : "text-slate-400"}
                       title="How many you're missing"
                     />
                   </td>

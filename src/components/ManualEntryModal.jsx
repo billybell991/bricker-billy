@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { X, Plus, Loader2 } from "lucide-react";
+import { DecimalField, IntField } from "./NumberFields.jsx";
 
 const EMPTY_FORM = {
   set_number: "",
@@ -104,28 +105,34 @@ export function ManualEntryModal({ onClose, onAdd, hasGhToken, existingSets = []
     }
   };
 
-  const field = (key, label, placeholder, type = "text", extraProps = {}) => (
-    <div>
-      <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
-        {label}
-      </label>
-      <input
-        type={type}
-        value={form[key]}
-        onChange={(e) => {
-          setForm((f) => ({ ...f, [key]: e.target.value }));
-          setErrors((ev) => ({ ...ev, [key]: undefined }));
-          if (key === "set_number") setConfirmedDuplicate(false);
-        }}
-        placeholder={placeholder}
-        {...extraProps}
-        className="w-full bg-lego-accent/30 border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-lego-blue placeholder-slate-600"
-      />
-      {errors[key] && (
-        <p className="text-xs text-red-400 mt-1">{errors[key]}</p>
-      )}
-    </div>
-  );
+  const fieldCls =
+    "w-full bg-lego-accent/30 border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-lego-blue placeholder-slate-600";
+
+  // type: "text", "decimal" (money) or "int" (quantity, with − / + buttons)
+  const field = (key, label, placeholder, type = "text", extraProps = {}) => {
+    const update = (value) => {
+      setForm((f) => ({ ...f, [key]: value }));
+      setErrors((ev) => ({ ...ev, [key]: undefined }));
+      if (key === "set_number") setConfirmedDuplicate(false);
+    };
+    return (
+      <div>
+        <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
+          {label}
+        </label>
+        {type === "int" ? (
+          <IntField min={1} height="h-10" value={parseInt(form[key], 10) || 1} onChange={(n) => update(String(n))} />
+        ) : type === "decimal" ? (
+          <DecimalField value={form[key]} onChange={update} placeholder={placeholder} className={fieldCls} {...extraProps} />
+        ) : (
+          <input type="text" value={form[key]} onChange={(e) => update(e.target.value)} placeholder={placeholder} {...extraProps} className={fieldCls} />
+        )}
+        {errors[key] && (
+          <p className="text-xs text-red-400 mt-1">{errors[key]}</p>
+        )}
+      </div>
+    );
+  };
 
   const setIdPreview = form.set_number.trim() ? normalizeSetId(form.set_number) : null;
   const unitCostNum = parseFloat(form.cost);
@@ -166,8 +173,8 @@ export function ManualEntryModal({ onClose, onAdd, hasGhToken, existingSets = []
           {field("set_number", "Set Number *", "e.g. 10307", "text", { autoFocus: true })}
 
           <div className="grid grid-cols-2 gap-3">
-            {field("cost", "Cost Paid Each (CAD) *", "e.g. 259.99", "number", { step: "0.01", min: "0" })}
-            {field("qty", "Quantity *", "1", "number", { step: "1", min: "1" })}
+            {field("cost", "Cost Paid Each (CAD) *", "e.g. 259.99", "decimal")}
+            {field("qty", "Quantity *", "1", "int")}
           </div>
 
           <div>

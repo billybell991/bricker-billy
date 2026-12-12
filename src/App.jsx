@@ -1557,33 +1557,26 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-1.5 flex-wrap">
-            <button
-              onClick={() => setShowSoldSets(true)}
-              className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-2.5 py-2 rounded-xl transition-colors"
-            >
-              📦 Sold ({soldSets.length})
-            </button>
-            <button
-              onClick={() => setShowUsedParts(true)}
-              className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
-              title="Parts to order from BrickLink for used sets"
-            >
-              🧩 Used Parts ({countOutstanding(usedParts.sets)})
-            </button>
-            <button
-              onClick={() => setShowLooseParts(true)}
-              className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
-              title="Identify loose pieces from a photo and list them in your BrickLink store"
-            >
-              🔩 Loose Parts ({looseParts.stock.length})
-            </button>
-            <button
-              onClick={() => setShowManualModal(true)}
-              className="flex items-center gap-1.5 bg-lego-blue hover:bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
-            >
-              <Plus size={14} />
-              Add Set
-            </button>
+            <HeaderMenu
+              label="Sets"
+              icon="📦"
+              align="left"
+              items={[
+                { label: `Sold (${soldSets.length})`, icon: "📦", hint: "Sets you've sold", onClick: () => setShowSoldSets(true) },
+                { label: "Add Set", icon: <Plus size={14} />, hint: "Add a set to your inventory", onClick: () => setShowManualModal(true) },
+                { divider: true },
+                { label: "Shipping labels", icon: <Printer size={14} />, hint: "Print address labels", onClick: () => setShowShippingLabels(true) },
+              ]}
+            />
+            <HeaderMenu
+              label="Parts"
+              icon="🧩"
+              align="left"
+              items={[
+                { label: "Loose Parts", icon: "🔩", hint: `${looseParts.stock.length} lots · identify from a photo and list on BrickLink`, onClick: () => setShowLooseParts(true) },
+                { label: "Wanted", icon: "🧩", hint: `${countOutstanding(usedParts.sets)} parts to order from BrickLink for used sets`, onClick: () => setShowUsedParts(true) },
+              ]}
+            />
 
             <span className="w-px h-6 bg-white/10 hidden sm:block" />
 
@@ -1597,10 +1590,10 @@ export default function App() {
             </button>
 
             <HeaderMenu
+              label="Admin"
+              icon="⚙️"
               items={[
                 { label: "Export CSV", icon: <Download size={14} />, hint: "Active + sold inventory", onClick: handleExportCsv },
-                { label: "Shipping labels", icon: <Printer size={14} />, hint: "Print address labels", onClick: () => setShowShippingLabels(true) },
-                { divider: true },
                 ghToken
                   ? { label: "GitHub connected", icon: <Github size={14} />, hint: "Click to disconnect (stops cross-device sync)", tone: "good", onClick: handleGhDisconnect }
                   : { label: "Connect GitHub", icon: <Github size={14} />, hint: "Sync your data across devices", onClick: () => setShowTokenModal(true) },
@@ -1878,21 +1871,23 @@ export default function App() {
         <AdModal set={selectedSet} onClose={() => setSelectedSet(null)} />
       )}
 
+      {/* ── Signal List Modal ── */}
+      {signalModalSignal && (
+        <SignalListModal
+          signal={signalModalSignal}
+          sets={sets}
+          onBrickLinkClick={setBlTarget}
+          onClose={() => setSignalModalSignal(null)}
+        />
+      )}
+
+      {/* Rendered after the signal list so it opens on top of it */}
       {blTarget && (
         <AddToBrickLinkModal
           set={blTarget}
           copies={sets.filter((s) => s.set_id === blTarget.set_id && s.condition === blTarget.condition).length}
           onListed={(qty) => markListedOnBrickLink(blTarget, qty)}
           onClose={() => setBlTarget(null)}
-        />
-      )}
-
-      {/* ── Signal List Modal ── */}
-      {signalModalSignal && (
-        <SignalListModal
-          signal={signalModalSignal}
-          sets={sets}
-          onClose={() => setSignalModalSignal(null)}
         />
       )}
 
