@@ -207,6 +207,37 @@ export async function storeInventory(env, { fresh = false } = {}, fetchImpl = fe
   return summary;
 }
 
+/** One row per store lot with the fields needed to work out where it is kept (remarks and description hold your bin tags). */
+export function slimLots(lots) {
+  return (lots || []).map((lot) => ({
+    inventory_id: lot.inventory_id,
+    type: lot.item?.type,
+    item_no: lot.item?.no,
+    name: lot.item?.name,
+    category_id: lot.item?.category_id,
+    color_id: lot.color_id,
+    color_name: lot.color_name,
+    qty: Number(lot.quantity) || 0,
+    condition: lot.new_or_used,
+    completeness: lot.completeness,
+    price: lot.unit_price,
+    remarks: lot.remarks || "",
+    description: lot.description || "",
+    stock_room: lot.is_stock_room ? lot.stock_room_id || true : false,
+  }));
+}
+
+/** Every lot in your BrickLink store (read-only, never cached), slimmed down with slimLots. */
+export async function storeLots(env, fetchImpl = fetch) {
+  const url = `${API}/inventories?item_type=part,minifig,set`;
+  const resp = await fetchImpl(url, { headers: { Authorization: await oauthHeader("GET", url, credsFrom(env)), Accept: "application/json" } });
+  const payload = await resp.json().catch(() => null);
+  if (!resp.ok || payload?.meta?.code !== 200) {
+    throw new Error(payload?.meta?.description || payload?.meta?.message || `BrickLink responded ${resp.status}`);
+  }
+  return slimLots(payload.data);
+}
+
 const COMPLETENESS = new Set(["S", "C", "B"]);
 const clip = (s, n) => String(s ?? "").trim().slice(0, n);
 
