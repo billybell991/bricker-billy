@@ -1566,6 +1566,7 @@ export default function App() {
               items={[
                 { label: `Sold (${soldSets.length})`, icon: "📦", hint: "Sets you've sold", onClick: () => setShowSoldSets(true) },
                 { label: "Add Set", icon: <Plus size={14} />, hint: "Add a set to your inventory", onClick: () => setShowManualModal(true) },
+                { label: "Estimator", icon: <ScanBarcode size={14} />, hint: "What is a set worth? Type a number or scan the box", onClick: () => setShowEstimator(true) },
                 { divider: true },
                 { label: "Shipping labels", icon: <Printer size={14} />, hint: "Print address labels", onClick: () => setShowShippingLabels(true) },
               ]}
@@ -1579,15 +1580,6 @@ export default function App() {
                 { label: "Wanted", icon: "🧩", hint: `${countOutstanding(usedParts.sets)} parts to order from BrickLink for used sets`, onClick: () => setShowUsedParts(true) },
               ]}
             />
-
-            <button
-              onClick={() => setShowEstimator(true)}
-              title="Look up what a set is worth on BrickLink: type a set number or scan the box"
-              className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
-            >
-              <ScanBarcode size={14} />
-              Estimator
-            </button>
 
             <span className="w-px h-6 bg-white/10 hidden sm:block" />
 

@@ -178,7 +178,7 @@ Cloudflare Pages Functions in `functions/` guard it:
 
 ## 6c. Estimator (in-store value check)
 
-The **Estimator** button in the header looks up what a set is worth without adding it to the inventory: type a set
+**Sets → Estimator** looks up what a set is worth without adding it to the inventory: type a set
 number (e.g. `30637`) or tap **Scan barcode** (rear camera; native `BarcodeDetector` where available, otherwise `@zxing/library`
 loaded on demand). `/api/set-estimate` returns the BrickLink **new, 6-month sold average** in CAD, the same basis as the
 sync, and the app shows it next to the 90% list price (`listPrice` in `src/lib/pricing.js`). The set is tried as a BrickLink
