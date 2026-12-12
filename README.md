@@ -175,6 +175,13 @@ Cloudflare Pages Functions in `functions/` guard it:
   backup (it always creates new lots).
 - **Store upload**: **Download store XML** produces a BrickLink inventory upload file (Inventory → Upload). Lots without
   a price are left out.
+- **Minifigure breakdown**: every list that shows a minifigure (set parts picker, a used set's missing parts, the order list,
+  Loose Parts stock, photo review and the Add to BrickLink screen) has a chevron on the figure to show its individual parts,
+  collapsed by default. The parts come from BrickLink's own catalog (`/api/bl-minifig-parts`, cached on the server for 30 days),
+  so numbers and colors match your store. In the set parts picker the parts are selectable like any other row (picking a figure
+  or its parts clears the other, so nothing is counted twice), and parts added that way are noted "from <figure>". On a used
+  set's missing-parts list, expanding a figure lets you pick which parts you need and **Replace minifigure with N selected
+  parts**. Everywhere else the breakdown is view-only.
 
 ## 6c. Estimator (in-store value check)
 

@@ -1,30 +1,55 @@
-import { useState, useMemo, useEffect, useRef } from "react";
+import { Fragment, useState, useMemo, useEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
 import { colorName, itemKey, itemImageUrl, wantedLookup } from "../lib/usedParts.js";
 import { fetchSetInventory } from "../lib/rebrickable.js";
+import { fetchMinifigParts, figPartItems } from "../lib/minifigParts.js";
 import { inputCls, Thumb, WantedBadge, RebrickableKeyForm } from "./usedPartsShared.jsx";
+import { FigToggle } from "./MinifigBreakdown.jsx";
 import { IntField } from "./NumberFields.jsx";
 
-export const inventoryRowKey = (item) => `${itemKey(item)}|${item.spare}`;
+// A minifigure's parts (item.fig = the figure's number) are rows of their own, so they get their own key.
+export const inventoryRowKey = (item) => `${itemKey(item)}|${item.spare}${item.fig ? `|in:${item.fig}` : ""}`;
+
+/** Note saved with a part added from this list. */
+export const itemNote = (item) => (item.spare ? "spare" : item.fig ? `from ${item.fig}` : "");
 
 const NO_TRACKED = new Set();
 
+const allPresent = (items) => Object.fromEntries(items.map((i) => [inventoryRowKey(i), i.qty]));
+
+/** In "have" mode the picker holds how many of each part are on hand; this returns the shortfalls as { item, qty }. */
+export function missingFromHave(items, have) {
+  return items
+    .map((item) => ({ item, qty: item.qty - Math.min(item.qty, have[inventoryRowKey(item)] ?? item.qty) }))
+    .filter((m) => m.qty > 0 && !m.item.colorUnmapped);
+}
+
 // Loads a set's full parts list (Rebrickable → BrickLink IDs) and lets the user tick the missing ones.
 // Selection is owned by the parent as { rowKey: qty } so it can decide what "add" means.
-export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected, setSelected, onInventory }) {
+// mode="have": every row starts at the "in set" count and the user counts down what's actually there;
+// selected then holds the on-hand count per row.
+// A minifigure row can be expanded into its own parts. Those parts are added to the inventory handed to onInventory,
+// so the parent treats them like any other row. In "missing" mode a figure and its parts are alternatives: picking one
+// clears the other.
+export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected, setSelected, onInventory, mode = "missing" }) {
+  const haveMode = mode === "have";
   const [state, setState] = useState({ loading: false, error: "", needsKey: false, inventory: null });
   const [filter, setFilter] = useState("");
   const [showSpares, setShowSpares] = useState(false);
   const [reloadTick, setReloadTick] = useState(0);
+  const [openFigs, setOpenFigs] = useState({}); // figure number → "loading" | "open" | error message
   const requestRef = useRef(0);
+  const inventoryRef = useRef(null);
   const onInventoryRef = useRef(onInventory);
   const setSelectedRef = useRef(setSelected);
   onInventoryRef.current = onInventory;
   setSelectedRef.current = setSelected;
+  inventoryRef.current = state.inventory;
 
   useEffect(() => {
     const request = ++requestRef.current;
     setSelectedRef.current({});
+    setOpenFigs({});
     if (!setId) {
       setState({ loading: false, error: "", needsKey: false, inventory: null });
       return;
@@ -34,18 +59,53 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
       .then((inventory) => {
         if (request !== requestRef.current) return;
         setState({ loading: false, error: "", needsKey: false, inventory });
+        if (haveMode) setSelectedRef.current(allPresent(inventory.items || []));
         onInventoryRef.current?.(inventory);
       })
       .catch((e) => {
         if (request !== requestRef.current) return;
         setState({ loading: false, error: e.message || "Could not load the parts list.", needsKey: !!e.needsKey, inventory: null });
       });
-  }, [setId, reloadTick]);
+  }, [setId, reloadTick, haveMode]);
+
+  const toggleFig = (fig) => {
+    const no = fig.item_no;
+    if (openFigs[no] === "open" || openFigs[no] === "loading") {
+      setOpenFigs((o) => {
+        const { [no]: _closed, ...rest } = o;
+        return rest;
+      });
+      return;
+    }
+    if (inventoryRef.current?.items.some((i) => i.fig === no)) {
+      setOpenFigs((o) => ({ ...o, [no]: "open" })); // parts already loaded: just show them again
+      return;
+    }
+    const request = requestRef.current;
+    setOpenFigs((o) => ({ ...o, [no]: "loading" }));
+    fetchMinifigParts(no)
+      .then((parts) => {
+        if (request !== requestRef.current) return;
+        if (!parts.length) {
+          setOpenFigs((o) => ({ ...o, [no]: "BrickLink has no parts breakdown for this figure." }));
+          return;
+        }
+        const inventory = { ...inventoryRef.current, items: [...inventoryRef.current.items, ...figPartItems(parts, no, fig.qty)] };
+        inventoryRef.current = inventory;
+        setState((s) => ({ ...s, inventory }));
+        setOpenFigs((o) => ({ ...o, [no]: "open" }));
+        onInventoryRef.current?.(inventory);
+      })
+      .catch((e) => {
+        if (request === requestRef.current) setOpenFigs((o) => ({ ...o, [no]: e.message || "Couldn't load this figure's parts." }));
+      });
+  };
 
   const rows = useMemo(() => {
     const q = filter.trim().toLowerCase();
     return (state.inventory?.items || []).filter(
       (i) =>
+        !i.fig &&
         (showSpares || !i.spare) &&
         (!q || [i.item_no, i.name, i.color_name].some((v) => String(v).toLowerCase().includes(q)))
     );
@@ -53,13 +113,33 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
 
   const selectable = (item) => !item.colorUnmapped && !tracked.has(itemKey(item));
 
+  const partsOf = (fig) => (state.inventory?.items || []).filter((i) => i.fig === fig.item_no);
+
   const setNeeded = (item, value) => {
     const key = inventoryRowKey(item);
     const qty = Math.min(item.qty, Math.max(0, parseInt(value, 10) || 0));
+    const items = state.inventory?.items || [];
     setSelected((s) => {
+      if (haveMode) return { ...s, [key]: qty };
       const { [key]: _removed, ...rest } = s;
-      return qty > 0 ? { ...rest, [key]: qty } : rest;
+      if (qty <= 0) return rest;
+      const next = { ...rest, [key]: qty };
+      // whole figure and its parts are alternatives
+      const clear = item.fig
+        ? [inventoryRowKey({ type: "M", item_no: item.fig, spare: false })]
+        : item.type === "M" ? items.filter((i) => i.fig === item.item_no).map(inventoryRowKey) : [];
+      for (const k of clear) delete next[k];
+      return next;
     });
+  };
+
+  // "3 parts picked" / "2 parts short" for a collapsed figure whose parts have been touched
+  const figSummary = (fig) => {
+    const parts = partsOf(fig);
+    const touched = haveMode
+      ? parts.filter((p) => (selected[inventoryRowKey(p)] ?? p.qty) < p.qty)
+      : parts.filter((p) => inventoryRowKey(p) in selected);
+    return touched.length ? `${touched.length} part${touched.length === 1 ? "" : "s"} ${haveMode ? "short" : "picked"}` : "";
   };
 
   if (!setId) return <p className="text-xs text-slate-500">Enter a set number to see its parts.</p>;
@@ -81,6 +161,59 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
 
   if (!state.inventory) return null;
 
+  const renderRow = (item) => {
+    const key = inventoryRowKey(item);
+    const isTracked = tracked.has(itemKey(item));
+    const child = !!item.fig;
+    const fig = item.type === "M";
+    const summary = fig && openFigs[item.item_no] !== "open" ? figSummary(item) : "";
+    return (
+      <tr key={key} className={`border-t border-white/5 ${isTracked ? "opacity-50" : ""} ${child ? "bg-black/10" : ""}`}>
+        <td className={`py-1.5 pr-2 w-32 ${child ? "pl-6" : ""}`}>
+          <IntField
+            min={0}
+            max={item.qty}
+            disabled={!selectable(item)}
+            value={selected[key] ?? (haveMode ? item.qty : 0)}
+            onChange={(n) => setNeeded(item, n)}
+            onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+            inputClassName={
+              haveMode
+                ? (selected[key] ?? item.qty) >= item.qty
+                  ? "ring-1 ring-green-500 text-green-300"
+                  : "ring-1 ring-red-500 text-red-300"
+                : key in selected ? "ring-1 ring-green-500 text-green-300" : "text-slate-400"
+            }
+            title={haveMode ? "How many you actually have" : "How many you're missing"}
+          />
+        </td>
+        <td className="py-1.5 pr-2">
+          <div className="flex items-center gap-2">
+            {fig && <FigToggle open={openFigs[item.item_no] === "open" || openFigs[item.item_no] === "loading"} onClick={() => toggleFig(item)} />}
+            <Thumb src={item.img || itemImageUrl(item)} className={child ? "w-7 h-7" : "w-9 h-9"} />
+            <div className="min-w-0">
+              <p className="text-xs text-white truncate max-w-[260px]">{item.name || item.item_no}</p>
+              <p className="text-[11px] text-slate-400">
+                <span className="font-mono">{item.item_no}</span>
+                {item.type === "P" ? ` · ${item.colorUnmapped ? "color not on BrickLink" : colorName(item.color_id) || item.color_name}` : " · Minifig"}
+                {item.spare ? " · spare" : ""}
+                {summary && <span className="text-green-300"> · {summary}</span>}
+              </p>
+            </div>
+          </div>
+        </td>
+        <td className="py-1.5 pr-2 text-xs text-slate-400 whitespace-nowrap">{child ? "in figure" : "in set"} ×{item.qty}</td>
+        <td className="py-1.5 pr-2 whitespace-nowrap">
+          {isTracked ? (
+            <span className="text-[10px] text-slate-400">already in missing parts</span>
+          ) : (
+            <WantedBadge wanted={wantedLookup(wantedIndex, item, setId)} />
+          )}
+        </td>
+      </tr>
+    );
+  };
+
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2 flex-wrap">
@@ -94,57 +227,40 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
         <label className="flex items-center gap-1.5 text-xs text-slate-300">
           <input type="checkbox" checked={showSpares} onChange={(e) => setShowSpares(e.target.checked)} /> Spares
         </label>
-        <button
-          onClick={() => setSelected(Object.fromEntries(rows.filter(selectable).map((i) => [inventoryRowKey(i), i.qty])))}
-          className="text-xs text-slate-300 hover:text-white underline"
-        >
-          Need all shown
-        </button>
-        <button onClick={() => setSelected({})} className="text-xs text-slate-300 hover:text-white underline">Clear</button>
+        {haveMode ? (
+          <button type="button" onClick={() => setSelected(allPresent(state.inventory.items))} className="text-xs text-slate-300 hover:text-white underline">
+            Reset all to full
+          </button>
+        ) : (
+          <>
+            <button
+              onClick={() => setSelected(Object.fromEntries(rows.filter(selectable).map((i) => [inventoryRowKey(i), i.qty])))}
+              className="text-xs text-slate-300 hover:text-white underline"
+            >
+              Need all shown
+            </button>
+            <button onClick={() => setSelected({})} className="text-xs text-slate-300 hover:text-white underline">Clear</button>
+          </>
+        )}
       </div>
 
       <div className="max-h-[38vh] overflow-y-auto overflow-x-auto">
         <table className="w-full text-sm min-w-[480px]">
           <tbody>
             {rows.map((item) => {
-              const key = inventoryRowKey(item);
-              const isTracked = tracked.has(itemKey(item));
+              const fig = item.type === "M";
+              const figOpen = openFigs[item.item_no];
               return (
-                <tr key={key} className={`border-t border-white/5 ${isTracked ? "opacity-50" : ""}`}>
-                  <td className="py-1.5 pr-2 w-32">
-                    <IntField
-                      min={0}
-                      max={item.qty}
-                      disabled={!selectable(item)}
-                      value={selected[key] ?? 0}
-                      onChange={(n) => setNeeded(item, n)}
-                      onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-                      inputClassName={key in selected ? "ring-1 ring-green-500 text-green-300" : "text-slate-400"}
-                      title="How many you're missing"
-                    />
-                  </td>
-                  <td className="py-1.5 pr-2">
-                    <div className="flex items-center gap-2">
-                      <Thumb src={item.img || itemImageUrl(item)} className="w-9 h-9" />
-                      <div className="min-w-0">
-                        <p className="text-xs text-white truncate max-w-[260px]">{item.name || item.item_no}</p>
-                        <p className="text-[11px] text-slate-400">
-                          <span className="font-mono">{item.item_no}</span>
-                          {item.type === "P" ? ` · ${item.colorUnmapped ? "color not on BrickLink" : colorName(item.color_id) || item.color_name}` : " · Minifig"}
-                          {item.spare ? " · spare" : ""}
-                        </p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="py-1.5 pr-2 text-xs text-slate-400 whitespace-nowrap">in set ×{item.qty}</td>
-                  <td className="py-1.5 pr-2 whitespace-nowrap">
-                    {isTracked ? (
-                      <span className="text-[10px] text-slate-400">already in missing parts</span>
-                    ) : (
-                      <WantedBadge wanted={wantedLookup(wantedIndex, item, setId)} />
-                    )}
-                  </td>
-                </tr>
+                <Fragment key={inventoryRowKey(item)}>
+                  {renderRow(item)}
+                  {fig && figOpen === "loading" && (
+                    <tr className="bg-black/10"><td colSpan={4} className="py-1.5 pl-10 text-xs text-slate-400"><span className="flex items-center gap-2"><Loader2 size={12} className="animate-spin" /> Loading parts…</span></td></tr>
+                  )}
+                  {fig && figOpen && figOpen !== "loading" && figOpen !== "open" && (
+                    <tr className="bg-black/10"><td colSpan={4} className="py-1.5 pl-10 text-xs text-red-300">{figOpen}</td></tr>
+                  )}
+                  {fig && figOpen === "open" && partsOf(item).map(renderRow)}
+                </Fragment>
               );
             })}
             {rows.length === 0 && (

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { X, Download, RefreshCw, Trash2, Camera, Boxes, Upload } from "lucide-react";
 import { colorName, itemImageUrl, itemCatalogUrl } from "../lib/usedParts.js";
 import { CONDITION_LABEL, addLots, buildStoreXml, lotPrice, priceKey, stockTotals } from "../lib/looseParts.js";
@@ -6,6 +6,7 @@ import { LIST_PRICE_PCT } from "../lib/pricing.js";
 import { fetchLivePrice } from "../lib/blPrice.js";
 import { StoreCount, useStoreInventory } from "../lib/storeInventory.jsx";
 import { IdentifyPanel } from "./IdentifyPanel.jsx";
+import { FigToggle, FigPartsRows } from "./MinifigBreakdown.jsx";
 import { AddLotsToBrickLinkModal } from "./AddLotsToBrickLinkModal.jsx";
 import { QtyStepper, inputCls, Thumb } from "./usedPartsShared.jsx";
 import { DecimalField } from "./NumberFields.jsx";
@@ -25,6 +26,13 @@ function priceNote(source, entry) {
 function StockPanel({ stock, update, prices, store }) {
   const [message, setMessage] = useState("");
   const [showAdd, setShowAdd] = useState(false);
+  const [openFigs, setOpenFigs] = useState(() => new Set()); // lot ids of minifigures shown part by part
+  const toggleFig = (id) =>
+    setOpenFigs((s) => {
+      const next = new Set(s);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
   const totals = useMemo(() => stockTotals(stock, prices), [stock, prices]);
   const sorted = useMemo(
     () => [...stock].sort((a, b) => a.item_no.localeCompare(b.item_no, undefined, { numeric: true }) || a.color_id - b.color_id),
@@ -104,9 +112,11 @@ function StockPanel({ stock, update, prices, store }) {
             {sorted.map((lot) => {
               const { price, source, entry } = lotPrice(lot, prices);
               return (
-                <tr key={lot.id} className="border-t border-white/5">
+                <Fragment key={lot.id}>
+                <tr className="border-t border-white/5">
                   <td className="py-1.5 pr-2">
                     <div className="flex items-center gap-2">
+                      {lot.type === "M" && <FigToggle open={openFigs.has(lot.id)} onClick={() => toggleFig(lot.id)} />}
                       <Thumb src={itemImageUrl(lot)} className="w-9 h-9" />
                       <div className="min-w-0">
                         <a href={itemCatalogUrl(lot)} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline font-mono text-xs">{lot.item_no}</a>
@@ -145,6 +155,8 @@ function StockPanel({ stock, update, prices, store }) {
                     <button onClick={() => update((all) => all.filter((l) => l.id !== lot.id))} className="text-slate-500 hover:text-red-400" title="Remove"><Trash2 size={14} /></button>
                   </td>
                 </tr>
+                {lot.type === "M" && openFigs.has(lot.id) && <FigPartsRows itemNo={lot.item_no} count={lot.qty} colSpan={7} />}
+                </Fragment>
               );
             })}
           </tbody>

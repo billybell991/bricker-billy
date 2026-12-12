@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { X, Plus } from "lucide-react";
 import { createUsedSet, createPart, normalizeSetId, setImageUrl } from "../lib/usedParts.js";
-import { PartsPicker, inventoryRowKey } from "./PartsPicker.jsx";
+import { PartsPicker, missingFromHave, itemNote } from "./PartsPicker.jsx";
 import { inputCls, labelCls, Thumb } from "./usedPartsShared.jsx";
 
 const LOOKS_LIKE_SET = /^\d{3,}(-\d+)?$/;
@@ -30,18 +30,15 @@ export function AddUsedSetModal({ existingSets, wantedIndex, onAdd, onClose }) {
 
   const previewId = form.set_id.trim() ? normalizeSetId(form.set_id) : "";
   const duplicates = previewId ? existingSets.filter((s) => s.set_id === previewId).length : 0;
-  const selectedItems = useMemo(
-    () => (inventory?.items || []).filter((i) => inventoryRowKey(i) in selected),
-    [inventory, selected]
-  );
-  const missingPieces = selectedItems.reduce((n, i) => n + selected[inventoryRowKey(i)], 0);
+  const missingItems = useMemo(() => missingFromHave(inventory?.items || [], selected), [inventory, selected]);
+  const missingPieces = missingItems.reduce((n, m) => n + m.qty, 0);
 
   const submit = (e) => {
     e.preventDefault();
     if (!previewId) return;
     const usedSet = createUsedSet({ ...form, set_id: previewId });
-    usedSet.parts = selectedItems.map((i) =>
-      createPart({ type: i.type, item_no: i.item_no, color_id: i.color_id, qty: selected[inventoryRowKey(i)], note: i.spare ? "spare" : "" })
+    usedSet.parts = missingItems.map(({ item: i, qty }) =>
+      createPart({ type: i.type, item_no: i.item_no, color_id: i.color_id, qty, note: itemNote(i) })
     );
     onAdd(usedSet);
   };
@@ -55,7 +52,7 @@ export function AddUsedSetModal({ existingSets, wantedIndex, onAdd, onClose }) {
         <div className="flex items-center justify-between p-5 pb-4 border-b border-white/10">
           <div>
             <h2 className="text-lg font-black text-white">Add Used Set</h2>
-            <p className="text-xs text-slate-400 mt-0.5">Enter the set number, then tick the parts that are missing.</p>
+            <p className="text-xs text-slate-400 mt-0.5">Enter the set number, then count the pieces in front of you: tap − for anything that's short.</p>
           </div>
           <button type="button" onClick={onClose} className="text-white/60 hover:text-white bg-white/5 hover:bg-white/10 rounded-full p-1.5 transition-colors">
             <X size={16} />
@@ -75,7 +72,7 @@ export function AddUsedSetModal({ existingSets, wantedIndex, onAdd, onClose }) {
           </div>
 
           <div>
-            <label className={labelCls}>Missing Parts</label>
+            <label className={labelCls}>Parts You Have</label>
             <div className="bg-white/5 border border-white/10 rounded-xl p-3">
               <PartsPicker
                 setId={lookupId}
@@ -83,6 +80,7 @@ export function AddUsedSetModal({ existingSets, wantedIndex, onAdd, onClose }) {
                 selected={selected}
                 setSelected={setSelected}
                 onInventory={handleInventory}
+                mode="have"
               />
             </div>
           </div>
@@ -121,9 +119,9 @@ export function AddUsedSetModal({ existingSets, wantedIndex, onAdd, onClose }) {
 
         <div className="p-5 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
           <p className="text-xs text-slate-400">
-            {selectedItems.length
-              ? `${selectedItems.length} part${selectedItems.length === 1 ? "" : "s"} (${missingPieces} pieces) will go on your missing parts list`
-              : "No missing parts picked — you can add them later."}
+            {missingItems.length
+              ? `${missingItems.length} part${missingItems.length === 1 ? "" : "s"} (${missingPieces} pieces) short: will go on your wanted list`
+              : "Nothing short: the set looks complete."}
           </p>
           <button
             type="submit"

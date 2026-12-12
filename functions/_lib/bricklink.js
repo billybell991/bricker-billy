@@ -97,6 +97,16 @@ export async function lookupPrice(env, item, fetchImpl = fetch) {
 
 const ITEM_INFO_TTL = 30 * 24 * 3600;
 
+// BrickLink returns names with HTML entities ("Minifigure, Head &#40;Plain&#41;").
+const decodeName = (s) =>
+  String(s ?? "")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .trim();
+
 /** { name, image_url } for a set/gear/part, or null when BrickLink has no such item. Throws on API/auth errors. */
 export async function lookupItemInfo(env, item, fetchImpl = fetch) {
   const cacheKey = `item:${item.type}|${item.item_no}`;
@@ -114,9 +124,45 @@ export async function lookupItemInfo(env, item, fetchImpl = fetch) {
     throw new Error(payload?.meta?.description || payload?.meta?.message || `BrickLink responded ${resp.status}`);
   }
   const image = payload.data?.image_url || "";
-  const info = { name: String(payload.data?.name || "").replace(/&amp;/g, "&").replace(/&#40;/g, "(").replace(/&#41;/g, ")"), image_url: image.startsWith("//") ? `https:${image}` : image };
+  const info = { name: decodeName(payload.data?.name), image_url: image.startsWith("//") ? `https:${image}` : image };
   await env.DASHBOARD_KV.put(cacheKey, JSON.stringify(info), { expirationTtl: ITEM_INFO_TTL });
   return info;
+}
+
+/** Parts of a minifigure from a BrickLink "subsets" response: one { item_no, color_id, name, qty } per part and color. */
+export function parseSubsets(payload) {
+  const merged = new Map();
+  for (const group of payload?.data || []) {
+    for (const e of group?.entries || []) {
+      if (e?.item?.type !== "PART" || !e.item.no || e.is_alternate || e.is_counterpart) continue;
+      const qty = Number(e.quantity) || 0;
+      if (qty < 1) continue;
+      const color_id = Number(e.color_id) || 0;
+      const key = `${e.item.no}|${color_id}`;
+      const existing = merged.get(key);
+      if (existing) existing.qty += qty;
+      else merged.set(key, { item_no: String(e.item.no), color_id, name: decodeName(e.item.name), qty });
+    }
+  }
+  return [...merged.values()];
+}
+
+/** The parts a minifigure is made of, or [] when BrickLink has no breakdown for it. Throws on API/auth errors. */
+export async function lookupMinifigParts(env, itemNo, fetchImpl = fetch) {
+  const cacheKey = `figparts:${itemNo.toLowerCase()}`;
+  const cached = await env.DASHBOARD_KV.get(cacheKey, "json");
+  if (cached) return cached;
+
+  const url = `${API}/items/minifig/${encodeURIComponent(itemNo)}/subsets`;
+  const resp = await fetchImpl(url, { headers: { Authorization: await oauthHeader("GET", url, credsFrom(env)), Accept: "application/json" } });
+  const payload = await resp.json().catch(() => null);
+  const missing = resp.status === 404 || payload?.meta?.code === 404;
+  if (!missing && (!resp.ok || payload?.meta?.code !== 200)) {
+    throw new Error(payload?.meta?.description || payload?.meta?.message || `BrickLink responded ${resp.status}`);
+  }
+  const parts = missing ? [] : parseSubsets(payload);
+  await env.DASHBOARD_KV.put(cacheKey, JSON.stringify(parts), { expirationTtl: parts.length ? ITEM_INFO_TTL : EMPTY_CACHE_TTL });
+  return parts;
 }
 
 const INVENTORY_KV = "inventory:summary";

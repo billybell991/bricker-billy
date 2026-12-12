@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from "react";
+import { Fragment, useState, useMemo, useRef } from "react";
 import { X, Plus, Trash2, ChevronDown, ChevronRight, Download, Upload, ExternalLink, ListPlus, List } from "lucide-react";
 import {
   ITEM_TYPES,
@@ -23,8 +23,10 @@ import {
   buildWantedIndex,
   wantedLookup,
   isOnWantedList,
+  swapMinifigForParts,
 } from "../lib/usedParts.js";
-import { PartsPicker, inventoryRowKey } from "./PartsPicker.jsx";
+import { PartsPicker, inventoryRowKey, itemNote } from "./PartsPicker.jsx";
+import { FigToggle, FigPartLine, FigPartsRows } from "./MinifigBreakdown.jsx";
 import { AddUsedSetModal } from "./AddUsedSetModal.jsx";
 import { inputCls, labelCls, STATUS_STYLE, Thumb, WantedBadge } from "./usedPartsShared.jsx";
 import { IntField } from "./NumberFields.jsx";
@@ -96,11 +98,14 @@ function AddPartForm({ onAdd }) {
   );
 }
 
-function PartRow({ part, wanted, onChange, onDelete }) {
+function PartRow({ part, wanted, onChange, onDelete, onSwapForParts }) {
+  const [open, setOpen] = useState(false);
   return (
+    <>
     <tr className="border-t border-white/5">
       <td className="py-1.5 pr-2">
         <div className="flex items-center gap-2">
+          {part.type === "M" && <FigToggle open={open} onClick={() => setOpen((v) => !v)} />}
           <Thumb src={itemImageUrl(part)} className="w-8 h-8" />
           <a href={itemCatalogUrl(part)} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline font-mono text-xs">
             {part.item_no}
@@ -130,6 +135,71 @@ function PartRow({ part, wanted, onChange, onDelete }) {
         </button>
       </td>
     </tr>
+    {part.type === "M" && open && <MissingFigParts part={part} onSwap={(parts) => { onSwapForParts(parts); setOpen(false); }} />}
+    </>
+  );
+}
+
+// Under a missing minifigure: pick which of its parts you actually need, then swap the figure line for just those.
+function MissingFigParts({ part, onSwap }) {
+  const [need, setNeed] = useState({}); // "item|color" → qty
+  const key = (p) => `${p.item_no}|${p.color_id}`;
+  return (
+    <FigPartsRows
+      itemNo={part.item_no}
+      count={part.qty}
+      colSpan={8}
+      renderRow={(p, qty) => (
+        <tr key={key(p)} className="bg-black/10">
+          <td colSpan={3} className="py-1 pl-8 pr-2"><FigPartLine part={p} qty={qty} /></td>
+          <td colSpan={2} className="py-1 pr-2 w-32">
+            <IntField
+              min={0}
+              max={qty}
+              value={need[key(p)] ?? 0}
+              onChange={(n) => setNeed((s) => ({ ...s, [key(p)]: n }))}
+              inputClassName={(need[key(p)] ?? 0) > 0 ? "ring-1 ring-green-500 text-green-300" : "text-slate-400"}
+              title="How many of this part you need"
+            />
+          </td>
+          <td colSpan={3} className="py-1 pr-2 text-[11px] text-slate-500">of {qty} in the figure</td>
+        </tr>
+      )}
+      footer={(parts) => {
+        const picked = parts.filter((p) => (need[key(p)] ?? 0) > 0);
+        return (
+          <tr className="bg-black/10">
+            <td colSpan={8} className="py-2 pl-8 pr-2">
+              <div className="flex items-center gap-3 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setNeed(Object.fromEntries(parts.map((p) => [key(p), p.qty * part.qty])))}
+                  className="text-xs text-slate-300 hover:text-white underline"
+                >
+                  Need all
+                </button>
+                <button type="button" onClick={() => setNeed({})} className="text-xs text-slate-300 hover:text-white underline">Clear</button>
+                <button
+                  type="button"
+                  disabled={!picked.length}
+                  onClick={() =>
+                    onSwap(
+                      picked.map((p) =>
+                        createPart({ type: "P", item_no: p.item_no, color_id: p.color_id, qty: need[key(p)], condition: part.condition, note: `from ${part.item_no}` })
+                      )
+                    )
+                  }
+                  title="Removes the minifigure line and keeps only the parts you picked"
+                  className="flex items-center gap-1.5 bg-green-600 hover:bg-green-500 disabled:opacity-40 text-white text-xs font-bold px-3 py-1.5 rounded-lg"
+                >
+                  <ListPlus size={13} /> Replace minifigure with {picked.length || ""} selected part{picked.length === 1 ? "" : "s"}
+                </button>
+              </div>
+            </td>
+          </tr>
+        );
+      }}
+    />
   );
 }
 
@@ -142,7 +212,7 @@ function SetPicker({ usedSet, wantedIndex, onAdd, onClose }) {
   const addSelected = () => {
     onAdd(
       selectedItems.map((i) =>
-        createPart({ type: i.type, item_no: i.item_no, color_id: i.color_id, qty: selected[inventoryRowKey(i)], note: i.spare ? "spare" : "" })
+        createPart({ type: i.type, item_no: i.item_no, color_id: i.color_id, qty: selected[inventoryRowKey(i)], note: itemNote(i) })
       )
     );
     setSelected({});
@@ -265,6 +335,7 @@ function SetRow({ usedSet, wantedIndex, expanded, pickerOpen, onTogglePicker, on
                     wanted={wantedLookup(wantedIndex, p, usedSet.set_id)}
                     onChange={(fields) => patchPart(p.id, fields)}
                     onDelete={() => onUpdate((s) => ({ ...s, parts: s.parts.filter((x) => x.id !== p.id) }))}
+                    onSwapForParts={(parts) => onUpdate((s) => ({ ...s, parts: swapMinifigForParts(s.parts, p.id, parts) }))}
                   />
                 ))}
               </tbody>
@@ -404,6 +475,13 @@ function WantedListTable({ items }) {
 function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onClearWanted }) {
   const [viewWanted, setViewWanted] = useState(false);
   const [notice, setNotice] = useState("");
+  const [openFigs, setOpenFigs] = useState(() => new Set()); // order-list keys of minifigures shown part by part
+  const toggleFig = (key) =>
+    setOpenFigs((s) => {
+      const next = new Set(s);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
   const groups = useMemo(() => buildOrderList(sets), [sets]);
   const toOrder = groups.filter((g) => !g.ordered);
   const onList = toOrder.filter((g) => isOnWantedList(wantedIndex, g));
@@ -498,9 +576,11 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onC
           </thead>
           <tbody>
             {groups.map((g) => (
-              <tr key={g.key} className={`border-t border-white/5 ${g.ordered ? "opacity-50" : ""}`}>
+              <Fragment key={g.key}>
+              <tr className={`border-t border-white/5 ${g.ordered ? "opacity-50" : ""}`}>
                 <td className="py-1.5 pr-2">
                   <div className="flex items-center gap-2">
+                    {g.type === "M" && <FigToggle open={openFigs.has(g.key)} onClick={() => toggleFig(g.key)} />}
                     <Thumb src={itemImageUrl(g)} className="w-8 h-8" />
                     <a href={itemCatalogUrl(g)} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline font-mono text-xs inline-flex items-center gap-1">
                       {g.item_no} <ExternalLink size={10} />
@@ -527,6 +607,8 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onC
                   </select>
                 </td>
               </tr>
+              {g.type === "M" && openFigs.has(g.key) && <FigPartsRows itemNo={g.item_no} count={g.qty} colSpan={7} />}
+              </Fragment>
             ))}
           </tbody>
         </table>

@@ -5,6 +5,7 @@ import { CONDITION_LABEL, lotPrice } from "../lib/looseParts.js";
 import { LOT_GAP_MS, addLotToBrickLink, inventoryLotUrl, pause } from "../lib/blListing.js";
 import { stockKey } from "../lib/storeInventory.jsx";
 import { Thumb } from "./usedPartsShared.jsx";
+import { FigToggle, FigPartsList } from "./MinifigBreakdown.jsx";
 
 const money = (n) => `$${Number(n).toFixed(2)}`;
 
@@ -28,6 +29,13 @@ export function AddLotsToBrickLinkModal({ stock, prices, store, onDone, onClose 
   const [phase, setPhase] = useState("review"); // review | adding | done
   const [results, setResults] = useState({}); // lot id → { ok, action, inventory_id } | { ok: false, error }
   const [lots] = useState(stock); // fixed when opened: added lots leave the stock list but stay on this screen
+  const [openFigs, setOpenFigs] = useState(() => new Set()); // lot ids of minifigures shown part by part
+  const toggleFig = (id) =>
+    setOpenFigs((s) => {
+      const next = new Set(s);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
   const [waiting, setWaiting] = useState("");
   const plans = lots.map((lot) => ({ lot, plan: planLot(lot, prices, store.inventory) }));
   const sendable = plans.filter((p) => p.plan.action !== "skip");
@@ -93,7 +101,9 @@ export function AddLotsToBrickLinkModal({ stock, prices, store, onDone, onClose 
           {plans.map(({ lot, plan }) => {
             const r = results[lot.id];
             return (
-              <div key={lot.id} className="flex items-center gap-3 py-2">
+              <div key={lot.id} className="py-2">
+              <div className="flex items-center gap-3">
+                {lot.type === "M" && <FigToggle open={openFigs.has(lot.id)} onClick={() => toggleFig(lot.id)} />}
                 <Thumb src={itemImageUrl(lot)} className="w-9 h-9" />
                 <div className="flex-1 min-w-0">
                   <p className="text-xs text-white truncate">
@@ -123,6 +133,8 @@ export function AddLotsToBrickLinkModal({ stock, prices, store, onDone, onClose 
                     <Loader2 size={14} className="animate-spin text-slate-500" />
                   ) : null}
                 </div>
+              </div>
+              {lot.type === "M" && openFigs.has(lot.id) && <div className="mt-1.5 ml-10"><FigPartsList itemNo={lot.item_no} count={lot.qty} /></div>}
               </div>
             );
           })}

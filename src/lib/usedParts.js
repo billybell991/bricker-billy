@@ -168,6 +168,24 @@ export function countOutstanding(sets) {
   return sets.reduce((n, s) => n + s.parts.filter((p) => p.status !== "received").length, 0);
 }
 
+/**
+ * Replaces a tracked minifigure line with some of its parts (only what's actually still needed).
+ * A part already tracked with the same item, color and condition gets the quantity added instead of a duplicate line.
+ */
+export function swapMinifigForParts(parts, figPartId, newParts) {
+  const next = parts.map((p) => ({ ...p }));
+  const at = next.findIndex((p) => p.id === figPartId);
+  if (at < 0) return parts;
+  const fresh = [];
+  for (const np of newParts) {
+    const existing = next.find((p) => p.id !== figPartId && p.status !== "received" && p.condition === np.condition && itemKey(p) === itemKey(np));
+    if (existing) existing.qty += np.qty;
+    else fresh.push(np);
+  }
+  next.splice(at, 1, ...fresh);
+  return next;
+}
+
 const groupKey = (p) => [itemKey(p), p.condition].join("|");
 
 export function itemKey(p) {

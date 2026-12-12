@@ -7,6 +7,7 @@ import { LIST_PRICE_PCT, listPrice } from "../lib/pricing.js";
 import { fetchLivePrice } from "../lib/blPrice.js";
 import { StoreCount } from "../lib/storeInventory.jsx";
 import { QtyStepper, inputCls, labelCls, Thumb } from "./usedPartsShared.jsx";
+import { FigToggle, FigPartsList } from "./MinifigBreakdown.jsx";
 
 const MAX_PHOTOS = 4;
 
@@ -64,6 +65,7 @@ function MatchBadge({ score }) {
 }
 
 function ResultRow({ row, price, store, onChange, onRemove, onRetryPrice }) {
+  const [showParts, setShowParts] = useState(false);
   const patch = (fields) => onChange({ ...row, ...fields });
   const pickAlternative = (alt) => {
     const current = { item_no: row.item_no, name: row.name, img: row.img, score: row.score, type: row.type };
@@ -149,6 +151,14 @@ function ResultRow({ row, price, store, onChange, onRemove, onRetryPrice }) {
           </div>
           <PriceInfo row={row} price={price} onRetry={onRetryPrice} />
           <StoreCount item={row} store={store} />
+          {row.type === "M" && row.item_no.trim() && (
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center gap-1.5 text-xs text-slate-300">
+                <FigToggle open={showParts} onClick={() => setShowParts((v) => !v)} /> {showParts ? "Parts in this figure" : "Show parts"}
+              </div>
+              {showParts && <FigPartsList itemNo={row.item_no.trim()} count={row.qty} />}
+            </div>
+          )}
           {row.alternatives.length > 0 && (
             <div className="flex flex-col gap-1">
               <p className="text-[10px] text-slate-400 uppercase tracking-wider">Not it? Tap the right one</p>
