@@ -107,6 +107,42 @@ describe("Google sign-in", () => {
     request.headers.set("Origin", "https://evil.example");
     expect((await signIn(makeEnv(), null, request)).status).toBe(403);
   });
+
+  describe("redirect flow (form post from Google)", () => {
+    const formRequest = (credential, { cookieToken = "tok", bodyToken = "tok" } = {}) =>
+      new Request("https://dash.example/api/auth/google", {
+        method: "POST",
+        body: new URLSearchParams({ credential, g_csrf_token: bodyToken }),
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          Origin: "https://accounts.google.com",
+          ...(cookieToken ? { Cookie: `g_csrf_token=${cookieToken}` } : {}),
+        },
+      });
+
+    it("sets the session cookie and redirects the allowed account to the app", async () => {
+      const resp = await signIn(makeEnv(), null, formRequest(await googleToken()));
+      expect(resp.status).toBe(302);
+      expect(resp.headers.get("Location")).toBe("/");
+      expect(resp.headers.getSetCookie().find((c) => c.startsWith("session="))).toMatch(/HttpOnly.+Secure/);
+    });
+
+    it("sends refused accounts back to the sign-in page without a session", async () => {
+      const resp = await signIn(makeEnv(), null, formRequest(await googleToken({ email: "stranger@example.com" })));
+      expect(resp.status).toBe(302);
+      expect(resp.headers.get("Location")).toBe("/login?error=denied");
+      expect(resp.headers.getSetCookie()).toEqual([]);
+    });
+
+    it("rejects a missing or mismatched CSRF token", async () => {
+      const credential = await googleToken();
+      for (const tokens of [{ cookieToken: null }, { bodyToken: "other" }]) {
+        const resp = await signIn(makeEnv(), null, formRequest(credential, tokens));
+        expect(resp.headers.get("Location")).toBe("/login?error=invalid");
+        expect(resp.headers.getSetCookie()).toEqual([]);
+      }
+    });
+  });
 });
 
 describe("access gate", () => {

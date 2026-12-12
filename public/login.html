@@ -33,6 +33,15 @@
         status.className = info ? "info" : "";
       };
 
+      const ERRORS = {
+        denied: "This Google account does not have access to the dashboard",
+        unverified: "Your Google email address is not verified",
+        invalid: "Google sign-in could not be verified. Please try again.",
+        config: "Sign-in is not configured",
+      };
+      const failure = new URLSearchParams(location.search).get("error");
+      if (failure) show(ERRORS[failure] || "Sign-in failed. Please try again.");
+
       async function api(path, options) {
         const resp = await fetch(path, options);
         if (!resp.ok) {
@@ -59,22 +68,12 @@
           const { clientId } = await api("/api/auth/config");
           if (!clientId) throw new Error("Sign-in has not been set up yet.");
           await loadGoogle();
+          // Redirect flow: Google posts the credential to login_uri and we answer with a redirect to the app.
+          // Unlike the popup flow it also works in browsers that block popups.
           google.accounts.id.initialize({
             client_id: clientId,
-            ux_mode: "popup",
-            callback: async ({ credential }) => {
-              show("Signing you in…", true);
-              try {
-                await api("/api/auth/google", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ credential }),
-                });
-                location.replace("/");
-              } catch (err) {
-                show(err.message);
-              }
-            },
+            ux_mode: "redirect",
+            login_uri: location.origin + "/api/auth/google",
           });
           google.accounts.id.renderButton(document.getElementById("button"), {
             type: "standard", theme: "filled_black", size: "large", shape: "pill", text: "continue_with", width: 300,

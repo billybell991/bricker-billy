@@ -120,7 +120,9 @@ Cloudflare Pages Functions in `functions/` guard it:
 2. `npx wrangler pages project create bricker-billy --production-branch main`
 3. `npx wrangler pages secret put SESSION_SECRET --project-name bricker-billy` (random string, 32+ characters).
 4. In Google Cloud (the OAuth Web client whose ID is `GOOGLE_CLIENT_ID` in `wrangler.toml`), add
-   `https://bricker-billy.pages.dev` under **Authorized JavaScript origins**.
+   `https://bricker-billy.pages.dev` under **Authorized JavaScript origins** and
+   `https://bricker-billy.pages.dev/api/auth/google` under **Authorized redirect URIs** (the sign-in page uses
+   Google's redirect flow, so it works in browsers that block popups).
 5. For automatic deploys, add the repo secrets `CLOUDFLARE_API_TOKEN` (a token with *Cloudflare Pages: Edit*)
    and `CLOUDFLARE_ACCOUNT_ID`. `deploy.yml` then builds and runs `wrangler pages deploy` on every push and after
    each daily sync. To deploy by hand: `npm run deploy`.
