@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from "react";
-import { RefreshCw, Search, SlidersHorizontal, LayoutGrid, List, Plus, Trash2, Github, Download, Printer, BarChart3, User } from "lucide-react";
+import { RefreshCw, Search, SlidersHorizontal, LayoutGrid, List, Plus, Trash2, Github, Download, Printer, BarChart3, User, ScanBarcode } from "lucide-react";
 import { SetCard } from "./components/SetCard.jsx";
 import { AdModal } from "./components/AdModal.jsx";
 import { AddToBrickLinkModal } from "./components/AddToBrickLinkModal.jsx";
@@ -15,6 +15,7 @@ import { UsedPartsModal } from "./components/UsedPartsModal.jsx";
 import { UsageModal } from "./components/UsageModal.jsx";
 import { LoosePartsModal } from "./components/LoosePartsModal.jsx";
 import { HeaderMenu } from "./components/HeaderMenu.jsx";
+import { EstimatorModal } from "./components/EstimatorModal.jsx";
 import { useAuth } from "./lib/auth.jsx";
 import { useLooseParts } from "./lib/useLooseParts.js";
 import { useUsedParts } from "./lib/useUsedParts.js";
@@ -881,6 +882,7 @@ export default function App() {
   const [sellTarget, setSellTarget] = useState(null); // set being logged as sold
   const [showSoldSets, setShowSoldSets] = useState(false);
   const [showShippingLabels, setShowShippingLabels] = useState(false);
+  const [showEstimator, setShowEstimator] = useState(false);
 
   const fetchData = useCallback((isRefresh = false) => {
     if (isRefresh) setSyncing(true);
@@ -1578,6 +1580,15 @@ export default function App() {
               ]}
             />
 
+            <button
+              onClick={() => setShowEstimator(true)}
+              title="Look up what a set is worth on BrickLink: type a set number or scan the box"
+              className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
+            >
+              <ScanBarcode size={14} />
+              Estimator
+            </button>
+
             <span className="w-px h-6 bg-white/10 hidden sm:block" />
 
             <button
@@ -1940,6 +1951,9 @@ export default function App() {
           existingSets={sets}
         />
       )}
+
+      {/* ── Estimator Modal ── */}
+      {showEstimator && <EstimatorModal onClose={() => setShowEstimator(false)} />}
 
       {/* ── GitHub Token Modal ── */}
       {showTokenModal && (

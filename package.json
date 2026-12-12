@@ -11,6 +11,7 @@
     "deploy": "npm run build && wrangler pages deploy dist --project-name bricker-billy --branch main"
   },
   "dependencies": {
+    "@zxing/library": "^0.23.0",
     "jose": "^6.3.0",
     "lucide-react": "^0.441.0",
     "pdfjs-dist": "^5.4.394",

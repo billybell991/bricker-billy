@@ -176,6 +176,18 @@ Cloudflare Pages Functions in `functions/` guard it:
 - **Store upload**: **Download store XML** produces a BrickLink inventory upload file (Inventory → Upload). Lots without
   a price are left out.
 
+## 6c. Estimator (in-store value check)
+
+The **Estimator** button in the header looks up what a set is worth without adding it to the inventory: type a set
+number (e.g. `30637`) or tap **Scan barcode** (rear camera; native `BarcodeDetector` where available, otherwise `@zxing/library`
+loaded on demand). `/api/set-estimate` returns the BrickLink **new, 6-month sold average** in CAD, the same basis as the
+sync, and the app shows it next to the 90% list price (`listPrice` in `src/lib/pricing.js`). The set is tried as a BrickLink
+set (`-1` added) and then as gear, like `sync_lego.py`; if nothing sold it shows the average of current listings, flagged as rough.
+
+Box barcodes are GTINs, not set numbers, so a scan is matched to a set through UPCitemdb's free lookup (the set number is
+read from the product title, then confirmed against BrickLink, and cached in KV). That free tier is small and its titles are
+not always complete, so if a barcode doesn't match, the app asks for the number printed on the box.
+
 ---
 
 ## 7. Business Rules

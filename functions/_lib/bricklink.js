@@ -5,7 +5,7 @@
 const API = "https://api.bricklink.com/api/store/v1";
 const CURRENCY = "CAD";
 const REGION = "north_america";
-const ITEM_TYPES = { P: "part", M: "minifig" };
+const ITEM_TYPES = { P: "part", M: "minifig", S: "set", G: "gear" };
 const CACHE_TTL = 7 * 24 * 3600;
 const EMPTY_CACHE_TTL = 24 * 3600;
 
@@ -93,6 +93,30 @@ export async function lookupPrice(env, item, fetchImpl = fetch) {
   }
   await env.DASHBOARD_KV.put(cacheKey, JSON.stringify(entry), { expirationTtl: entry.source === "none" ? EMPTY_CACHE_TTL : CACHE_TTL });
   return entry;
+}
+
+const ITEM_INFO_TTL = 30 * 24 * 3600;
+
+/** { name, image_url } for a set/gear/part, or null when BrickLink has no such item. Throws on API/auth errors. */
+export async function lookupItemInfo(env, item, fetchImpl = fetch) {
+  const cacheKey = `item:${item.type}|${item.item_no}`;
+  const cached = await env.DASHBOARD_KV.get(cacheKey, "json");
+  if (cached) return cached.missing ? null : cached;
+
+  const url = `${API}/items/${ITEM_TYPES[item.type]}/${encodeURIComponent(item.item_no)}`;
+  const resp = await fetchImpl(url, { headers: { Authorization: await oauthHeader("GET", url, credsFrom(env)), Accept: "application/json" } });
+  const payload = await resp.json().catch(() => null);
+  if (resp.status === 404 || payload?.meta?.code === 404) {
+    await env.DASHBOARD_KV.put(cacheKey, JSON.stringify({ missing: true }), { expirationTtl: EMPTY_CACHE_TTL });
+    return null;
+  }
+  if (!resp.ok || payload?.meta?.code !== 200) {
+    throw new Error(payload?.meta?.description || payload?.meta?.message || `BrickLink responded ${resp.status}`);
+  }
+  const image = payload.data?.image_url || "";
+  const info = { name: String(payload.data?.name || "").replace(/&amp;/g, "&").replace(/&#40;/g, "(").replace(/&#41;/g, ")"), image_url: image.startsWith("//") ? `https:${image}` : image };
+  await env.DASHBOARD_KV.put(cacheKey, JSON.stringify(info), { expirationTtl: ITEM_INFO_TTL });
+  return info;
 }
 
 const INVENTORY_KV = "inventory:summary";
