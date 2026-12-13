@@ -20,6 +20,7 @@ import {
   buildOrderList,
   setGroupStatus,
   buildWantedListXml,
+  wantedEntriesToSend,
   parseWantedListXml,
   buildWantedIndex,
   wantedLookup,
@@ -378,9 +379,28 @@ function SetRow({ usedSet, wantedIndex, expanded, pickerOpen, onTogglePicker, on
   );
 }
 
-function WantedListBar({ wantedItems, viewing, onToggleView, untracked, notice, onAddAll, onImport, onClear }) {
+const BL_UPLOAD_URL = "https://www.bricklink.com/v2/wanted/upload.page";
+
+// The one place to get new missing parts onto your BrickLink wanted list. BrickLink has no wanted-list API, so this
+// copies the new parts as BrickLink XML and opens BrickLink's upload page; you paste and upload there, then confirm here
+// and the parts are recorded as being on your list.
+function WantedSyncPanel({ entries, xml, wantedCount, untracked, notice, viewing, onToggleView, onMarkSent, onImport, onClear, onAddAll, onDownload }) {
   const fileRef = useRef(null);
+  const [batch, setBatch] = useState(null); // { entries, xml, copied } while a send is under way
+  const [more, setMore] = useState(false);
   const [error, setError] = useState("");
+
+  const start = async () => {
+    const snapshot = { entries, xml, copied: false };
+    window.open(BL_UPLOAD_URL, "_blank", "noopener");
+    try {
+      await navigator.clipboard.writeText(xml);
+      snapshot.copied = true;
+    } catch {
+      // the steps below offer a file instead
+    }
+    setBatch(snapshot);
+  };
 
   const pick = async (e) => {
     const file = e.target.files?.[0];
@@ -394,41 +414,122 @@ function WantedListBar({ wantedItems, viewing, onToggleView, untracked, notice, 
     }
   };
 
-  return (
-    <div className="flex items-center gap-2 flex-wrap bg-white/5 border border-white/10 rounded-xl px-3 py-2">
-      <p className="text-xs text-slate-300 mr-auto">
-        {wantedItems.length
-          ? `BrickLink wanted list loaded: ${wantedItems.length} items. Parts already on it are flagged and left out of the download.`
-          : "Upload your BrickLink wanted list (Wanted → Download → XML) to flag parts you already have on it."}
-        {notice && <span className="text-green-300"> {notice}</span>}
-        {error && <span className="text-red-300"> {error}</span>}
+  const plural = (n) => `${n} part${n === 1 ? "" : "s"}`;
+  const step = "flex items-start gap-2 text-xs text-slate-200";
+  const num = "shrink-0 w-5 h-5 rounded-full bg-lego-blue/80 text-white text-[11px] font-black flex items-center justify-center";
+
+  let main;
+  if (batch) {
+    main = (
+      <div className="flex flex-col gap-2">
+        <p className="text-sm font-bold text-white">Adding {plural(batch.entries.length)} to your BrickLink wanted list</p>
+        <div className={step}>
+          <span className={num}>1</span>
+          <span>
+            {batch.copied ? "The list is copied." : "Couldn't copy automatically."}{" "}
+            {!batch.copied && (
+              <button onClick={() => onDownload(batch.xml)} className="underline font-bold">Save it as a file instead</button>
+            )}
+          </span>
+        </div>
+        <div className={step}>
+          <span className={num}>2</span>
+          <span>
+            On the BrickLink page that just opened, click in the big XML box, press <b>Ctrl+V</b> (paste), then click <b>Upload</b>.{" "}
+            <a href={BL_UPLOAD_URL} target="_blank" rel="noreferrer" className="underline font-bold">Open it again</a>
+          </span>
+        </div>
+        <div className={step}>
+          <span className={num}>3</span>
+          <span>When BrickLink says they were added, come back and click Done.</span>
+        </div>
+        <div className="flex gap-2 mt-1">
+          <button
+            onClick={() => {
+              onMarkSent(batch.entries);
+              setBatch(null);
+            }}
+            className="bg-green-600 hover:bg-green-500 text-white text-xs font-bold px-4 py-2 rounded-lg"
+          >
+            Done, they're on BrickLink
+          </button>
+          <button onClick={() => setBatch(null)} className="text-xs text-slate-400 hover:text-white px-3 py-2">Cancel</button>
+        </div>
+      </div>
+    );
+  } else if (entries.length > 0) {
+    main = (
+      <div className="flex items-center gap-3 flex-wrap">
+        <div className="mr-auto">
+          <p className="text-sm font-bold text-white">{plural(entries.length)} not on your BrickLink wanted list yet</p>
+          {wantedCount === 0 && (
+            <p className="text-xs text-amber-300 mt-0.5">
+              This browser doesn't know what's on your BrickLink list yet, so this would send every missing part. To avoid
+              duplicates, first open More and choose "Update from BrickLink".
+            </p>
+          )}
+        </div>
+        <button onClick={start} className="flex items-center gap-1.5 bg-lego-blue hover:bg-blue-600 text-white text-sm font-bold px-4 py-2.5 rounded-xl">
+          <Upload size={15} /> Add to BrickLink wanted list
+        </button>
+      </div>
+    );
+  } else {
+    main = (
+      <p className="text-sm font-bold text-green-300">
+        ✓ {wantedCount ? "Everything you're missing is on your BrickLink wanted list." : "Nothing to add to your BrickLink wanted list."}
       </p>
-      <input ref={fileRef} type="file" accept=".xml,text/xml,application/xml" className="hidden" onChange={pick} />
-      {untracked > 0 && (
-        <button
-          onClick={onAddAll}
-          title="Track these as missing parts (grouped by the set number in each remark) so you can mark them ordered or received"
-          className="flex items-center gap-1.5 bg-green-600 hover:bg-green-500 text-white text-xs font-bold px-3 py-2 rounded-lg"
-        >
-          <ListPlus size={13} /> Add {untracked} to missing parts
-        </button>
+    );
+  }
+
+  const small = "flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg";
+  return (
+    <div className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 flex flex-col gap-2">
+      {main}
+      {(notice || error) && (
+        <p className="text-xs">
+          {notice && <span className="text-green-300">{notice} </span>}
+          {error && <span className="text-red-300">{error}</span>}
+        </p>
       )}
-      {wantedItems.length > 0 && (
-        <button
-          onClick={onToggleView}
-          className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg"
-        >
-          <List size={13} /> {viewing ? "Back to missing parts" : "View wanted list"}
+      <div>
+        <button onClick={() => setMore((m) => !m)} className="text-[11px] text-slate-400 hover:text-white underline">
+          {more ? "Hide" : "More"}
         </button>
-      )}
-      <button
-        onClick={() => fileRef.current?.click()}
-        className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg"
-      >
-        <Upload size={13} /> {wantedItems.length ? "Replace wanted list" : "Upload wanted list"}
-      </button>
-      {wantedItems.length > 0 && (
-        <button onClick={onClear} className="text-xs text-slate-400 hover:text-red-400">Clear</button>
+      </div>
+      {more && (
+        <div className="flex items-center gap-2 flex-wrap">
+          <input ref={fileRef} type="file" accept=".xml,text/xml,application/xml" className="hidden" onChange={pick} />
+          <button
+            onClick={() => fileRef.current?.click()}
+            title="On BrickLink choose Wanted → Download → XML, then pick that file here. Use it after you change your wanted list on BrickLink."
+            className={small}
+          >
+            <Upload size={13} /> Update from BrickLink
+          </button>
+          {untracked > 0 && (
+            <button
+              onClick={onAddAll}
+              title="Track the parts on your BrickLink list that you haven't added here (grouped by the set number in each remark)"
+              className="flex items-center gap-1.5 bg-green-600 hover:bg-green-500 text-white text-xs font-bold px-3 py-2 rounded-lg"
+            >
+              <ListPlus size={13} /> Add {untracked} from BrickLink list to missing parts
+            </button>
+          )}
+          {wantedCount > 0 && (
+            <button onClick={onToggleView} className={small}>
+              <List size={13} /> {viewing ? "Back to missing parts" : `View BrickLink list (${wantedCount})`}
+            </button>
+          )}
+          {entries.length > 0 && (
+            <button onClick={() => onDownload(xml)} className={small}>
+              <Download size={13} /> Download XML
+            </button>
+          )}
+          {wantedCount > 0 && (
+            <button onClick={onClear} className="text-xs text-slate-400 hover:text-red-400">Forget BrickLink list</button>
+          )}
+        </div>
       )}
     </div>
   );
@@ -484,10 +585,14 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onC
     });
   const groups = useMemo(() => buildOrderList(sets), [sets]);
   const toOrder = groups.filter((g) => !g.ordered);
-  const onList = toOrder.filter((g) => isOnWantedList(wantedIndex, g));
-  const toExport = toOrder.length - onList.length;
+  const entries = useMemo(() => wantedEntriesToSend(groups, wantedIndex), [groups, wantedIndex]);
   const xml = useMemo(() => buildWantedListXml(groups, wantedIndex), [groups, wantedIndex]);
   const untracked = useMemo(() => importWantedItems(sets, wantedItems).added, [sets, wantedItems]);
+  const [onlyNew, setOnlyNew] = useState(false);
+  const [hideOrdered, setHideOrdered] = useState(false);
+  const shown = groups.filter(
+    (g) => !(onlyNew && (g.ordered || isOnWantedList(wantedIndex, g))) && !(hideOrdered && g.ordered)
+  );
 
   const addAllWanted = () => {
     const result = importWantedItems(sets, wantedItems);
@@ -496,8 +601,8 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onC
     setViewWanted(false);
   };
 
-  const downloadXml = () => {
-    const url = URL.createObjectURL(new Blob([xml], { type: "application/xml" }));
+  const downloadXml = (text) => {
+    const url = URL.createObjectURL(new Blob([text], { type: "application/xml" }));
     const a = document.createElement("a");
     a.href = url;
     a.download = "bricklink-wanted-list.xml";
@@ -505,15 +610,25 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onC
     URL.revokeObjectURL(url);
   };
 
+  // Once the parts are on BrickLink, remember that here so they stop showing as new.
+  const markSent = (sent) => {
+    onImportWanted([...wantedItems, ...sent.map(({ type, item_no, color_id, minqty, remarks }) => ({ type, item_no, color_id, minqty, remarks }))]);
+    setNotice(`${sent.length} part${sent.length === 1 ? "" : "s"} recorded as on your BrickLink wanted list.`);
+  };
+
   const viewing = viewWanted && wantedItems.length > 0;
   const bar = (
-    <WantedListBar
-      wantedItems={wantedItems}
-      viewing={viewing}
-      onToggleView={() => setViewWanted((v) => !v)}
+    <WantedSyncPanel
+      entries={entries}
+      xml={xml}
+      wantedCount={wantedItems.length}
       untracked={untracked}
       notice={notice}
+      viewing={viewing}
+      onToggleView={() => setViewWanted((v) => !v)}
+      onMarkSent={markSent}
       onAddAll={addAllWanted}
+      onDownload={downloadXml}
       onImport={(items) => {
         setNotice("");
         onImportWanted(items);
@@ -549,18 +664,19 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onC
   return (
     <div className="flex flex-col gap-3 min-h-0 flex-1">
       {bar}
-      <div className="flex items-center gap-2 flex-wrap">
-        <p className="text-xs text-slate-400 mr-auto">
-          {toExport} line{toExport === 1 ? "" : "s"} to add to your wanted list
-          {onList.length > 0 && ` (${onList.length} already on it)`}. On BrickLink: Wanted → Upload.
-        </p>
-        <button onClick={downloadXml} disabled={!toExport} className="flex items-center gap-1.5 bg-lego-blue hover:bg-blue-600 disabled:opacity-40 text-white text-xs font-bold px-3 py-2 rounded-lg">
-          <Download size={13} /> Download XML
-        </button>
+      <div className="flex items-center gap-4 flex-wrap text-xs text-slate-300">
+        <label className="flex items-center gap-1.5">
+          <input type="checkbox" checked={onlyNew} onChange={(e) => setOnlyNew(e.target.checked)} /> Only new (not on BrickLink yet)
+        </label>
+        <label className="flex items-center gap-1.5">
+          <input type="checkbox" checked={hideOrdered} onChange={(e) => setHideOrdered(e.target.checked)} /> Hide ordered
+        </label>
+        <span className="text-slate-500">{shown.length === groups.length ? `${groups.length} lines` : `${shown.length} of ${groups.length} lines`}</span>
         <button
           onClick={() => update((all) => setGroupStatus(all, toOrder, "ordered"))}
           disabled={!toOrder.length}
-          className="bg-lego-card hover:bg-white/10 border border-white/10 disabled:opacity-40 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg"
+          title="Mark every line on this list as ordered"
+          className="ml-auto bg-lego-card hover:bg-white/10 border border-white/10 disabled:opacity-40 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg"
         >
           Mark all ordered
         </button>
@@ -575,7 +691,7 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onC
             </tr>
           </thead>
           <tbody>
-            {groups.map((g) => (
+            {shown.map((g) => (
               <Fragment key={g.key}>
               <tr className={`border-t border-white/5 ${g.ordered ? "opacity-50" : ""}`}>
                 <td className="py-1.5 pr-2">

@@ -356,23 +356,34 @@ export function importWantedItems(sets, items) {
 const escapeXml = (text) =>
   String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+// What still needs adding to the BrickLink wanted list: groups not yet ordered and not already on the uploaded list.
+export function wantedEntriesToSend(groups, wantedIndex = null) {
+  return groups
+    .filter((g) => !g.ordered && !(wantedIndex && isOnWantedList(wantedIndex, g)))
+    .map((g) => ({
+      type: g.type,
+      item_no: g.item_no,
+      color_id: g.type === "P" ? g.color_id : 0,
+      minqty: g.qty,
+      condition: g.condition,
+      remarks: [...new Set(g.sources.map((s) => s.set_id.replace(/-1$/, "")).filter(Boolean))].join(", "),
+    }));
+}
+
 // BrickLink Wanted List upload format (Wanted → Upload → paste XML). Groups already ordered are skipped,
 // as are groups already on the uploaded wanted list when an index is supplied.
 export function buildWantedListXml(groups, wantedIndex = null) {
-  const items = groups
-    .filter((g) => !g.ordered && !(wantedIndex && isOnWantedList(wantedIndex, g)))
-    .map((g) => {
-      const remarks = [...new Set(g.sources.map((s) => s.set_id.replace(/-1$/, "")).filter(Boolean))].join(", ");
-      const lines = [
-        `    <ITEMTYPE>${g.type}</ITEMTYPE>`,
-        `    <ITEMID>${escapeXml(g.item_no)}</ITEMID>`,
-      ];
-      if (g.type === "P" && g.color_id) lines.push(`    <COLOR>${g.color_id}</COLOR>`);
-      lines.push(`    <MINQTY>${g.qty}</MINQTY>`);
-      if (g.condition) lines.push(`    <CONDITION>${g.condition}</CONDITION>`);
-      if (remarks) lines.push(`    <REMARKS>${escapeXml(remarks)}</REMARKS>`);
-      return `  <ITEM>\n${lines.join("\n")}\n  </ITEM>`;
-    });
+  const items = wantedEntriesToSend(groups, wantedIndex).map((e) => {
+    const lines = [
+      `    <ITEMTYPE>${e.type}</ITEMTYPE>`,
+      `    <ITEMID>${escapeXml(e.item_no)}</ITEMID>`,
+    ];
+    if (e.type === "P" && e.color_id) lines.push(`    <COLOR>${e.color_id}</COLOR>`);
+    lines.push(`    <MINQTY>${e.minqty}</MINQTY>`);
+    if (e.condition) lines.push(`    <CONDITION>${e.condition}</CONDITION>`);
+    if (e.remarks) lines.push(`    <REMARKS>${escapeXml(e.remarks)}</REMARKS>`);
+    return `  <ITEM>\n${lines.join("\n")}\n  </ITEM>`;
+  });
   return `<INVENTORY>\n${items.join("\n")}\n</INVENTORY>\n`;
 }
 

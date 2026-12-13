@@ -9,6 +9,7 @@ import {
   isOnWantedList,
   sanitizeUsedSets,
   setCatalogUrl,
+  wantedEntriesToSend,
 } from "../../src/lib/usedParts.js";
 
 const wanted = (item_no, color_id, minqty, remarks, type = "P") => ({ type, item_no, color_id, minqty, remarks });
@@ -21,6 +22,41 @@ const ITEMS = [
   wanted("983", 85, 1, "agt021"),
   wanted("4851stk01", 0, 1, ""),
 ];
+
+describe("syncing missing parts to the BrickLink wanted list", () => {
+  const usedSet = (set_id, ...parts) => ({ ...createUsedSet({ set_id }), parts: parts.map((p) => createPart(p)) });
+  const onBrickLink = [wanted("3846", 1, 1, "41176")];
+
+  it("offers only the parts that aren't on the list yet, with the sets they're for", () => {
+    const sets = [
+      usedSet("41176", { item_no: "3846", color_id: 1 }),
+      usedSet("75336", { item_no: "63864", color_id: 11 }, { item_no: "15303", color_id: 17, qty: 2 }),
+    ];
+    const entries = wantedEntriesToSend(buildOrderList(sets), buildWantedIndex(onBrickLink));
+    expect(entries.map((e) => [e.item_no, e.color_id, e.minqty, e.remarks])).toEqual([
+      ["15303", 17, 2, "75336"],
+      ["63864", 11, 1, "75336"],
+    ]);
+  });
+
+  it("stops offering parts once they're recorded as sent, and ordered parts are never offered", () => {
+    const sets = [usedSet("75336", { item_no: "63864", color_id: 11 }, { item_no: "15303", color_id: 17, status: "ordered" })];
+    const groups = buildOrderList(sets);
+    const entries = wantedEntriesToSend(groups, buildWantedIndex(onBrickLink));
+    expect(entries.map((e) => e.item_no)).toEqual(["63864"]);
+    const afterSend = buildWantedIndex([...onBrickLink, ...entries.map(({ type, item_no, color_id, minqty, remarks }) => ({ type, item_no, color_id, minqty, remarks }))]);
+    expect(wantedEntriesToSend(groups, afterSend)).toEqual([]);
+  });
+
+  it("writes exactly those parts into the XML BrickLink's upload takes", () => {
+    const groups = buildOrderList([usedSet("75336", { item_no: "63864", color_id: 11 })]);
+    const xml = buildWantedListXml(groups, buildWantedIndex(onBrickLink));
+    expect(xml).toContain("<ITEMID>63864</ITEMID>");
+    expect(xml).toContain("<COLOR>11</COLOR>");
+    expect(xml).toContain("<REMARKS>75336</REMARKS>");
+    expect(xml).not.toContain("3846");
+  });
+});
 
 describe("importing a BrickLink wanted list as missing parts", () => {
   it("creates one set per remark, with set numbers normalised and other remarks kept as written", () => {
