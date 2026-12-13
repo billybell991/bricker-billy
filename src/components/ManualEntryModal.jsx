@@ -43,6 +43,7 @@ function loadDraft() {
 export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken, hasGhToken, existingSets = [] }) {
   const [draft] = useState(loadDraft);
   const [restored, setRestored] = useState(!!draft);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [form, setForm] = useState(draft?.form ? { ...EMPTY_FORM, ...draft.form } : EMPTY_FORM);
   const [usedForm, setUsedForm] = useState(draft?.usedForm ? { ...EMPTY_USED, ...draft.usedForm } : EMPTY_USED);
   const [lookupId, setLookupId] = useState(() =>
@@ -241,7 +242,7 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
             {restored && (
               <p className="text-xs text-amber-300 mt-1">
                 Picked up where you left off.{" "}
-                <button type="button" onClick={startOver} className="underline hover:text-white">Start over</button>
+                <button type="button" onClick={() => window.confirm("Start over? This clears everything you've entered and checked for this set.") && startOver()} className="underline hover:text-white">Start over</button>
               </p>
             )}
           </div>
@@ -436,6 +437,34 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
               </>
             )}
           </button>
+
+          {form.set_number.trim() && !submitting && !saved.current && (
+            confirmDiscard ? (
+              <div className="flex items-center justify-between gap-3 bg-red-500/10 border border-red-500/30 rounded-xl p-3">
+                <p className="text-xs text-red-200">Are you sure? This throws away {form.set_number.trim()} and everything you've counted or checked.</p>
+                <div className="flex gap-2 shrink-0">
+                  <button type="button" onClick={() => setConfirmDiscard(false)} className="text-xs font-bold bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg transition-colors">
+                    Keep going
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      startOver();
+                      setConfirmDiscard(false);
+                      onClose();
+                    }}
+                    className="text-xs font-bold bg-red-500/80 hover:bg-red-500 text-white px-3 py-1.5 rounded-lg transition-colors"
+                  >
+                    Yes, discard
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button type="button" onClick={() => setConfirmDiscard(true)} className="text-xs text-slate-400 hover:text-red-300 underline self-center">
+                Cancel this set
+              </button>
+            )
+          )}
         </form>
       </div>
     </div>
