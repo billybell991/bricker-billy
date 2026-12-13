@@ -219,6 +219,54 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
     return touched.length ? `${touched.length} part${touched.length === 1 ? "" : "s"} ${haveMode ? "short" : "picked"}` : "";
   };
 
+  // The row Space checks next: the first unchecked one as listed (a figure's parts follow the figure).
+  const displayRows = useMemo(
+    () => rows.flatMap((i) => (i.type === "M" && openFigs[i.item_no] === "open" ? [i, ...partsOf(i)] : [i])),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [rows, openFigs, state.inventory]
+  );
+  const currentKey = canVerify ? displayRows.map(inventoryRowKey).find((k) => !verified?.[k]) : undefined;
+  const keyRef = useRef({});
+  keyRef.current = { currentKey, zoomOpen: !!zoom };
+  const historyRef = useRef([]); // rows checked with Space, newest last, for Backspace
+  const scrollNextRef = useRef(false);
+  const rootRef = useRef(null);
+
+  // Space checks the highlighted row and the highlight moves to the next one; Backspace takes the last one back.
+  // Typing in a field (filter, notes, ...) is left alone; the − / + counters count as "not typing".
+  useEffect(() => {
+    if (!canVerify) return;
+    const onKey = (e) => {
+      if ((e.key !== " " && e.key !== "Backspace") || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || keyRef.current.zoomOpen) return;
+      const t = e.target;
+      const inCounter = !!t.closest?.("[data-parts-counter]");
+      const inField = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable;
+      if (!(t === document.body || inCounter || (!inField && !t.closest?.("button, a, [role=button]")))) return;
+      if (e.key === " ") {
+        const key = keyRef.current.currentKey;
+        if (!key) return;
+        historyRef.current.push(key);
+        setVerifiedRef.current?.((v) => ({ ...v, [key]: true }));
+      } else {
+        if (inField) return; // Backspace in the count box edits the number
+        const key = historyRef.current.pop();
+        if (!key) return;
+        setVerifiedRef.current?.((v) => ({ ...v, [key]: false }));
+      }
+      e.preventDefault();
+      if (t.tagName === "BUTTON") t.blur(); // otherwise the − / + button would also fire on key-up
+      scrollNextRef.current = true;
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [canVerify]);
+
+  useEffect(() => {
+    if (!scrollNextRef.current) return;
+    scrollNextRef.current = false;
+    rootRef.current?.querySelector("[data-current-row]")?.scrollIntoView({ block: "nearest" });
+  }, [currentKey]);
+
   if (!setId) return <p className="text-xs text-slate-500">Enter a set number to see its parts.</p>;
 
   if (state.loading) {
@@ -247,17 +295,18 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
     return (
       <tr
         key={key}
+        data-current-row={canVerify && key === currentKey ? "" : undefined}
         onClick={canVerify ? () => toggleVerified(item) : undefined}
         className={`border-t border-white/5 ${isTracked ? "opacity-50" : ""} ${child ? "bg-black/10" : ""} ${
           canVerify ? `cursor-pointer select-none hover:bg-white/5 ${verified?.[key] ? "bg-green-500/10" : ""}` : ""
-        }`}
+        } ${canVerify && key === currentKey ? "outline outline-2 -outline-offset-2 outline-lego-blue/70" : ""}`}
       >
         {canVerify && (
           <td className="py-1.5 pr-1 w-6 text-center" title={verified?.[key] ? "Checked: tap the row to undo" : "Tap the row to mark as checked"}>
             <span className={`text-base font-black ${verified?.[key] ? "text-green-400" : "text-white/15"}`}>✓</span>
           </td>
         )}
-        <td className={`py-1.5 pr-2 w-32 ${child ? "pl-6" : ""}`} onClick={(e) => e.stopPropagation()}>
+        <td className={`py-1.5 pr-2 w-32 ${child ? "pl-6" : ""}`} data-parts-counter onClick={(e) => e.stopPropagation()}>
           <IntField
             min={0}
             max={item.qty}
@@ -316,14 +365,15 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
   const verifiedCount = canVerify ? countable.filter((i) => verified?.[inventoryRowKey(i)]).length : 0;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div ref={rootRef} className="flex flex-col gap-2">
       {zoom && <ZoomedImage item={zoom} onClose={() => setZoom(null)} />}
       {!!state.inventory.minifigNotes?.length && (
         <div className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2 flex items-start justify-between gap-3">
           <span>Minifigures are missing from this list: {state.inventory.minifigNotes.join("; ")}.</span>
           <button type="button" onClick={() => setReloadTick((t) => t + 1)} className="shrink-0 font-bold underline">Retry</button>
         </div>
-      )}      {canVerify && (
+      )}
+      {canVerify && (
         <div className="flex items-center gap-2 flex-wrap text-xs">
           <span className={`font-bold ${verifiedCount === countable.length && countable.length ? "text-green-300" : "text-slate-300"}`}>
             Checked {verifiedCount} / {countable.length}
@@ -341,6 +391,7 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
           >
             Check all shown
           </button>
+          <span className="basis-full text-[11px] text-slate-500">Press Space to check the outlined row and move to the next. Backspace undoes the last one.</span>
         </div>
       )}
       <div className="flex items-center gap-2 flex-wrap">
