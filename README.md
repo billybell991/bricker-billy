@@ -212,8 +212,11 @@ Locations come from `src/lib/locations.js`, which is the one place the rules liv
 wins: a craft-box name (Weapons, Headgear, Torsos 2...) or cabinet drawer (Animals, Misc. Slopes...) names the spot, and
 `Set#NNNN (...)`, `NNNN - ...` or `From Set NNNN ...` means a bag in the lower desk drawers. With no tag, the item's type decides:
 minifigs go to the upper desk drawers (collectible ones to the roller cart), used sets to the black fabric bins, sealed sets to a
-bookcase by sheet theme (Star Wars 1, Harry Potter 2, Disney 3), `30xxx` polybags to the roller cart. Untagged parts show
-"find by part number" until the cabinet drawers are mapped. Nothing is written back to BrickLink.
+bookcase by sheet theme (Star Wars 1, Harry Potter 2, Disney 3), `30xxx` polybags to the roller cart. Untagged parts are looked up
+in `src/lib/drawers.js`: the nine big bins (3001-3004, 3020-3022, 3710, 3795; all colors mixed) and the labelled drawers of the
+top-left parts cabinet, using the drawer's color sticker where it has one (e.g. 3005 Blues, 4073 Metallic; a "Misc." drawer takes
+any color the part's other drawers don't). Anything else shows "find by part number" until its cabinet is mapped. Add the next
+cabinet as another table in that file. Nothing is written back to BrickLink.
 
 `/api/admin/bl-lots` (admins) exports every store lot with its remarks as JSON; it was used to check the tags against these rules.
 
