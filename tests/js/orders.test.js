@@ -11,7 +11,7 @@ const memoryKv = () => {
 const env = () => ({ DASHBOARD_KV: memoryKv(), BL_CONSUMER_KEY: "a", BL_CONSUMER_SECRET: "b", BL_TOKEN: "c", BL_TOKEN_SECRET: "d" });
 const ok = (data) => ({ ok: true, status: 200, json: async () => ({ meta: { code: 200 }, data }) });
 
-const part = (o = {}) => ({ type: "PART", item_no: "3001", color_id: 5, color_name: "Red", condition: "U", qty: 2, remarks: "", ...o });
+const part = (o = {}) => ({ type: "PART", item_no: "99999", color_id: 5, color_name: "Red", condition: "U", qty: 2, remarks: "", ...o });
 
 describe("where an item is kept", () => {
   it("decodes BrickLink's escaped remarks", () => {
@@ -21,7 +21,7 @@ describe("where an item is kept", () => {
   it("lets the remark win: craft boxes (variants folded), cabinet drawers and set-parts bags", () => {
     expect(locate(part({ remarks: "Head Gear" }))).toMatchObject({ zone: "craft", spot: "Headgear", source: "remark" });
     expect(locate(part({ remarks: "Torsos 2" }))).toMatchObject({ zone: "craft", spot: "Torsos 2" });
-    expect(locate(part({ remarks: "Misc. Slopes" }))).toMatchObject({ zone: "cabinets", spot: "Misc. Slopes" });
+    expect(locate(part({ remarks: "Misc. Slopes" }))).toMatchObject({ zone: "cabinets", spot: "Parts cabinet (top left) · Misc. Slopes" });
     for (const remarks of ["Set#60316 &#40;Police Station&#41;", "76231 - Marvel 2022 Advent Calendar", "From Set 70818 (2) Double-Decker Couch", "Doc Ock&#39;s Fusion Lab &#40;4857&#41;"]) {
       expect(locate(part({ remarks }))).toMatchObject({ zone: "setparts", source: "remark" });
     }
@@ -32,6 +32,23 @@ describe("where an item is kept", () => {
     expect(locate(part())).toMatchObject({ zone: "cabinets", source: "unmapped" });
     expect(locate(part({ remarks: "Spare parts" }))).toMatchObject({ source: "unmapped" });
     expect(locate(part({ remarks: "In with boxed used sets on top-right" }))).toMatchObject({ zone: "other", spot: "In with boxed used sets on top-right" });
+  });
+
+  it("finds drawers by part number and color sticker", () => {
+    const at = (item_no, color_name) => locate(part({ item_no, color_name })).spot;
+    expect(at("3001", "Red")).toBe("Big bins");
+    expect(at("3005", "Blue")).toBe("Parts cabinet (top left) · 3005 Blues");
+    expect(at("3005", "Lime")).toBe("Parts cabinet (top left) · 3005 Greens");
+    expect(at("3005", "Dark Bluish Gray")).toBe("Parts cabinet (top left) · 3005");
+    expect(at("4073", "Trans-Clear")).toBe("Parts cabinet (top left) · 4073 Red/Clear");
+    expect(at("4073", "Trans-Green")).toBe("Parts cabinet (top left) · 4073 Misc. Clear");
+    expect(at("4073", "Pearl Gold")).toBe("Parts cabinet (top left) · 4073 Metallic");
+    expect(at("4073", "Bright Pink")).toBe("Parts cabinet (top left) · 4073 Misc.");
+    expect(at("3622", "Dark Bluish Gray")).toBe("Parts cabinet (top left) · 3622 Misc.");
+    expect(at("3070b", "Red")).toBe("Parts cabinet (top left) · 3070 Tile 1x1");
+    expect(at("43093", "Blue")).toBe("Parts cabinet (top left) · 3749 Pin axle");
+    expect(locate(part({ item_no: "3004pr0001" })).source).toBe("unmapped");
+    expect(locate(part({ item_no: "3005", remarks: "Weapons" })).zone).toBe("craft");
   });
 
   it("places minifigs by prefix and sets by condition, theme and number", () => {
@@ -61,9 +78,9 @@ describe("picklist", () => {
   });
 
   it("keeps different colors and conditions apart and unmapped rows last in a zone", () => {
-    const list = buildPicklist([order(1, [part({ item_no: "3001" }), part({ item_no: "3001", color_id: 11 }), part({ item_no: "3001", condition: "N" }), part({ remarks: "Animals", item_no: "99" })])]);
+    const list = buildPicklist([order(1, [part({ item_no: "99999" }), part({ item_no: "99999", color_id: 11 }), part({ item_no: "99999", condition: "N" }), part({ remarks: "Animals", item_no: "99" })])]);
     expect(list[0].rows).toHaveLength(4);
-    expect(list[0].rows[0].spot).toBe("Animals");
+    expect(list[0].rows[0].spot).toBe("Parts cabinet (top left) · Animals");
     expect(list[0].rows.slice(1).every((r) => r.source === "unmapped")).toBe(true);
   });
 

@@ -5,6 +5,9 @@
 //   item: { type: "PART" | "MINIFIG" | "SET", item_no, condition ("N" | "U"), completeness, remarks }
 //   ctx:  { themes: { "<set number without -1>": "<theme>" } }  (the sheet's theme, used for sealed sets)
 
+import { CABINET_TL, drawerFor } from "./drawers.js";
+import { colorName } from "./usedParts.js";
+
 /** Zones in the order you'd walk the room, starting at the desk and working right. */
 export const ZONES = [
   { id: "minifigs", name: "Desk · upper drawers (minifigs)" },
@@ -52,9 +55,9 @@ const CRAFT_BOXES = {
 
 // Labelled drawers in the cabinets.
 const CABINET_DRAWERS = {
-  animals: "Animals",
-  "misc. slopes": "Misc. Slopes",
-  "misc slopes": "Misc. Slopes",
+  animals: `${CABINET_TL} · Animals`,
+  "misc. slopes": `${CABINET_TL} · Misc. Slopes`,
+  "misc slopes": `${CABINET_TL} · Misc. Slopes`,
   "misc. connectors": "Misc. Connectors",
   "misc connectors": "Misc. Connectors",
   "misc 1x4 connectors": "Misc 1x4 Connectors",
@@ -113,7 +116,9 @@ export function locate(item, ctx = {}) {
     return { zone: "setparts", spot: no ? `bag ${no}` : remark, source: "remark", note: remark };
   }
   if (remark && !SPARE.test(remark)) return { zone: "other", spot: remark, source: "remark", note: remark };
-  // No tag: bricks, plates and the like live in the bins and cabinets, found by part number (drawer map comes later).
+  // No tag: bricks, plates and the like live in the bins and cabinets, found by part number and color sticker.
+  const drawer = drawerFor(item.item_no, item.color_name || colorName(item.color_id));
+  if (drawer) return { ...drawer, source: "rule" };
   return unmapped("cabinets", "", "find by part number");
 }
 

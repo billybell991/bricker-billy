@@ -263,9 +263,10 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
   const totalPreview =
     Number.isFinite(unitCostNum) && qtyNum > 0 ? unitCostNum * qtyNum : null;
 
-  // How many copies of this set are already on the dashboard
+  // How many copies of this set, in this condition, are already on the dashboard (no condition on file means new)
+  const conditionLabel = isUsed ? "used" : "new";
   const existingCount = setIdPreview
-    ? existingSets.filter((s) => s.set_id === setIdPreview).length
+    ? existingSets.filter((s) => s.set_id === setIdPreview && (s.condition || "new") === form.condition).length
     : 0;
   const isDuplicate = existingCount > 0;
 
@@ -285,19 +286,25 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
           isActive ? "bg-lego-blue/15 border-lego-blue" : "bg-white/5 border-white/10 hover:bg-white/10"
         }`}
       >
-        <img
-          src={bricklinkImageUrl(id)}
-          alt=""
-          referrerPolicy="no-referrer"
-          className="w-14 h-14 object-contain bg-black/20 rounded-lg"
-          onError={(e) => {
-            if (e.target.src.endsWith(".png")) {
-              e.target.src = e.target.src.replace(".png", ".jpg");
-            } else {
-              e.target.style.visibility = "hidden";
-            }
-          }}
-        />
+        {LOOKS_LIKE_SET.test(d.form.set_number.trim()) ? (
+          // keyed so a number typed digit by digit gets a fresh image once it is complete, not the failed one
+          <img
+            key={id}
+            src={bricklinkImageUrl(id)}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="w-14 h-14 object-contain bg-black/20 rounded-lg"
+            onError={(e) => {
+              if (e.target.src.endsWith(".png")) {
+                e.target.src = e.target.src.replace(".png", ".jpg");
+              } else {
+                e.target.style.visibility = "hidden";
+              }
+            }}
+          />
+        ) : (
+          <div className="w-14 h-14 bg-black/20 rounded-lg" />
+        )}
         <div className="flex-1 min-w-0 text-xs">
           <p className="text-slate-200 font-semibold truncate">Set {id}</p>
           {isActive && totalPreview !== null && (
@@ -306,7 +313,7 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
               {qtyNum > 1 && <span className="text-slate-500"> ({qtyNum} × ${unitCostNum.toFixed(2)})</span>}
             </p>
           )}
-          {isActive && isDuplicate && <p className="text-amber-400 font-bold mt-1">⚠️ You already have {existingCount} of this set</p>}
+          {isActive && isDuplicate && <p className="text-amber-400 font-bold mt-1">⚠️ You already have {existingCount} {conditionLabel} of this set</p>}
           {!isActive && (
             <p className="text-slate-400 mt-0.5 capitalize">
               {d.form.condition}
@@ -395,7 +402,10 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
                 <button
                   key={c}
                   type="button"
-                  onClick={() => setForm((f) => ({ ...f, condition: c }))}
+                  onClick={() => {
+                    setForm((f) => ({ ...f, condition: c }));
+                    setConfirmedDuplicate(false);
+                  }}
                   className={`flex-1 text-xs font-bold px-3 py-2 rounded-xl border capitalize transition-colors ${
                     form.condition === c
                       ? "bg-lego-blue/80 border-lego-blue text-white"
@@ -467,7 +477,7 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
           {isDuplicate && !confirmedDuplicate && (
             <div className="flex items-center justify-between bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
               <p className="text-xs text-amber-300">
-                You already own {existingCount} cop{existingCount === 1 ? "y" : "ies"} of this set. Add {qtyNum > 1 ? `${qtyNum} more` : "another"}?
+                You already own {existingCount} {conditionLabel} cop{existingCount === 1 ? "y" : "ies"} of this set. Add {qtyNum > 1 ? `${qtyNum} more` : "another"}?
               </p>
               <button
                 type="button"
