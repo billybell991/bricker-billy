@@ -1,5 +1,47 @@
 [
   {
+    "id": "mxm3r37l4a0tk",
+    "set_id": "75336-1",
+    "name": "Inquisitor Transport Scythe",
+    "theme": "",
+    "from_lot": "Star Wars Lot 2026",
+    "instructions": false,
+    "box": true,
+    "notes": "No instructions.  Perfect otherwise.",
+    "parts": [
+      {
+        "id": "mxm3r37lac3n4",
+        "type": "P",
+        "item_no": "60479",
+        "color_id": 85,
+        "qty": 1,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      },
+      {
+        "id": "mxm3r37ljuvrh",
+        "type": "P",
+        "item_no": "15303",
+        "color_id": 17,
+        "qty": 2,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      },
+      {
+        "id": "mxm3r37l5bzyh",
+        "type": "P",
+        "item_no": "63864",
+        "color_id": 11,
+        "qty": 1,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      }
+    ]
+  },
+  {
     "id": "mxazlwkyg28sp",
     "set_id": "41176-1",
     "name": "",
