@@ -3,14 +3,13 @@ import { RefreshCw, Search, SlidersHorizontal, LayoutGrid, List, Plus, Trash2, G
 import { SetCard } from "./components/SetCard.jsx";
 import { AdModal } from "./components/AdModal.jsx";
 import { AddToBrickLinkModal } from "./components/AddToBrickLinkModal.jsx";
-import { ChartSection } from "./components/Charts.jsx";
 import { SummaryBar } from "./components/SummaryBar.jsx";
-import { SignalListModal } from "./components/SignalListModal.jsx";
 import { HoverTrigger } from "./components/SetHoverCard.jsx";
 import { ManualEntryModal } from "./components/ManualEntryModal.jsx";
 import { GitHubTokenModal } from "./components/GitHubTokenModal.jsx";
 import { SoldModal } from "./components/SoldModal.jsx";
-import { SoldSetsModal } from "./components/SoldSetsModal.jsx";
+import { SoldSetsPanel } from "./components/SoldSetsPanel.jsx";
+import { MinifigsPanel } from "./components/MinifigsPanel.jsx";
 import { UsedPartsModal } from "./components/UsedPartsModal.jsx";
 import { UsageModal } from "./components/UsageModal.jsx";
 import { LoosePartsModal } from "./components/LoosePartsModal.jsx";
@@ -21,7 +20,7 @@ import { useAuth } from "./lib/auth.jsx";
 import { useLooseParts } from "./lib/useLooseParts.js";
 import { useUsedParts } from "./lib/useUsedParts.js";
 import { LIST_PRICE_PCT, listPrice } from "./lib/pricing.js";
-import { persistUsedPartsRaw, countOutstanding } from "./lib/usedParts.js";
+import { persistUsedPartsRaw, countOutstanding, isSetNumber } from "./lib/usedParts.js";
 import { SERVER_TOKEN, serverHasGithubToken, saveGithubTokenOnServer } from "./lib/githubProxy.js";
 
 const ShippingLabelsModal = lazy(() =>
@@ -887,13 +886,14 @@ export default function App() {
   // UI state
   const [search, setSearch] = useState("");
   const [filterSignal, setFilterSignal] = useState("all");
+  const [filterTheme, setFilterTheme] = useState("all");
+  const [tab, setTab] = useState("new"); // new | used | figs | sold
   const [filterListed, setFilterListed] = useState(false);
   const [sortBy, setSortBy] = useState("signal");
   const [listSort, setListSort] = useState({ col: "roi", dir: "desc" });
   const [viewMode, setViewMode] = useState("grid"); // grid | list
   const [selectedSet, setSelectedSet] = useState(null); // for ad modal
   const [blTarget, setBlTarget] = useState(null); // for the Add to BrickLink modal
-  const [signalModalSignal, setSignalModalSignal] = useState(null); // for signal list modal
   const [listingOverrides, setListingOverrides] = useState({});
   const [setMeta, setSetMeta] = useState({}); // { [setId]: { notes, condition } }
   const [showManualModal, setShowManualModal] = useState(false);
@@ -906,7 +906,6 @@ export default function App() {
     }
   });
   const [sellTarget, setSellTarget] = useState(null); // set being logged as sold
-  const [showSoldSets, setShowSoldSets] = useState(false);
   const [showShippingLabels, setShowShippingLabels] = useState(false);
   const [showEstimator, setShowEstimator] = useState(false);
   const [showOrders, setShowOrders] = useState(false);
@@ -1479,9 +1478,41 @@ export default function App() {
     URL.revokeObjectURL(url);
   }, [sets, soldSets, data?.last_synced]);
 
+  const tabOf = (s) => (!isSetNumber(s.set_number) ? "figs" : s.condition === "used" ? "used" : "new");
+  const tabSets = useMemo(() => sets.filter((s) => tabOf(s) === tab), [sets, tab]);
+  const tabCounts = useMemo(() => {
+    const counts = { new: 0, used: 0, figs: 0 };
+    for (const s of sets) counts[tabOf(s)]++;
+    return counts;
+  }, [sets]);
+
+  // Used Parts entries whose number isn't a set number are minifigures; they are on this tab while a part is missing.
+  const figsToComplete = useMemo(
+    () => usedParts.sets.filter((s) => s.set_id && !isSetNumber(s.set_id)),
+    [usedParts.sets]
+  );
+  const figsToCompleteCount = figsToComplete.filter((f) => f.parts.some((p) => p.status !== "received")).length;
+
+  const NO_THEME = "__none__";
+  const themeOptions = useMemo(() => {
+    const counts = new Map();
+    for (const s of tabSets) {
+      const key = (s.theme || "").trim() || NO_THEME;
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    return [...counts.entries()]
+      .map(([value, count]) => ({ value, count, label: value === NO_THEME ? "No theme" : value }))
+      .sort((a, b) => (a.value === NO_THEME) - (b.value === NO_THEME) || a.label.localeCompare(b.label));
+  }, [tabSets]);
+
   // Filter + sort
   const filteredSets = useMemo(() => {
-    let result = sets;
+    let result = tabSets;
+
+    // Theme
+    if (filterTheme !== "all") {
+      result = result.filter((s) => ((s.theme || "").trim() || NO_THEME) === filterTheme);
+    }
 
     // Search
     if (search.trim()) {
@@ -1547,7 +1578,33 @@ export default function App() {
     }
 
     return result;
-  }, [sets, search, filterSignal, filterListed, sortBy, listSort, viewMode]);
+  }, [tabSets, search, filterSignal, filterTheme, filterListed, sortBy, listSort, viewMode]);
+
+  const gridTopRef = useRef(null);
+  const scrollToGrid = () => setTimeout(() => gridTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
+
+  const changeTab = (next) => {
+    setTab(next);
+    setFilterTheme("all");
+  };
+
+  // From a signal dropdown: land on the set's own tab with it searched.
+  const handlePickSet = (s) => {
+    setTab(tabOf(s));
+    setFilterSignal("all");
+    setFilterTheme("all");
+    setFilterListed(false);
+    setSearch(s.set_number);
+    scrollToGrid();
+  };
+
+  const handleShowSignal = (signal) => {
+    if (tab === "sold" || tab === "figs") setTab("new");
+    setFilterSignal(signal);
+    setFilterTheme("all");
+    setSearch("");
+    scrollToGrid();
+  };
 
   if (loading) {
     return (
@@ -1605,7 +1662,6 @@ export default function App() {
               icon="📦"
               align="left"
               items={[
-                { label: `Sold (${soldSets.length})`, icon: "📦", hint: "Sets you've sold", onClick: () => setShowSoldSets(true) },
                 { label: "Add Set", icon: <Plus size={14} />, hint: "Add a set to your inventory", onClick: () => setShowManualModal(true) },
                 { label: "Estimator", icon: <ScanBarcode size={14} />, hint: "What is a set worth? Type a number or scan the box", onClick: () => setShowEstimator(true) },
                 { divider: true },
@@ -1653,15 +1709,43 @@ export default function App() {
 
       <main className="max-w-screen-xl mx-auto px-6 py-8">
         {/* ── Summary Stats ── */}
-        <SummaryBar summary={summary} onSignalClick={setSignalModalSignal} />
+        <SummaryBar
+          summary={summary}
+          sets={sets}
+          onPickSet={handlePickSet}
+          onShowSignal={handleShowSignal}
+          onBrickLinkClick={setBlTarget}
+        />
 
-        {/* ── Charts ── */}
-        <ChartSection sets={sets} onSliceClick={setSignalModalSignal} />
+        {/* ── Tabs ── */}
+        <div ref={gridTopRef} className="flex items-center gap-2 flex-wrap mb-5 scroll-mt-20">
+          {[
+            { id: "new", label: "New Sets", count: tabCounts.new },
+            { id: "used", label: "Used Sets", count: tabCounts.used },
+            { id: "figs", label: "Minifigures", count: tabCounts.figs + figsToCompleteCount },
+            { id: "sold", label: "Sold", count: soldSets.length },
+          ].map((t) => (
+            <button
+              key={t.id}
+              onClick={() => changeTab(t.id)}
+              className={`text-sm font-bold px-4 py-2.5 rounded-xl border transition-colors ${
+                tab === t.id
+                  ? "bg-lego-blue/80 border-lego-blue text-white"
+                  : "bg-lego-card border-white/10 text-slate-400 hover:text-white"
+              }`}
+            >
+              {t.label} <span className={tab === t.id ? "text-white/70" : "text-slate-500"}>({t.count})</span>
+            </button>
+          ))}
+        </div>
 
-        {/* ── Card Grid Controls ── */}
+        {tab === "sold" ? (
+          <SoldSetsPanel soldSets={soldSets} onRemove={handleUnsell} onPurge={handlePurgeSold} />
+        ) : tab === "figs" && tabSets.length === 0 ? (
+          <MinifigsPanel figs={figsToComplete} onOpenWanted={() => setShowUsedParts(true)} />
+        ) : (
+        <>
         <div className="flex flex-wrap items-center gap-3 mb-6">
-          <h2 className="text-lg font-black text-white mr-2">All Sets</h2>
-
           {/* Search */}
           <div className="relative flex-1 min-w-[180px] max-w-xs">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -1687,6 +1771,19 @@ export default function App() {
               ))}
             </select>
           </div>
+
+          {/* Theme Filter */}
+          <select
+            value={filterTheme}
+            onChange={(e) => setFilterTheme(e.target.value)}
+            className="bg-lego-card border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-lego-blue cursor-pointer max-w-[14rem]"
+            aria-label="Filter by theme"
+          >
+            <option value="all">All themes</option>
+            {themeOptions.map((o) => (
+              <option key={o.value} value={o.value}>{o.label} ({o.count})</option>
+            ))}
+          </select>
 
           {/* Listed toggle */}
           <button
@@ -1732,15 +1829,17 @@ export default function App() {
 
         {/* Results count */}
         <p className="text-xs text-slate-500 mb-4">
-          Showing {filteredSets.length} of {sets.length} sets
+          Showing {filteredSets.length} of {tabSets.length} sets
         </p>
 
         {/* ── Grid ── */}
         {filteredSets.length === 0 ? (
+          tab === "figs" ? null : (
           <div className="text-center py-20 text-slate-500">
             <div className="text-5xl mb-3">🔍</div>
             <p className="font-semibold">No sets match your filters.</p>
           </div>
+          )
         ) : viewMode === "grid" ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {filteredSets.map((s) => (
@@ -1905,6 +2004,14 @@ export default function App() {
           </div>
         )}
 
+        {tab === "figs" && (
+          <div className={filteredSets.length > 0 ? "mt-8" : ""}>
+            <MinifigsPanel figs={figsToComplete} onOpenWanted={() => setShowUsedParts(true)} />
+          </div>
+        )}
+        </>
+        )}
+
         <footer className="mt-16 mb-6 text-center text-xs text-slate-700">
           Bricker Billy · Data sourced from BrickLink · All values in CAD
         </footer>
@@ -1915,17 +2022,7 @@ export default function App() {
         <AdModal set={selectedSet} onClose={() => setSelectedSet(null)} />
       )}
 
-      {/* ── Signal List Modal ── */}
-      {signalModalSignal && (
-        <SignalListModal
-          signal={signalModalSignal}
-          sets={sets}
-          onBrickLinkClick={setBlTarget}
-          onClose={() => setSignalModalSignal(null)}
-        />
-      )}
-
-      {/* Rendered after the signal list so it opens on top of it */}
+      {/* Rendered after the signal dropdowns so it opens on top of the page */}
       {blTarget && (
         <AddToBrickLinkModal
           set={blTarget}
@@ -1941,16 +2038,6 @@ export default function App() {
           set={sellTarget}
           onClose={() => setSellTarget(null)}
           onConfirm={handleMarkSold}
-        />
-      )}
-
-      {/* ── Sold Sets Modal ── */}
-      {showSoldSets && (
-        <SoldSetsModal
-          soldSets={soldSets}
-          onClose={() => setShowSoldSets(false)}
-          onRemove={handleUnsell}
-          onPurge={handlePurgeSold}
         />
       )}
 

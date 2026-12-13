@@ -1,6 +1,6 @@
 # 🧱 Bricker Billy — LEGO Investment Dashboard
 
-A dark-mode React dashboard that tracks your LEGO inventory, identifies high-ROI sell opportunities, shows charts, and generates AI-powered Facebook Marketplace ads.
+A dark-mode React dashboard that tracks your LEGO inventory, identifies high-ROI sell opportunities, organizes sets into New / Used / Minifigures / Sold tabs, and generates AI-powered Facebook Marketplace ads.
 
 ---
 
@@ -18,8 +18,9 @@ bricker-billy/
 │   ├── components/
 │   │   ├── SetCard.jsx       # Per-set card with listing tracker
 │   │   ├── AdModal.jsx       # AI ad copy modal
-│   │   ├── Charts.jsx        # Recharts visualizations
-│   │   ├── SummaryBar.jsx    # Portfolio summary stats
+│   │   ├── SummaryBar.jsx    # Portfolio stats; Strong Sell / Consider / Hold are drop-downs listing those sets
+│   │   ├── MinifigsPanel.jsx # Minifigures tab: figs missing a part, from Used Parts
+│   │   ├── SoldSetsPanel.jsx # Sold tab
 │   │   ├── Badges.jsx        # Signal + marketplace badges
 │   │   └── ShippingLabelsModal.jsx # Address labels and local PDF cropping
 │   ├── index.css
@@ -234,7 +235,7 @@ cabinet as another table in that file. Nothing is written back to BrickLink.
 - **Gemini AI ads** are only generated for Strong Sell candidates
 - **Marketplace status** (Not Listed / BrickLink / Facebook / Both) is saved locally in `localStorage` so it persists between visits without needing a backend
 - **Manual sets** added via the dashboard are persisted to `public/manual_sets.json` in the repo (requires GitHub token — see §5) so they appear on every device after the next deploy
-- **Sold sets** are persisted to `public/sold_sets.json` in the repo (requires GitHub token on the device where you mark sold) so sold cards stay hidden and visible in the Sold modal across devices after the next deploy
+- **Sold sets** are persisted to `public/sold_sets.json` in the repo (requires GitHub token on the device where you mark sold) so sold cards stay hidden and visible on the Sold tab across devices after the next deploy
 - **Duplicate set entries** are kept separate (each copy of the same set treated independently)
 - **Personal notes** that look like single names (e.g., "Ben") are stripped from `data.json` before it's committed
 - **Shipping labels** can be printed from a pasted address (landscape, with logo and brick border) or rotated, adjusted, and printed directly from a shipping PDF (portrait); labels are sized for 100 × 150 mm (4 × 6) thermal stock, PDF processing stays in the browser, and only the first page is used

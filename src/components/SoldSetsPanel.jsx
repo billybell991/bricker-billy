@@ -1,7 +1,7 @@
 import { useState, Fragment } from "react";
-import { X, Undo2, Trash2, MessageSquare } from "lucide-react";
+import { Undo2, Trash2, MessageSquare } from "lucide-react";
 
-export function SoldSetsModal({ soldSets, onClose, onRemove, onPurge }) {
+export function SoldSetsPanel({ soldSets, onRemove, onPurge }) {
   const [expandedKey, setExpandedKey] = useState(null);
   const totalRevenue = soldSets.reduce((sum, s) => sum + s.sold_for, 0);
   const totalCost = soldSets.reduce((sum, s) => sum + s.cost, 0);
@@ -14,48 +14,42 @@ export function SoldSetsModal({ soldSets, onClose, onRemove, onPurge }) {
   const sorted = [...soldSets].sort((a, b) => new Date(b.sold_date) - new Date(a.sold_date));
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="card w-full max-w-4xl max-h-[85vh] flex flex-col gap-5">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-black text-white">Sold Sets</h2>
-            <p className="text-xs text-slate-400">{soldSets.length} {soldSets.length === 1 ? "set" : "sets"} sold</p>
+    <div className="card flex flex-col gap-5">
+      <div>
+        <h2 className="text-lg font-black text-white">Sold</h2>
+        <p className="text-xs text-slate-400">{soldSets.length} {soldSets.length === 1 ? "set" : "sets"} sold</p>
+      </div>
+
+      {soldSets.length === 0 ? (
+        <div className="flex items-center justify-center py-16 text-slate-500">
+          <div className="text-center">
+            <div className="text-5xl mb-3">📦</div>
+            <p className="font-semibold">No sold sets recorded yet.</p>
+            <p className="text-xs mt-1">Use the trash icon on any set to log a sale.</p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
-            <X size={20} />
-          </button>
         </div>
-
-        {soldSets.length === 0 ? (
-          <div className="flex-1 flex items-center justify-center py-16 text-slate-500">
-            <div className="text-center">
-              <div className="text-5xl mb-3">📦</div>
-              <p className="font-semibold">No sold sets recorded yet.</p>
-              <p className="text-xs mt-1">Use the trash icon on any set to log a sale.</p>
-            </div>
+      ) : (
+        <>
+          {/* Summary stats */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[
+              { label: "Sets Sold", value: soldSets.length, display: String(soldSets.length), color: "text-white" },
+              { label: "Total Revenue", display: `$${totalRevenue.toFixed(2)}`, color: "text-white" },
+              { label: "Total Profit", display: totalProfit >= 0 ? `+$${totalProfit.toFixed(2)}` : `-$${Math.abs(totalProfit).toFixed(2)}`, color: totalProfit >= 0 ? "text-green-400" : "text-red-400" },
+              { label: "Avg ROI", display: avgRoi >= 0 ? `+${avgRoi.toFixed(1)}%` : `${avgRoi.toFixed(1)}%`, color: avgRoi >= 40 ? "text-green-400" : avgRoi >= 20 ? "text-yellow-400" : "text-slate-300" },
+            ].map(({ label, display, color }) => (
+              <div key={label} className="bg-white/5 rounded-xl p-3 text-center">
+                <p className="text-[10px] text-slate-400 uppercase tracking-wider mb-0.5">{label}</p>
+                <p className={`text-sm font-black ${color}`}>{display}</p>
+              </div>
+            ))}
           </div>
-        ) : (
-          <>
-            {/* Summary stats */}
-            <div className="grid grid-cols-4 gap-3">
-              {[
-                { label: "Sets Sold", value: soldSets.length, display: String(soldSets.length), color: "text-white" },
-                { label: "Total Revenue", display: `$${totalRevenue.toFixed(2)}`, color: "text-white" },
-                { label: "Total Profit", display: totalProfit >= 0 ? `+$${totalProfit.toFixed(2)}` : `-$${Math.abs(totalProfit).toFixed(2)}`, color: totalProfit >= 0 ? "text-green-400" : "text-red-400" },
-                { label: "Avg ROI", display: avgRoi >= 0 ? `+${avgRoi.toFixed(1)}%` : `${avgRoi.toFixed(1)}%`, color: avgRoi >= 40 ? "text-green-400" : avgRoi >= 20 ? "text-yellow-400" : "text-slate-300" },
-              ].map(({ label, display, color }) => (
-                <div key={label} className="bg-white/5 rounded-xl p-3 text-center">
-                  <p className="text-[10px] text-slate-400 uppercase tracking-wider mb-0.5">{label}</p>
-                  <p className={`text-sm font-black ${color}`}>{display}</p>
-                </div>
-              ))}
-            </div>
 
-            {/* Table */}
-            <div className="overflow-y-auto flex-1 -mx-1 px-1">
-              <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-lego-card">
+          {/* Table */}
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm min-w-[760px]">
+              <thead>
+
                   <tr className="text-left text-slate-400 text-xs uppercase tracking-wider border-b border-white/10">
                     <th className="pb-3 pr-4">Set</th>
                     <th className="pb-3 pr-4">Theme</th>
@@ -168,7 +162,6 @@ export function SoldSetsModal({ soldSets, onClose, onRemove, onPurge }) {
             </div>
           </>
         )}
-      </div>
     </div>
   );
 }
