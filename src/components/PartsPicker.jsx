@@ -16,6 +16,16 @@ export const itemNote = (item) => (item.spare ? "spare" : item.fig ? `from ${ite
 
 const NO_TRACKED = new Set();
 
+// Listed the way BrickLink's inventory is: figures first, then parts grouped by color, then by name.
+// Spares stay at the end. This only changes the order shown; counts and checks are stored per part and color.
+const colorOf = (i) => (i.type === "P" ? (i.colorUnmapped ? "~" : colorName(i.color_id) || i.color_name || "~") : "");
+const byColor = (a, b) =>
+  Number(a.spare) - Number(b.spare) ||
+  Number(b.type === "M") - Number(a.type === "M") ||
+  colorOf(a).localeCompare(colorOf(b)) ||
+  String(a.name).localeCompare(String(b.name)) ||
+  String(a.item_no).localeCompare(String(b.item_no));
+
 // Bigger picture of a part or figure so it can be matched against the real piece. Click anywhere or press Esc to close.
 function ZoomedImage({ item, onClose }) {
   const large = item.type === "M" ? `https://img.bricklink.com/ItemImage/ML/${encodeURIComponent(item.item_no)}.png` : item.img || itemImageUrl(item);
@@ -183,7 +193,7 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
         (showSpares || !i.spare) &&
         !(canVerify && hideVerified && verified?.[inventoryRowKey(i)]) &&
         (!q || [i.item_no, i.name, i.color_name].some((v) => String(v).toLowerCase().includes(q)))
-    );
+    ).sort(byColor);
   }, [state.inventory, filter, showSpares, hideVerified, canVerify, verified]);
 
   const selectable = (item) => !item.colorUnmapped && !tracked.has(itemKey(item));
