@@ -132,10 +132,15 @@ export async function lookupItemInfo(env, item, fetchImpl = fetch) {
 /** Parts of a minifigure from a BrickLink "subsets" response: one { item_no, color_id, name, qty } per part and color. */
 export function parseSubsets(payload) {
   const merged = new Map();
+  addSubsets(merged, payload, 1);
+  return [...merged.values()];
+}
+
+function addSubsets(merged, payload, times) {
   for (const group of payload?.data || []) {
     for (const e of group?.entries || []) {
       if (e?.item?.type !== "PART" || !e.item.no || e.is_alternate || e.is_counterpart) continue;
-      const qty = Number(e.quantity) || 0;
+      const qty = (Number(e.quantity) || 0) * times;
       if (qty < 1) continue;
       const color_id = Number(e.color_id) || 0;
       const key = `${e.item.no}|${color_id}`;
@@ -144,12 +149,56 @@ export function parseSubsets(payload) {
       else merged.set(key, { item_no: String(e.item.no), color_id, name: decodeName(e.item.name), qty });
     }
   }
-  return [...merged.values()];
+}
+
+// BrickLink lists a figure's torso (with its arms and hands) and its hips and legs as single assemblies such as
+// 973pb0002c01 or 970c02; their numbers end in "c" and two digits.
+const ASSEMBLY = /c\d{2}[a-z]?$/i;
+
+/** One assembly's loose parts from the API, or { parts: null } when BrickLink has no breakdown (retryable when it couldn't be asked right now). */
+async function lookupAssemblyParts(env, part, fetchImpl) {
+  // The item's own color is tried first; if that comes back empty, the plain request
+  const urls = [`${API}/items/part/${encodeURIComponent(part.item_no)}/subsets`];
+  if (part.color_id) urls.unshift(`${urls[0]}?color_id=${part.color_id}`);
+  let retryable = false;
+  for (const url of urls) {
+    try {
+      const resp = await fetchImpl(url, { headers: { Authorization: await oauthHeader("GET", url, credsFrom(env)), Accept: "application/json" } });
+      const payload = await resp.json().catch(() => null);
+      if (!resp.ok || payload?.meta?.code !== 200) {
+        retryable ||= resp.status !== 404 && payload?.meta?.code !== 404;
+        continue;
+      }
+      const merged = new Map();
+      addSubsets(merged, payload, part.qty);
+      if (merged.size > 1) return { parts: [...merged.values()] };
+    } catch {
+      retryable = true;
+    }
+  }
+  return { parts: null, retryable };
+}
+
+/** Replaces torso/leg assemblies with their loose parts so a missing hand or arm can be told apart. */
+async function breakDownAssemblies(env, parts, fetchImpl) {
+  const merged = new Map();
+  let complete = true;
+  for (const part of parts) {
+    const result = ASSEMBLY.test(part.item_no) ? await lookupAssemblyParts(env, part, fetchImpl) : { parts: null };
+    if (result.retryable) complete = false;
+    for (const p of result.parts || [part]) {
+      const key = `${p.item_no}|${p.color_id}`;
+      const existing = merged.get(key);
+      if (existing) existing.qty += p.qty;
+      else merged.set(key, { ...p });
+    }
+  }
+  return { parts: [...merged.values()], complete };
 }
 
 /** The parts a minifigure is made of, or [] when BrickLink has no breakdown for it. Throws on API/auth errors. */
 export async function lookupMinifigParts(env, itemNo, fetchImpl = fetch) {
-  const cacheKey = `figparts:${itemNo.toLowerCase()}`;
+  const cacheKey = `figparts2:${itemNo.toLowerCase()}`;
   const cached = await env.DASHBOARD_KV.get(cacheKey, "json");
   if (cached) return cached;
 
@@ -160,8 +209,9 @@ export async function lookupMinifigParts(env, itemNo, fetchImpl = fetch) {
   if (!missing && (!resp.ok || payload?.meta?.code !== 200)) {
     throw new Error(payload?.meta?.description || payload?.meta?.message || `BrickLink responded ${resp.status}`);
   }
-  const parts = missing ? [] : parseSubsets(payload);
-  await env.DASHBOARD_KV.put(cacheKey, JSON.stringify(parts), { expirationTtl: parts.length ? ITEM_INFO_TTL : EMPTY_CACHE_TTL });
+  const { parts, complete } = missing ? { parts: [], complete: true } : await breakDownAssemblies(env, parseSubsets(payload), fetchImpl);
+  // An assembly we couldn't ask about (rate limit, hiccup) is retried within a day instead of being cached for a month
+  await env.DASHBOARD_KV.put(cacheKey, JSON.stringify(parts), { expirationTtl: parts.length && complete ? ITEM_INFO_TTL : EMPTY_CACHE_TTL });
   return parts;
 }
 

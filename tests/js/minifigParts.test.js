@@ -45,6 +45,32 @@ describe("BrickLink subsets → minifigure parts", () => {
     await expect(lookupMinifigParts(env(), "x", async () => res({ meta: { code: 401, description: "bad auth" } }, 401))).rejects.toThrow("bad auth");
   });
 
+  it("breaks torso and leg assemblies into their loose parts so a missing hand shows up", async () => {
+    const answers = {
+      "minifig/sw0002/subsets": subsets(entry("3626pst", 2, 1), entry("973pb0002c01", 2, 1), entry("970c02", 2, 1)),
+      "part/973pb0002c01/subsets?color_id=2": subsets(entry("973pb0002", 2, 1), entry("981", 2, 1), entry("982", 2, 1), entry("983", 10, 2)),
+      "part/970c02/subsets?color_id=2": { meta: { code: 404 } },
+    };
+    const urls = [];
+    const fetchImpl = async (url) => {
+      urls.push(url);
+      const hit = Object.keys(answers).find((k) => url.endsWith(k));
+      return hit ? res(answers[hit], answers[hit].meta.code) : res({ meta: { code: 404 } }, 404);
+    };
+    const parts = await lookupMinifigParts(env(), "sw0002", fetchImpl);
+    expect(parts.map((p) => `${p.item_no}:${p.color_id}x${p.qty}`)).toEqual(["3626pst:2x1", "973pb0002:2x1", "981:2x1", "982:2x1", "983:10x2", "970c02:2x1"]);
+  });
+
+  it("keeps the assembly, and retries sooner, when BrickLink can't be asked about it", async () => {
+    const e = env();
+    let down = true;
+    const fetchImpl = async (url) =>
+      url.includes("/part/") ? (down ? res({ meta: { code: 500 } }, 500) : res(subsets(entry("970", 2, 1), entry("971", 2, 1)))) : res(subsets(entry("970c02", 2, 1)));
+    expect((await lookupMinifigParts(e, "sw0003", fetchImpl)).map((p) => p.item_no)).toEqual(["970c02"]);
+    down = false;
+    expect((await lookupMinifigParts(e, "sw0003", fetchImpl)).map((p) => p.item_no)).toEqual(["970c02"]); // still cached for now
+  });
+
   it("rejects bad figure numbers and missing credentials at the endpoint", async () => {
     const call = (qs, e) => figPartsApi({ request: new Request(`https://x/api/bl-minifig-parts?${qs}`), env: e });
     expect((await call("item_no=sw 1;drop", env())).status).toBe(400);

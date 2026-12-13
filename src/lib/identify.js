@@ -128,7 +128,7 @@ export async function checkFigureParts(imageDataUrl, parts) {
 This is the parts list of the complete figure:
 ${list}
 For every numbered part, say whether it is "present" on the figure in the photo, "missing" (clearly not there, e.g. a bare head with no hair or hat, no accessory in the hand, torso with no legs), or "unsure" (hidden, too small, or you can't tell).
-Judge by what each part is and its color. Do not guess: use "unsure" when you can't see enough. Add a few words of reason. Return a JSON array of {n, status, reason}, one per part.`;
+Judge by what each part is and its color. Do not guess: use "unsure" when you can't see enough. Look closely at the ends of the arms: a hand is a small C-shaped claw, and an arm ending in a bare hollow tube means the hand is missing. Add a few words of reason. Return a JSON array of {n, status, reason}, one per part.`;
   const text = await generateContent({
     contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: imageDataUrl.split(",")[1] } }] }],
     generationConfig: { responseMimeType: "application/json", responseSchema: FIGURE_SCHEMA, temperature: 0.1 },
