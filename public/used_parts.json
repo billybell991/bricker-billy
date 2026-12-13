@@ -1,5 +1,28 @@
 [
   {
+    "id": "mxm70su60y0vv",
+    "set_id": "sw0041",
+    "name": "Emperor Palpatine - Yellow Head, Yellow Hands",
+    "theme": "",
+    "from_lot": "Identified from photo",
+    "instructions": false,
+    "box": false,
+    "notes": "",
+    "value": 0,
+    "parts": [
+      {
+        "id": "mxm70su66u3mm",
+        "type": "P",
+        "item_no": "522",
+        "color_id": 11,
+        "qty": 1,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      }
+    ]
+  },
+  {
     "id": "mxm3r37l4a0tk",
     "set_id": "75336-1",
     "name": "Inquisitor Transport Scythe",
@@ -8,6 +31,7 @@
     "instructions": false,
     "box": true,
     "notes": "No instructions.  Perfect otherwise.",
+    "value": 0,
     "parts": [
       {
         "id": "mxm3r37lac3n4",
@@ -50,6 +74,7 @@
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 0,
     "parts": [
       {
         "id": "mxazlwkyetry0",
@@ -72,6 +97,7 @@
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 0,
     "parts": [
       {
         "id": "mxazlwky1a0p9",
@@ -89,12 +115,12 @@
     "id": "mxazlwkyi2zge",
     "set_id": "agt021",
     "name": "Agent Swipe",
-    "value": 3,
     "theme": "",
     "from_lot": "From BrickLink wanted list",
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 3,
     "parts": [
       {
         "id": "mxazlwkyjofzd",
@@ -112,12 +138,12 @@
     "id": "mxazlwkyrymrc",
     "set_id": "loc065",
     "name": "Spinlyn",
-    "value": 50,
     "theme": "",
     "from_lot": "From BrickLink wanted list",
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 50,
     "parts": [
       {
         "id": "mxazlwkyhj8am",
@@ -150,6 +176,7 @@
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 0,
     "parts": [
       {
         "id": "mxazlwkypp0ph",
@@ -182,6 +209,7 @@
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 0,
     "parts": [
       {
         "id": "mxazlwkyy950r",
@@ -199,12 +227,12 @@
     "id": "mxazlwkynzw7c",
     "set_id": "poc007",
     "name": "Blackbeard",
-    "value": 25,
     "theme": "",
     "from_lot": "From BrickLink wanted list",
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 25,
     "parts": [
       {
         "id": "mxazlwkyiezjw",
@@ -222,12 +250,12 @@
     "id": "mxazlwkyjulxn",
     "set_id": "sh050",
     "name": "Aquaman",
-    "value": 3,
     "theme": "",
     "from_lot": "From BrickLink wanted list",
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 3,
     "parts": [
       {
         "id": "mxazlwkygaery",
@@ -245,12 +273,12 @@
     "id": "mxazlwkydwucw",
     "set_id": "col08-4",
     "name": "Cowgirl",
-    "value": 7,
     "theme": "",
     "from_lot": "From BrickLink wanted list",
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 7,
     "parts": [
       {
         "id": "mxazlwkyydu8o",
@@ -273,6 +301,7 @@
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 0,
     "parts": [
       {
         "id": "mxazlwky8vnac",
@@ -295,6 +324,7 @@
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 0,
     "parts": [
       {
         "id": "mxazlwkyt5l26",
@@ -317,6 +347,7 @@
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 0,
     "parts": [
       {
         "id": "mxazlwkysnjp8",
@@ -334,12 +365,12 @@
     "id": "mxazlwky6nh84",
     "set_id": "sh244",
     "name": "Robin",
-    "value": 3,
     "theme": "",
     "from_lot": "From BrickLink wanted list",
     "instructions": false,
     "box": false,
     "notes": "Small scratch over right eye",
+    "value": 3,
     "parts": [
       {
         "id": "mxazlwkycq389",
@@ -357,12 +388,12 @@
     "id": "mxazlwkyjhrx5",
     "set_id": "dis037",
     "name": "Hercules",
-    "value": 6,
     "theme": "",
     "from_lot": "From BrickLink wanted list",
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 6,
     "parts": [
       {
         "id": "mxazlwkytzt3w",
@@ -385,6 +416,7 @@
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 0,
     "parts": [
       {
         "id": "mxazlwkymwa9w",
@@ -417,6 +449,7 @@
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 0,
     "parts": [
       {
         "id": "mxazlwkyxfu6q",
@@ -439,6 +472,7 @@
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 0,
     "parts": [
       {
         "id": "mxazlwkyhswns",
@@ -461,6 +495,7 @@
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 0,
     "parts": [
       {
         "id": "mxazlwkykubcx",
@@ -483,6 +518,7 @@
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 0,
     "parts": [
       {
         "id": "mxazlwkyb2wlc",
@@ -505,6 +541,7 @@
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 0,
     "parts": [
       {
         "id": "mxazlwkygj1mp",
@@ -522,12 +559,12 @@
     "id": "mfig2026eris01",
     "set_id": "loc058",
     "name": "Eris",
-    "value": 3,
     "theme": "",
     "from_lot": "Minifigs to complete",
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 3,
     "parts": [
       {
         "id": "mfig2026eris02",
@@ -545,12 +582,12 @@
     "id": "mfig2026corn01",
     "set_id": "col17-4",
     "name": "Corn Cob Guy",
-    "value": 5,
     "theme": "",
     "from_lot": "Minifigs to complete",
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 5,
     "parts": [
       {
         "id": "mfig2026corn02",
@@ -568,12 +605,12 @@
     "id": "mfig2026pol01",
     "set_id": "sh203",
     "name": "Police Officer",
-    "value": 2,
     "theme": "",
     "from_lot": "Minifigs to complete",
     "instructions": false,
     "box": false,
     "notes": "",
+    "value": 2,
     "parts": [
       {
         "id": "mfig2026pol02",
