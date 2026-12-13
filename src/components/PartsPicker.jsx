@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { colorName, itemKey, itemImageUrl, wantedLookup } from "../lib/usedParts.js";
 import { fetchSetInventory } from "../lib/rebrickable.js";
 import { fetchMinifigParts, figPartItems } from "../lib/minifigParts.js";
+import { StoreCount, useStoreInventory } from "../lib/storeInventory.jsx";
 import { inputCls, Thumb, WantedBadge, RebrickableKeyForm } from "./usedPartsShared.jsx";
 import { FigToggle } from "./MinifigBreakdown.jsx";
 import { IntField } from "./NumberFields.jsx";
@@ -15,6 +16,12 @@ export const inventoryRowKey = (item) => `${itemKey(item)}|${item.spare}${item.f
 export const itemNote = (item) => (item.spare ? "spare" : item.fig ? `from ${item.fig}` : "");
 
 const NO_TRACKED = new Set();
+
+// For a part you're short on: whether it's already in your BrickLink store (one shared lookup for the whole page).
+function ShortStock({ item }) {
+  const store = useStoreInventory();
+  return <StoreCount item={item} store={store} />;
+}
 
 // Listed the way BrickLink's inventory is: figures first, then parts grouped by color, then by name.
 // Spares stay at the end. This only changes the order shown; counts and checks are stored per part and color.
@@ -82,6 +89,7 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
   const [filter, setFilter] = useState("");
   const [showSpares, setShowSpares] = useState(false);
   const [hideVerified, setHideVerified] = useState(false);
+  const [onlyMissing, setOnlyMissing] = useState(false);
   const [zoom, setZoom] = useState(null); // the row whose picture is enlarged
   const [reloadTick, setReloadTick] = useState(0);
   const [openFigs, setOpenFigs] = useState({}); // figure number → "loading" | "open" | error message
@@ -185,20 +193,28 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.inventory]);
 
+  const isShort = (i) => (selected[inventoryRowKey(i)] ?? i.qty) < i.qty;
+
   const rows = useMemo(() => {
     const q = filter.trim().toLowerCase();
-    return (state.inventory?.items || []).filter(
+    const items = state.inventory?.items || [];
+    const onlyShort = canVerify && onlyMissing;
+    return items.filter(
       (i) =>
         !i.fig &&
         (showSpares || !i.spare) &&
         !(canVerify && hideVerified && verified?.[inventoryRowKey(i)]) &&
+        // a figure stays when any of its parts is short
+        (!onlyShort || isShort(i) || (i.type === "M" && items.some((p) => p.fig === i.item_no && isShort(p)))) &&
         (!q || [i.item_no, i.name, i.color_name].some((v) => String(v).toLowerCase().includes(q)))
     ).sort(byColor);
-  }, [state.inventory, filter, showSpares, hideVerified, canVerify, verified]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.inventory, filter, showSpares, hideVerified, onlyMissing, selected, canVerify, verified]);
 
   const selectable = (item) => !item.colorUnmapped && !tracked.has(itemKey(item));
 
   const partsOf = (fig) => (state.inventory?.items || []).filter((i) => i.fig === fig.item_no);
+  const partsShown = (fig) => partsOf(fig).filter((p) => !(canVerify && onlyMissing) || isShort(p));
 
   const toggleVerified = (item) => setVerified((v) => ({ ...v, [inventoryRowKey(item)]: !v[inventoryRowKey(item)] }));
 
@@ -231,9 +247,9 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
 
   // The row Space checks next: the first unchecked one as listed (a figure's parts follow the figure).
   const displayRows = useMemo(
-    () => rows.flatMap((i) => (i.type === "M" && openFigs[i.item_no] === "open" ? [i, ...partsOf(i)] : [i])),
+    () => rows.flatMap((i) => (i.type === "M" && openFigs[i.item_no] === "open" ? [i, ...partsShown(i)] : [i])),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rows, openFigs, state.inventory]
+    [rows, openFigs, state.inventory, selected, onlyMissing]
   );
   const currentKey = canVerify ? displayRows.map(inventoryRowKey).find((k) => !verified?.[k]) : undefined;
   const keyRef = useRef({});
@@ -391,6 +407,11 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
           ) : (
             <WantedBadge wanted={wantedLookup(wantedIndex, item, setId)} />
           )}
+          {haveMode && !isTracked && selectable(item) && (selected[key] ?? item.qty) < item.qty && (
+            <div>
+              <ShortStock item={item} />
+            </div>
+          )}
         </td>
       </tr>
     );
@@ -418,6 +439,9 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
           </div>
           <label className="flex items-center gap-1.5 text-slate-300">
             <input type="checkbox" checked={hideVerified} onChange={(e) => setHideVerified(e.target.checked)} /> Hide checked
+          </label>
+          <label className="flex items-center gap-1.5 text-slate-300">
+            <input type="checkbox" checked={onlyMissing} onChange={(e) => setOnlyMissing(e.target.checked)} /> Only missing
           </label>
           <button
             type="button"
@@ -472,7 +496,7 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
                   {fig && figOpen && figOpen !== "loading" && figOpen !== "open" && (
                     <tr className="bg-black/10"><td colSpan={5} className="py-1.5 pl-10 text-xs text-red-300">{figOpen}</td></tr>
                   )}
-                  {fig && figOpen === "open" && partsOf(item).map(renderRow)}
+                  {fig && figOpen === "open" && partsShown(item).map(renderRow)}
                 </Fragment>
               );
             })}
