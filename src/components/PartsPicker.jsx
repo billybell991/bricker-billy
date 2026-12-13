@@ -1,4 +1,5 @@
 import { Fragment, useState, useMemo, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Loader2 } from "lucide-react";
 import { colorName, itemKey, itemImageUrl, wantedLookup } from "../lib/usedParts.js";
 import { fetchSetInventory } from "../lib/rebrickable.js";
@@ -14,6 +15,39 @@ export const inventoryRowKey = (item) => `${itemKey(item)}|${item.spare}${item.f
 export const itemNote = (item) => (item.spare ? "spare" : item.fig ? `from ${item.fig}` : "");
 
 const NO_TRACKED = new Set();
+
+// Bigger picture of a part or figure so it can be matched against the real piece. Click anywhere or press Esc to close.
+function ZoomedImage({ item, onClose }) {
+  const large = item.type === "M" ? `https://img.bricklink.com/ItemImage/ML/${encodeURIComponent(item.item_no)}.png` : item.img || itemImageUrl(item);
+  const color = item.type === "P" ? (item.colorUnmapped ? "" : colorName(item.color_id) || item.color_name) : "Minifig";
+  return createPortal(
+    <div className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm cursor-zoom-out" onClick={onClose}>
+      <div className="flex flex-col items-center gap-3 max-w-full">
+        <img
+          src={large}
+          alt={item.name || item.item_no}
+          referrerPolicy="no-referrer"
+          className="w-[min(88vw,560px)] h-[min(60vh,560px)] object-contain bg-white rounded-2xl p-4"
+          onError={(e) => {
+            const fallback = itemImageUrl(item);
+            if (e.target.src !== fallback && !e.target.dataset.triedFallback) {
+              e.target.dataset.triedFallback = "1";
+              e.target.src = fallback;
+            }
+          }}
+        />
+        <div className="text-center">
+          <p className="text-sm font-bold text-white">{item.name || item.item_no}</p>
+          <p className="text-xs text-slate-300">
+            <span className="font-mono">{item.item_no}</span>
+            {color ? ` · ${color}` : ""} · in set ×{item.qty}
+          </p>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
 
 const allPresent = (items) => Object.fromEntries(items.map((i) => [inventoryRowKey(i), i.qty]));
 
@@ -38,6 +72,7 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
   const [filter, setFilter] = useState("");
   const [showSpares, setShowSpares] = useState(false);
   const [hideVerified, setHideVerified] = useState(false);
+  const [zoom, setZoom] = useState(null); // the row whose picture is enlarged
   const [reloadTick, setReloadTick] = useState(0);
   const [openFigs, setOpenFigs] = useState({}); // figure number → "loading" | "open" | error message
   const requestRef = useRef(0);
@@ -122,6 +157,13 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
         if (request === requestRef.current) setOpenFigs((o) => ({ ...o, [no]: e.message || "Couldn't load this figure's parts." }));
       });
   };
+
+  useEffect(() => {
+    if (!zoom) return;
+    const onKey = (e) => e.key === "Escape" && (e.stopPropagation(), setZoom(null));
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [zoom]);
 
   // After a resume, reopen the figures whose parts had been counted.
   useEffect(() => {
@@ -237,7 +279,17 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
         <td className="py-1.5 pr-2">
           <div className="flex items-center gap-2">
             {fig && <span onClick={(e) => e.stopPropagation()}><FigToggle open={openFigs[item.item_no] === "open" || openFigs[item.item_no] === "loading"} onClick={() => toggleFig(item)} /></span>}
-            <Thumb src={item.img || itemImageUrl(item)} className={child ? "w-7 h-7" : "w-9 h-9"} />
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setZoom(item);
+              }}
+              title="Click to enlarge"
+              className="shrink-0 cursor-zoom-in rounded-lg hover:ring-2 hover:ring-lego-blue transition"
+            >
+              <Thumb src={item.img || itemImageUrl(item)} className={child ? "w-7 h-7" : "w-9 h-9"} />
+            </button>
             <div className="min-w-0">
               <p className="text-xs text-white truncate max-w-[260px]">{item.name || item.item_no}</p>
               <p className="text-[11px] text-slate-400">
@@ -266,6 +318,7 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
 
   return (
     <div className="flex flex-col gap-2">
+      {zoom && <ZoomedImage item={zoom} onClose={() => setZoom(null)} />}
       {!!state.inventory.minifigNotes?.length && (
         <div className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2 flex items-start justify-between gap-3">
           <span>Minifigures are missing from this list: {state.inventory.minifigNotes.join("; ")}.</span>
