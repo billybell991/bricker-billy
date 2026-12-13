@@ -243,32 +243,57 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
   const rootRef = useRef(null);
 
   // Space checks the highlighted row and the highlight moves to the next one; Backspace takes the last one back.
-  // Typing in a field (filter, notes, ...) is left alone; the − / + counters count as "not typing".
+  // Space does nothing else while this list is showing: buttons and checkboxes in the modal don't react to it, so a
+  // stray press can't toggle them. Only typing in a text field (filter, notes, ...) is left alone; the count boxes
+  // don't count as typing, so Space works from them.
   useEffect(() => {
     if (!canVerify) return;
+    const inScope = (t) => {
+      const scope = rootRef.current?.closest(".card") || rootRef.current;
+      return t === document.body || !!scope?.contains(t);
+    };
+    const isTextField = (t) =>
+      (t.tagName === "INPUT" && !["checkbox", "radio", "button", "submit", "reset"].includes(t.type)) ||
+      t.tagName === "TEXTAREA" ||
+      t.tagName === "SELECT" ||
+      t.isContentEditable;
+    const isSpace = (e) => e.key === " " && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !keyRef.current.zoomOpen;
+    let swallowKeyUp = false;
     const onKey = (e) => {
-      if ((e.key !== " " && e.key !== "Backspace") || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || keyRef.current.zoomOpen) return;
+      const backspace = e.key === "Backspace" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !keyRef.current.zoomOpen;
+      if (!isSpace(e) && !backspace) return;
       const t = e.target;
-      const inCounter = !!t.closest?.("[data-parts-counter]");
-      const inField = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable;
-      if (!(t === document.body || inCounter || (!inField && !t.closest?.("button, a, [role=button]")))) return;
+      if (!inScope(t)) return;
+      const typing = isTextField(t) && !(e.key === " " && t.closest?.("[data-parts-counter]"));
+      if (typing) return;
       if (e.key === " ") {
         const key = keyRef.current.currentKey;
+        e.preventDefault(); // even with nothing left to check, Space must not press a focused button
         if (!key) return;
         historyRef.current.push(key);
         setVerifiedRef.current?.((v) => ({ ...v, [key]: true }));
       } else {
-        if (inField) return; // Backspace in the count box edits the number
         const key = historyRef.current.pop();
         if (!key) return;
+        e.preventDefault();
         setVerifiedRef.current?.((v) => ({ ...v, [key]: false }));
       }
-      e.preventDefault();
-      if (t.tagName === "BUTTON") t.blur(); // otherwise the − / + button would also fire on key-up
+      swallowKeyUp = e.key === " ";
+      if (t !== document.body && !isTextField(t)) t.blur(); // browsers press a focused button/checkbox on key-up
       scrollNextRef.current = true;
     };
+    const onKeyUp = (e) => {
+      if (swallowKeyUp && e.key === " ") {
+        swallowKeyUp = false;
+        e.preventDefault();
+      }
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKeyUp);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKeyUp);
+    };
   }, [canVerify]);
 
   useEffect(() => {
