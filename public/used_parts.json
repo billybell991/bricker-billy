@@ -1,5 +1,38 @@
 [
   {
+    "id": "mxm85ioe5i3oc",
+    "set_id": "sw0099",
+    "name": "Anakin Skywalker (Padawan) - Yellow Head, Cape",
+    "theme": "",
+    "from_lot": "Identified from photo",
+    "instructions": false,
+    "box": false,
+    "notes": "",
+    "value": 0,
+    "parts": [
+      {
+        "id": "mxm85ioebjlgw",
+        "type": "P",
+        "item_no": "3901",
+        "color_id": 225,
+        "qty": 1,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      },
+      {
+        "id": "mxm85ioetacq4",
+        "type": "P",
+        "item_no": "970c00",
+        "color_id": 8,
+        "qty": 1,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      }
+    ]
+  },
+  {
     "id": "mxm7637r5nyxw",
     "set_id": "sw0130",
     "name": "Clone Trooper, 91st Mobile Reconnaissance Corps (Phase 2) - Black Head",
