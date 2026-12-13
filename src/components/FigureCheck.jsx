@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Check, HelpCircle, Loader2, Plus, RefreshCw, Users, X } from "lucide-react";
 import { checkFigureParts } from "../lib/identify.js";
 import { useMinifigParts, FigPartLine } from "./MinifigBreakdown.jsx";
+import { missingToOrder } from "../lib/minifigParts.js";
 
 const STATUS_STYLE = {
   present: { cls: "bg-green-500/15 text-green-300 border-green-500/30", label: "Looks present", Icon: Check },
@@ -45,14 +46,17 @@ export function FigureCheck({ row, onPatch, onAddWanted, onAddInventory }) {
   if (status === "empty") return <p className="text-xs text-slate-400">BrickLink has no parts breakdown for this figure.</p>;
 
   const verdict = (i) => checks[i]?.status || "unsure";
-  const missing = parts.filter((_, i) => verdict(i) === "missing");
+  const isMissing = (i) => verdict(i) === "missing";
+  const missing = parts.filter((_, i) => isMissing(i));
+  const toOrder = missingToOrder(parts, isMissing);
   const present = parts.filter((_, i) => verdict(i) === "present").length;
   const unsure = parts.length - present - missing.length;
   const cycle = (i) => setChecks((c) => ({ ...c, [i]: { ...(c[i] || { reason: "" }), status: NEXT[verdict(i)] } }));
+  const wholeMissing = (of) => parts.every((p, i) => !p.of || p.of.item_no !== of.item_no || p.of.color_id !== of.color_id || isMissing(i));
 
   const wantedNote = (n) => `${n} part${n === 1 ? "" : "s"}`;
   const sendToWanted = () => {
-    const { added, skipped } = onAddWanted({ item_no: itemNo, name: row.name, parts: missing });
+    const { added, skipped } = onAddWanted({ item_no: itemNo, name: row.name, parts: toOrder });
     onPatch({ onWanted: true });
     setNotice(added ? `Added ${wantedNote(added)} to Wanted${skipped ? ` (${skipped} already there)` : ""}.` : "Those parts are already on the Wanted list.");
   };
@@ -63,7 +67,7 @@ export function FigureCheck({ row, onPatch, onAddWanted, onAddInventory }) {
       item_no: itemNo,
       name: row.name,
       condition: row.condition === "N" ? "new" : "used",
-      notes: missing.length ? `Missing: ${missing.map((p) => p.name || p.item_no).join(", ")}` : "",
+      notes: toOrder.length ? `Missing: ${toOrder.map((p) => p.name || p.item_no).join(", ")}` : "",
     });
     setBusy(false);
     if (result?.pushed) {
@@ -100,17 +104,26 @@ export function FigureCheck({ row, onPatch, onAddWanted, onAddInventory }) {
         {parts.map((p, i) => {
           const v = verdict(i);
           const { cls, label, Icon } = STATUS_STYLE[v];
+          const startsGroup = p.of && (i === 0 || parts[i - 1].of?.item_no !== p.of.item_no || parts[i - 1].of?.color_id !== p.of.color_id);
           return (
-            <div key={`${p.item_no}|${p.color_id}`} className="flex items-center gap-2 justify-between">
-              <FigPartLine part={p} qty={p.qty} />
-              <button
-                type="button"
-                onClick={() => cycle(i)}
-                title={checks[i]?.reason ? `${checks[i].reason} (tap to change)` : "Tap to change"}
-                className={`shrink-0 text-[10px] font-bold rounded-full px-2 py-1 border flex items-center gap-1 ${cls}`}
-              >
-                <Icon size={10} /> {label}
-              </button>
+            <div key={`${p.item_no}|${p.color_id}`} className="flex flex-col gap-1">
+              {startsGroup && (
+                <p className="text-[10px] uppercase tracking-wider text-slate-500 mt-1">
+                  {p.of.name || p.of.item_no} <span className="font-mono normal-case">{p.of.item_no}</span>
+                  {wholeMissing(p.of) && <span className="text-red-300 normal-case"> · all missing: lists as one part</span>}
+                </p>
+              )}
+              <div className={`flex items-center gap-2 justify-between ${p.of ? "pl-2 border-l border-white/10" : ""}`}>
+                <FigPartLine part={p} qty={p.qty} />
+                <button
+                  type="button"
+                  onClick={() => cycle(i)}
+                  title={checks[i]?.reason ? `${checks[i].reason} (tap to change)` : "Tap to change"}
+                  className={`shrink-0 text-[10px] font-bold rounded-full px-2 py-1 border flex items-center gap-1 ${cls}`}
+                >
+                  <Icon size={10} /> {label}
+                </button>
+              </div>
             </div>
           );
         })}
@@ -120,11 +133,11 @@ export function FigureCheck({ row, onPatch, onAddWanted, onAddInventory }) {
         <button
           type="button"
           onClick={sendToWanted}
-          disabled={!missing.length}
+          disabled={!toOrder.length}
           className="flex items-center gap-1.5 text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-40 text-amber-200 border border-amber-500/30 px-3 py-1.5 rounded-lg"
-          title="Put the missing parts on your Wanted list, under this figure"
+          title="Put the missing parts on your Wanted list, under this figure (a fully missing torso or legs goes on as the whole BrickLink part)"
         >
-          <Plus size={12} /> Add {missing.length || ""} missing to Wanted
+          <Plus size={12} /> Add {toOrder.length || ""} missing to Wanted
         </button>
         <button
           type="button"

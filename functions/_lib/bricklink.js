@@ -186,11 +186,12 @@ async function breakDownAssemblies(env, parts, fetchImpl) {
   for (const part of parts) {
     const result = ASSEMBLY.test(part.item_no) ? await lookupAssemblyParts(env, part, fetchImpl) : { parts: null };
     if (result.retryable) complete = false;
+    const assembly = result.parts ? { item_no: part.item_no, color_id: part.color_id, name: part.name, qty: part.qty } : null;
     for (const p of result.parts || [part]) {
       const key = `${p.item_no}|${p.color_id}`;
       const existing = merged.get(key);
       if (existing) existing.qty += p.qty;
-      else merged.set(key, { ...p });
+      else merged.set(key, assembly ? { ...p, of: assembly } : { ...p }); // `of` = the assembly BrickLink sells it as
     }
   }
   return { parts: [...merged.values()], complete };
@@ -198,7 +199,7 @@ async function breakDownAssemblies(env, parts, fetchImpl) {
 
 /** The parts a minifigure is made of, or [] when BrickLink has no breakdown for it. Throws on API/auth errors. */
 export async function lookupMinifigParts(env, itemNo, fetchImpl = fetch) {
-  const cacheKey = `figparts2:${itemNo.toLowerCase()}`;
+  const cacheKey = `figparts3:${itemNo.toLowerCase()}`;
   const cached = await env.DASHBOARD_KV.get(cacheKey, "json");
   if (cached) return cached;
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { lookupMinifigParts, parseSubsets } from "../../functions/_lib/bricklink.js";
 import { onRequestGet as figPartsApi } from "../../functions/api/bl-minifig-parts.js";
-import { fetchMinifigParts, figPartItems } from "../../src/lib/minifigParts.js";
+import { fetchMinifigParts, figPartItems, missingToOrder } from "../../src/lib/minifigParts.js";
 import { createPart, swapMinifigForParts } from "../../src/lib/usedParts.js";
 import { inventoryRowKey, itemNote } from "../../src/components/PartsPicker.jsx";
 
@@ -59,6 +59,8 @@ describe("BrickLink subsets → minifigure parts", () => {
     };
     const parts = await lookupMinifigParts(env(), "sw0002", fetchImpl);
     expect(parts.map((p) => `${p.item_no}:${p.color_id}x${p.qty}`)).toEqual(["3626pst:2x1", "973pb0002:2x1", "981:2x1", "982:2x1", "983:10x2", "970c02:2x1"]);
+    expect(parts[1].of).toMatchObject({ item_no: "973pb0002c01", color_id: 2 });
+    expect(parts[0].of).toBeUndefined();
   });
 
   it("keeps the assembly, and retries sooner, when BrickLink can't be asked about it", async () => {
@@ -85,6 +87,24 @@ describe("minifigure parts in the app", () => {
     expect(inventoryRowKey(head)).not.toBe(inventoryRowKey({ ...head, fig: undefined }));
     expect(itemNote(head)).toBe("from sw0001");
     expect(itemNote({ spare: true })).toBe("spare");
+  });
+
+  it("lists a whole assembly when all its loose parts are missing, otherwise just the missing parts", () => {
+    const legs = { item_no: "970c02", color_id: 8, name: "Hips and Legs", qty: 1 };
+    const torso = { item_no: "973pb1c01", color_id: 2, name: "Torso", qty: 1 };
+    const parts = [
+      { item_no: "3626pst", color_id: 2, name: "Head", qty: 1 },
+      { item_no: "970", color_id: 8, name: "Hips", qty: 1, of: legs },
+      { item_no: "971", color_id: 8, name: "Leg R", qty: 1, of: legs },
+      { item_no: "972", color_id: 8, name: "Leg L", qty: 1, of: legs },
+      { item_no: "973", color_id: 2, name: "Torso", qty: 1, of: torso },
+      { item_no: "983", color_id: 10, name: "Hand", qty: 2, of: torso },
+    ];
+    const missing = (...idx) => (i) => idx.includes(i);
+    expect(missingToOrder(parts, missing(1, 2, 3, 5)).map((p) => `${p.item_no}${p.assembly ? "*" : ""}`)).toEqual(["970c02*", "983"]);
+    expect(missingToOrder(parts, missing(1, 2, 3, 4, 5)).map((p) => p.item_no)).toEqual(["970c02", "973pb1c01"]);
+    expect(missingToOrder(parts, missing(0, 2)).map((p) => p.item_no)).toEqual(["3626pst", "971"]);
+    expect(missingToOrder(parts, missing())).toEqual([]);
   });
 
   it("fetches each figure once and retries after a failure", async () => {
