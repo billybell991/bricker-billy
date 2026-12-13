@@ -40,7 +40,7 @@ function loadDraft() {
   }
 }
 
-export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, hasGhToken, existingSets = [] }) {
+export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken, hasGhToken, existingSets = [] }) {
   const [draft] = useState(loadDraft);
   const [restored, setRestored] = useState(!!draft);
   const [form, setForm] = useState(draft?.form ? { ...EMPTY_FORM, ...draft.form } : EMPTY_FORM);
@@ -391,8 +391,17 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, hasGhToken, ex
           )}
 
           {!hasGhToken && (
-            <p className="text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5">
-              No GitHub token connected — connect one before adding sets so inventory stays synced across devices.
+            <p className="flex items-center justify-between gap-3 text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5">
+              <span>No GitHub token connected in this browser. Connect one before adding sets so inventory stays synced across devices. Your entries here are kept while you do.</span>
+              {onConnectToken && (
+                <button
+                  type="button"
+                  onClick={onConnectToken}
+                  className="shrink-0 font-bold bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 px-3 py-1.5 rounded-lg transition-colors"
+                >
+                  Connect
+                </button>
+              )}
             </p>
           )}
 

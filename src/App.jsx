@@ -1956,6 +1956,7 @@ export default function App() {
           onClose={() => setShowManualModal(false)}
           onAdd={handleAddManualBatch}
           onAddUsedSets={(added) => usedParts.update((all) => [...added, ...all])}
+          onConnectToken={() => setShowTokenModal(true)}
           hasGhToken={Boolean(ghToken)}
           existingSets={sets}
         />

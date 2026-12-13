@@ -245,7 +245,12 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
 
   return (
     <div className="flex flex-col gap-2">
-      {canVerify && (
+      {!!state.inventory.minifigNotes?.length && (
+        <div className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2 flex items-start justify-between gap-3">
+          <span>Minifigures are missing from this list: {state.inventory.minifigNotes.join("; ")}.</span>
+          <button type="button" onClick={() => setReloadTick((t) => t + 1)} className="shrink-0 font-bold underline">Retry</button>
+        </div>
+      )}      {canVerify && (
         <div className="flex items-center gap-2 flex-wrap text-xs">
           <span className={`font-bold ${verifiedCount === countable.length && countable.length ? "text-green-300" : "text-slate-300"}`}>
             Checked {verifiedCount} / {countable.length}

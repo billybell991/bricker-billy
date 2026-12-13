@@ -52,7 +52,10 @@ function getDirectKey() {
   return directKey;
 }
 
-async function rbGet(path, params = {}, retried = false) {
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const MAX_RATE_RETRIES = 4;
+
+async function rbGet(path, params = {}, retried = false, attempt = 0) {
   const apiUrl = path.startsWith(API) ? path : `${API}${path}?${new URLSearchParams(params)}`;
   let resp = proxyBlocked ? null : await fetch(apiUrl.replace(API, PROXY), { headers: { Accept: "application/json" } });
   // Rebrickable's firewall turns away requests from our server (HTML 403); the browser's own requests get through.
@@ -67,8 +70,14 @@ async function rbGet(path, params = {}, retried = false) {
   }
   const fail = (message, extra = {}) => Object.assign(new Error(message), { status: resp.status, ...extra });
   if (resp.status === 503) {
-    if (!retried && (await migrateLocalRebrickableKey())) return rbGet(path, params, true);
+    if (!retried && (await migrateLocalRebrickableKey())) return rbGet(path, params, true, attempt);
     throw fail("Rebrickable isn't connected yet. Paste your key below.", { needsKey: true });
+  }
+  if (resp.status === 429 && attempt < MAX_RATE_RETRIES) {
+    // Rebrickable allows about one request a second, so wait it out instead of giving up.
+    const wait = Number(resp.headers.get("Retry-After")) || 1.5 * (attempt + 1);
+    await sleep(Math.min(wait, 10) * 1000);
+    return rbGet(path, params, retried, attempt + 1);
   }
   if (resp.status === 401 || resp.status === 403) {
     const { detail } = await resp.json().catch(() => ({}));
@@ -126,45 +135,55 @@ export function mapSetParts(rows) {
   );
 }
 
-// Minifigs need a second lookup each to find their BrickLink number; failures are skipped silently
-// because the set's parts list is the important part.
+// Minifigs need a second lookup each to find their BrickLink number. A figure that can't be resolved is left out of
+// the list but reported in `notes`, so the parts list still loads and the gap is visible rather than silent.
 async function fetchMinifigs(setId) {
+  const notes = [];
   let figs = [];
   try {
     figs = await rbGetAll(`/sets/${encodeURIComponent(setId)}/minifigs/`);
-  } catch {
-    return [];
+  } catch (e) {
+    return { items: [], notes: [`Couldn't load this set's minifigures (${e.message})`] };
   }
-  const out = [];
+  const items = [];
   for (const fig of figs) {
+    const label = fig.set_name || fig.set_num;
     try {
       const detail = await rbGet(`/minifigs/${encodeURIComponent(fig.set_num)}/`);
       const blId = detail?.external_ids?.BrickLink?.[0];
-      if (blId) {
-        out.push({
-          type: "M",
-          item_no: blId,
-          color_id: 0,
-          color_name: "",
-          colorUnmapped: false,
-          name: fig.set_name || detail.name || "",
-          img: fig.set_img_url || detail.set_img_url || "",
-          qty: Number(fig.quantity) || 1,
-          spare: false,
-        });
+      if (!blId) {
+        notes.push(`${label} has no BrickLink number on Rebrickable`);
+        continue;
       }
-    } catch {
-      // skip this figure
+      items.push({
+        type: "M",
+        item_no: blId,
+        color_id: 0,
+        color_name: "",
+        colorUnmapped: false,
+        name: fig.set_name || detail.name || "",
+        img: fig.set_img_url || detail.set_img_url || "",
+        qty: Number(fig.quantity) || 1,
+        spare: false,
+      });
+    } catch (e) {
+      notes.push(`Couldn't load ${label} (${e.message})`);
     }
   }
-  return out;
+  return { items, notes };
 }
 
 export async function fetchSetInventory(setId) {
-  const [info, rows, minifigs] = await Promise.all([
+  const [info, rows] = await Promise.all([
     rbGet(`/sets/${encodeURIComponent(setId)}/`),
     rbGetAll(`/sets/${encodeURIComponent(setId)}/parts/`, { inc_part_details: 1, inc_color_details: 1 }),
-    fetchMinifigs(setId),
   ]);
-  return { name: info?.name || "", year: info?.year || null, items: [...minifigs, ...mapSetParts(rows)] };
+  // After the parts so the two lookups don't hit Rebrickable's rate limit together.
+  const minifigs = await fetchMinifigs(setId);
+  return {
+    name: info?.name || "",
+    year: info?.year || null,
+    items: [...minifigs.items, ...mapSetParts(rows)],
+    minifigNotes: minifigs.notes,
+  };
 }
