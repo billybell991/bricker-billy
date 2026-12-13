@@ -20,7 +20,7 @@ const NO_TRACKED = new Set();
 // For a part you're short on: whether it's already in your BrickLink store (one shared lookup for the whole page).
 function ShortStock({ item }) {
   const store = useStoreInventory();
-  return <StoreCount item={item} store={store} />;
+  return <StoreCount item={item} store={store} className="block max-w-[170px] whitespace-normal leading-tight" />;
 }
 
 // Listed the way BrickLink's inventory is: figures first, then parts grouped by color, then by name.
