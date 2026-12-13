@@ -202,8 +202,9 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
     return items.filter(
       (i) =>
         !i.fig &&
-        (showSpares || !i.spare) &&
-        !(canVerify && hideVerified && verified?.[inventoryRowKey(i)]) &&
+        // Only missing lists every short part, even a checked one or a spare, so it always agrees with the "N parts short" count
+        (showSpares || !i.spare || (onlyShort && isShort(i))) &&
+        !(canVerify && hideVerified && !onlyMissing && verified?.[inventoryRowKey(i)]) &&
         // a figure stays when any of its parts is short
         (!onlyShort || isShort(i) || (i.type === "M" && items.some((p) => p.fig === i.item_no && isShort(p)))) &&
         (!q || [i.item_no, i.name, i.color_name].some((v) => String(v).toLowerCase().includes(q)))
@@ -437,8 +438,8 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
           <div className="flex-1 min-w-[80px] h-1.5 rounded-full bg-white/10 overflow-hidden">
             <div className="h-full bg-green-500 transition-all" style={{ width: `${countable.length ? (verifiedCount / countable.length) * 100 : 0}%` }} />
           </div>
-          <label className="flex items-center gap-1.5 text-slate-300">
-            <input type="checkbox" checked={hideVerified} onChange={(e) => setHideVerified(e.target.checked)} /> Hide checked
+          <label className={`flex items-center gap-1.5 text-slate-300 ${onlyMissing ? "opacity-40" : ""}`} title={onlyMissing ? "Only missing shows every missing part, checked or not" : undefined}>
+            <input type="checkbox" checked={hideVerified} disabled={onlyMissing} onChange={(e) => setHideVerified(e.target.checked)} /> Hide checked
           </label>
           <label className="flex items-center gap-1.5 text-slate-300">
             <input type="checkbox" checked={onlyMissing} onChange={(e) => setOnlyMissing(e.target.checked)} /> Only missing
