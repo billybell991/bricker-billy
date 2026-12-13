@@ -1,5 +1,28 @@
 [
   {
+    "id": "mxmbi3r5p0410",
+    "set_id": "sw0138",
+    "name": "Darth Vader (Episode 3 without Cape)",
+    "theme": "",
+    "from_lot": "Identified from photo",
+    "instructions": false,
+    "box": false,
+    "notes": "",
+    "value": 0,
+    "parts": [
+      {
+        "id": "mxmbi3r5p2dgn",
+        "type": "P",
+        "item_no": "30368",
+        "color_id": 11,
+        "qty": 1,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      }
+    ]
+  },
+  {
     "id": "mxm85ioe5i3oc",
     "set_id": "sw0099",
     "name": "Anakin Skywalker (Padawan) - Yellow Head, Cape",
