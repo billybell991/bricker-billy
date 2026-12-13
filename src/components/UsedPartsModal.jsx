@@ -379,7 +379,9 @@ function SetRow({ usedSet, wantedIndex, expanded, pickerOpen, onTogglePicker, on
   );
 }
 
-const BL_UPLOAD_URL = "https://www.bricklink.com/v2/wanted/upload.page";
+// wantedMoreID=0 is the wanted list you keep these in.
+const BL_WANTED_URL = "https://www.bricklink.com/v2/wanted/search.page?wantedMoreID=0";
+const BL_UPLOAD_URL = "https://www.bricklink.com/v2/wanted/upload.page?wantedMoreID=0";
 
 // The one place to get new missing parts onto your BrickLink wanted list. BrickLink has no wanted-list API, so this
 // copies the new parts as BrickLink XML and opens BrickLink's upload page; you paste and upload there, then confirm here
@@ -441,7 +443,10 @@ function WantedSyncPanel({ entries, xml, wantedCount, untracked, notice, viewing
         </div>
         <div className={step}>
           <span className={num}>3</span>
-          <span>When BrickLink says they were added, come back and click Done.</span>
+          <span>
+            When BrickLink says they were added, check them on{" "}
+            <a href={BL_WANTED_URL} target="_blank" rel="noreferrer" className="underline font-bold">your wanted list</a>, then click Done here.
+          </span>
         </div>
         <div className="flex gap-2 mt-1">
           <button
@@ -529,6 +534,9 @@ function WantedSyncPanel({ entries, xml, wantedCount, untracked, notice, viewing
           {wantedCount > 0 && (
             <button onClick={onClear} className="text-xs text-slate-400 hover:text-red-400">Forget BrickLink list</button>
           )}
+          <a href={BL_WANTED_URL} target="_blank" rel="noreferrer" className={small}>
+            <ExternalLink size={13} /> Open my BrickLink wanted list
+          </a>
         </div>
       )}
     </div>
