@@ -31,24 +31,35 @@ export function missingFromHave(items, have) {
 // A minifigure row can be expanded into its own parts. Those parts are added to the inventory handed to onInventory,
 // so the parent treats them like any other row. In "missing" mode a figure and its parts are alternatives: picking one
 // clears the other.
-export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected, setSelected, onInventory, mode = "missing" }) {
+export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected, setSelected, onInventory, mode = "missing", verified, setVerified, resumeFor }) {
   const haveMode = mode === "have";
+  const canVerify = haveMode && !!setVerified;
   const [state, setState] = useState({ loading: false, error: "", needsKey: false, inventory: null });
   const [filter, setFilter] = useState("");
   const [showSpares, setShowSpares] = useState(false);
+  const [hideVerified, setHideVerified] = useState(false);
   const [reloadTick, setReloadTick] = useState(0);
   const [openFigs, setOpenFigs] = useState({}); // figure number → "loading" | "open" | error message
   const requestRef = useRef(0);
   const inventoryRef = useRef(null);
   const onInventoryRef = useRef(onInventory);
   const setSelectedRef = useRef(setSelected);
+  const setVerifiedRef = useRef(setVerified);
+  const resumeRef = useRef(resumeFor);
   onInventoryRef.current = onInventory;
   setSelectedRef.current = setSelected;
+  setVerifiedRef.current = setVerified;
+  resumeRef.current = resumeFor;
   inventoryRef.current = state.inventory;
 
   useEffect(() => {
     const request = ++requestRef.current;
-    setSelectedRef.current({});
+    // The parent can hand back the counts and checks from an earlier visit to this same set.
+    const resuming = !!setId && resumeRef.current === setId;
+    if (!resuming) {
+      setSelectedRef.current({});
+      setVerifiedRef.current?.({});
+    }
     setOpenFigs({});
     if (!setId) {
       setState({ loading: false, error: "", needsKey: false, inventory: null });
@@ -59,7 +70,7 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
       .then((inventory) => {
         if (request !== requestRef.current) return;
         setState({ loading: false, error: "", needsKey: false, inventory });
-        if (haveMode) setSelectedRef.current(allPresent(inventory.items || []));
+        if (haveMode) setSelectedRef.current((prev) => ({ ...allPresent(inventory.items || []), ...(resuming ? prev : {}) }));
         onInventoryRef.current?.(inventory);
       })
       .catch((e) => {
@@ -107,18 +118,22 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
       (i) =>
         !i.fig &&
         (showSpares || !i.spare) &&
+        !(canVerify && hideVerified && verified?.[inventoryRowKey(i)]) &&
         (!q || [i.item_no, i.name, i.color_name].some((v) => String(v).toLowerCase().includes(q)))
     );
-  }, [state.inventory, filter, showSpares]);
+  }, [state.inventory, filter, showSpares, hideVerified, canVerify, verified]);
 
   const selectable = (item) => !item.colorUnmapped && !tracked.has(itemKey(item));
 
   const partsOf = (fig) => (state.inventory?.items || []).filter((i) => i.fig === fig.item_no);
 
+  const toggleVerified = (item) => setVerified((v) => ({ ...v, [inventoryRowKey(item)]: !v[inventoryRowKey(item)] }));
+
   const setNeeded = (item, value) => {
     const key = inventoryRowKey(item);
     const qty = Math.min(item.qty, Math.max(0, parseInt(value, 10) || 0));
     const items = state.inventory?.items || [];
+    if (canVerify) setVerified((v) => ({ ...v, [key]: true })); // counting a part counts as checking it
     setSelected((s) => {
       if (haveMode) return { ...s, [key]: qty };
       const { [key]: _removed, ...rest } = s;
@@ -168,8 +183,19 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
     const fig = item.type === "M";
     const summary = fig && openFigs[item.item_no] !== "open" ? figSummary(item) : "";
     return (
-      <tr key={key} className={`border-t border-white/5 ${isTracked ? "opacity-50" : ""} ${child ? "bg-black/10" : ""}`}>
-        <td className={`py-1.5 pr-2 w-32 ${child ? "pl-6" : ""}`}>
+      <tr
+        key={key}
+        onClick={canVerify ? () => toggleVerified(item) : undefined}
+        className={`border-t border-white/5 ${isTracked ? "opacity-50" : ""} ${child ? "bg-black/10" : ""} ${
+          canVerify ? `cursor-pointer select-none hover:bg-white/5 ${verified?.[key] ? "bg-green-500/10" : ""}` : ""
+        }`}
+      >
+        {canVerify && (
+          <td className="py-1.5 pr-1 w-6 text-center" title={verified?.[key] ? "Checked: tap the row to undo" : "Tap the row to mark as checked"}>
+            <span className={`text-base font-black ${verified?.[key] ? "text-green-400" : "text-white/15"}`}>✓</span>
+          </td>
+        )}
+        <td className={`py-1.5 pr-2 w-32 ${child ? "pl-6" : ""}`} onClick={(e) => e.stopPropagation()}>
           <IntField
             min={0}
             max={item.qty}
@@ -189,7 +215,7 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
         </td>
         <td className="py-1.5 pr-2">
           <div className="flex items-center gap-2">
-            {fig && <FigToggle open={openFigs[item.item_no] === "open" || openFigs[item.item_no] === "loading"} onClick={() => toggleFig(item)} />}
+            {fig && <span onClick={(e) => e.stopPropagation()}><FigToggle open={openFigs[item.item_no] === "open" || openFigs[item.item_no] === "loading"} onClick={() => toggleFig(item)} /></span>}
             <Thumb src={item.img || itemImageUrl(item)} className={child ? "w-7 h-7" : "w-9 h-9"} />
             <div className="min-w-0">
               <p className="text-xs text-white truncate max-w-[260px]">{item.name || item.item_no}</p>
@@ -214,8 +240,31 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
     );
   };
 
+  const countable = state.inventory.items.filter((i) => !i.fig && !i.spare);
+  const verifiedCount = canVerify ? countable.filter((i) => verified?.[inventoryRowKey(i)]).length : 0;
+
   return (
     <div className="flex flex-col gap-2">
+      {canVerify && (
+        <div className="flex items-center gap-2 flex-wrap text-xs">
+          <span className={`font-bold ${verifiedCount === countable.length && countable.length ? "text-green-300" : "text-slate-300"}`}>
+            Checked {verifiedCount} / {countable.length}
+          </span>
+          <div className="flex-1 min-w-[80px] h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div className="h-full bg-green-500 transition-all" style={{ width: `${countable.length ? (verifiedCount / countable.length) * 100 : 0}%` }} />
+          </div>
+          <label className="flex items-center gap-1.5 text-slate-300">
+            <input type="checkbox" checked={hideVerified} onChange={(e) => setHideVerified(e.target.checked)} /> Hide checked
+          </label>
+          <button
+            type="button"
+            onClick={() => setVerified((v) => ({ ...v, ...Object.fromEntries(rows.filter((i) => !i.spare).map((i) => [inventoryRowKey(i), true])) }))}
+            className="text-slate-300 hover:text-white underline"
+          >
+            Check all shown
+          </button>
+        </div>
+      )}
       <div className="flex items-center gap-2 flex-wrap">
         <input
           className={`${inputCls} flex-1 min-w-[160px]`}
@@ -228,7 +277,7 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
           <input type="checkbox" checked={showSpares} onChange={(e) => setShowSpares(e.target.checked)} /> Spares
         </label>
         {haveMode ? (
-          <button type="button" onClick={() => setSelected(allPresent(state.inventory.items))} className="text-xs text-slate-300 hover:text-white underline">
+          <button type="button" onClick={() => { setSelected(allPresent(state.inventory.items)); setVerified?.({}); }} className="text-xs text-slate-300 hover:text-white underline">
             Reset all to full
           </button>
         ) : (
@@ -254,10 +303,10 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
                 <Fragment key={inventoryRowKey(item)}>
                   {renderRow(item)}
                   {fig && figOpen === "loading" && (
-                    <tr className="bg-black/10"><td colSpan={4} className="py-1.5 pl-10 text-xs text-slate-400"><span className="flex items-center gap-2"><Loader2 size={12} className="animate-spin" /> Loading parts…</span></td></tr>
+                    <tr className="bg-black/10"><td colSpan={5} className="py-1.5 pl-10 text-xs text-slate-400"><span className="flex items-center gap-2"><Loader2 size={12} className="animate-spin" /> Loading parts…</span></td></tr>
                   )}
                   {fig && figOpen && figOpen !== "loading" && figOpen !== "open" && (
-                    <tr className="bg-black/10"><td colSpan={4} className="py-1.5 pl-10 text-xs text-red-300">{figOpen}</td></tr>
+                    <tr className="bg-black/10"><td colSpan={5} className="py-1.5 pl-10 text-xs text-red-300">{figOpen}</td></tr>
                   )}
                   {fig && figOpen === "open" && partsOf(item).map(renderRow)}
                 </Fragment>

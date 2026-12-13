@@ -1,4 +1,5 @@
 import { json } from "../_lib/env.js";
+import { diffLots, recordTx } from "../_lib/txlog.js";
 
 // The loose parts stock, shared by every device. Stored in KV as { version, list, updated, by }.
 // PUT sends the version it started from; if another device saved in between, the answer is 409 with the current copy
@@ -20,8 +21,19 @@ export const onRequestPut = async ({ request, env, data }) => {
     return json({ error: "Expected a list of lots." }, 400);
   }
   const current = await read(env);
-  if (Number(body.baseVersion) !== current.version) return json({ error: "Changed on another device.", ...current }, 409);
+  const entry = { action: "loose-parts.save", by: data.email, baseVersion: Number(body.baseVersion), fromVersion: current.version };
+  if (Number(body.baseVersion) !== current.version) {
+    await recordTx(env, { ...entry, outcome: "conflict" });
+    return json({ error: "Changed on another device.", ...current }, 409);
+  }
   const version = current.version + 1;
-  await env.DASHBOARD_KV.put(KEY, JSON.stringify({ version, list, updated: new Date().toISOString(), by: data.email }));
+  try {
+    await env.DASHBOARD_KV.put(KEY, JSON.stringify({ version, list, updated: new Date().toISOString(), by: data.email }));
+  } catch (e) {
+    await recordTx(env, { ...entry, outcome: "error", error: e.message });
+    throw e;
+  }
+  // The before-image is the whole previous list: restoring it (as a new version) undoes this save.
+  await recordTx(env, { ...entry, outcome: "ok", version, summary: diffLots(current.list, list), before: current.list ?? null });
   return json({ version });
 };

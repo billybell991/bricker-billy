@@ -197,6 +197,28 @@ not always complete, so if a barcode doesn't match, the app asks for the number 
 
 ---
 
+## 6d. Orders and where things are
+
+The **Orders** button (header) lists your unshipped BrickLink orders, Pending through Packed, from `/api/orders` (read-only,
+cached two minutes; the buyer's email and address are never sent to the browser). Two views:
+
+- **Picklist**: every item on the chosen orders, totalled across orders, grouped by place in the lego room in the order you walk
+  it (desk, bins/cabinets, craft boxes, roller cart, sealed bookcases, used-set bins). Tap a row to tick it off; ticks are kept
+  in that browser. Each row also shows what your BrickLink store holds now (orders already take stock out of the store, so this
+  is what's left after the order). Packed orders are left out unless you tick *Include orders that are already packed*.
+- **Orders**: one card per order with its items, each with its location.
+
+Locations come from `src/lib/locations.js`, which is the one place the rules live. The BrickLink lot **remark** (your bin tag) always
+wins: a craft-box name (Weapons, Headgear, Torsos 2...) or cabinet drawer (Animals, Misc. Slopes...) names the spot, and
+`Set#NNNN (...)`, `NNNN - ...` or `From Set NNNN ...` means a bag in the lower desk drawers. With no tag, the item's type decides:
+minifigs go to the upper desk drawers (collectible ones to the roller cart), used sets to the black fabric bins, sealed sets to a
+bookcase by sheet theme (Star Wars 1, Harry Potter 2, Disney 3), `30xxx` polybags to the roller cart. Untagged parts show
+"find by part number" until the cabinet drawers are mapped. Nothing is written back to BrickLink.
+
+`/api/admin/bl-lots` (admins) exports every store lot with its remarks as JSON; it was used to check the tags against these rules.
+
+---
+
 ## 7. Business Rules
 
 | Signal | Criteria |

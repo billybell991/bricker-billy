@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { X, Plus, Loader2 } from "lucide-react";
 import { DecimalField, IntField } from "./NumberFields.jsx";
+import { PartsPicker, missingFromHave, itemNote } from "./PartsPicker.jsx";
+import { inputCls, labelCls } from "./usedPartsShared.jsx";
+import { createUsedSet, createPart, loadWantedItems, buildWantedIndex } from "../lib/usedParts.js";
 
 const EMPTY_FORM = {
   set_number: "",
@@ -9,6 +12,10 @@ const EMPTY_FORM = {
   condition: "new",
   notes: "",
 };
+
+const EMPTY_USED = { from_lot: "", instructions: false, box: false };
+const LOOKS_LIKE_SET = /^\d{3,}(-\d+)?$/;
+const LOOKUP_DELAY_MS = 600;
 
 function normalizeSetId(raw) {
   const trimmed = raw.trim();
@@ -21,12 +28,71 @@ function bricklinkImageUrl(setId) {
   return `https://img.bricklink.com/ItemImage/SN/0/${setId}.png`;
 }
 
-export function ManualEntryModal({ onClose, onAdd, hasGhToken, existingSets = [] }) {
-  const [form, setForm] = useState(EMPTY_FORM);
+const DRAFT_KEY = "bl_add_set_draft";
+
+// The in-progress Add Set form, including the used-set parts count, survives closing the modal or reloading.
+function loadDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    return d && typeof d === "object" && d.form?.set_number ? d : null;
+  } catch {
+    return null;
+  }
+}
+
+export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, hasGhToken, existingSets = [] }) {
+  const [draft] = useState(loadDraft);
+  const [restored, setRestored] = useState(!!draft);
+  const [form, setForm] = useState(draft?.form ? { ...EMPTY_FORM, ...draft.form } : EMPTY_FORM);
+  const [usedForm, setUsedForm] = useState(draft?.usedForm ? { ...EMPTY_USED, ...draft.usedForm } : EMPTY_USED);
+  const [lookupId, setLookupId] = useState(() =>
+    draft?.form?.condition === "used" && LOOKS_LIKE_SET.test(draft.form.set_number.trim()) ? normalizeSetId(draft.form.set_number) : ""
+  );
+  const [inventory, setInventory] = useState(null);
+  const [selected, setSelected] = useState(draft?.selected || {});
+  const [verified, setVerified] = useState(draft?.verified || {});
+  // The set the counts and checks belong to, so the parts list resumes them instead of starting from full.
+  const [progressFor, setProgressFor] = useState(draft?.progressFor || "");
+  const saved = useRef(false);
+  const wantedIndex = useMemo(() => buildWantedIndex(loadWantedItems()), []);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState(null); // { kind: 'ok'|'warn'|'err', msg }
   const [confirmedDuplicate, setConfirmedDuplicate] = useState(false);
+  const isUsed = form.condition === "used";
+
+  useEffect(() => {
+    if (lookupId) setProgressFor(lookupId);
+  }, [lookupId]);
+
+  useEffect(() => {
+    if (saved.current) return;
+    if (form.set_number.trim()) localStorage.setItem(DRAFT_KEY, JSON.stringify({ form, usedForm, selected, verified, progressFor }));
+    else localStorage.removeItem(DRAFT_KEY);
+  }, [form, usedForm, selected, verified, progressFor]);
+
+  const startOver = () => {
+    localStorage.removeItem(DRAFT_KEY);
+    setForm(EMPTY_FORM);
+    setUsedForm(EMPTY_USED);
+    setLookupId("");
+    setInventory(null);
+    setSelected({});
+    setVerified({});
+    setProgressFor("");
+    setRestored(false);
+  };
+
+  // The parts list only loads for used sets, once the number looks complete.
+  useEffect(() => {
+    const text = form.set_number.trim();
+    const id = isUsed && LOOKS_LIKE_SET.test(text) ? normalizeSetId(text) : "";
+    const timer = setTimeout(() => setLookupId(id), id ? LOOKUP_DELAY_MS : 0);
+    return () => clearTimeout(timer);
+  }, [form.set_number, isUsed]);
+
+  const missingItems = useMemo(() => missingFromHave(inventory?.items || [], selected), [inventory, selected]);
+  const missingPieces = missingItems.reduce((n, m) => n + m.qty, 0);
 
   const validate = () => {
     const e = {};
@@ -85,7 +151,20 @@ export function ManualEntryModal({ onClose, onAdd, hasGhToken, existingSets = []
       // conflicts from CDN-cached sha values between sequential PUTs.
       const result = await onAdd(entries);
       if (result?.pushed) {
+        if (isUsed && onAddUsedSets) {
+          // One used set per copy, each starting with the same shortfall list.
+          onAddUsedSets(
+            entries.map(() => ({
+              ...createUsedSet({ ...usedForm, set_id: setId, name: inventory?.name || "", notes: form.notes }),
+              parts: missingItems.map(({ item: i, qty: short }) =>
+                createPart({ type: i.type, item_no: i.item_no, color_id: i.color_id, qty: short, note: itemNote(i) })
+              ),
+            }))
+          );
+        }
         setStatus({ kind: "ok", msg: qty > 1 ? `${qty} copies saved & pushed to GitHub.` : "Saved & pushed to GitHub. Sync will run in ~1 min." });
+        saved.current = true;
+        localStorage.removeItem(DRAFT_KEY);
         setTimeout(() => onClose(), 1200);
       } else if (!hasGhToken) {
         setStatus({
@@ -151,7 +230,7 @@ export function ManualEntryModal({ onClose, onAdd, hasGhToken, existingSets = []
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="card w-full max-w-md relative animate-fade-in">
+      <div className={`card w-full ${isUsed ? "max-w-2xl" : "max-w-md"} max-h-[92vh] overflow-y-auto relative animate-fade-in`}>
         {/* Header */}
         <div className="flex items-center justify-between p-6 pb-4 border-b border-white/10">
           <div>
@@ -159,6 +238,12 @@ export function ManualEntryModal({ onClose, onAdd, hasGhToken, existingSets = []
             <p className="text-xs text-slate-400 mt-0.5">
               Just the set number, what you paid, and how many. BrickLink + BrickEconomy data fills in on the next sync.
             </p>
+            {restored && (
+              <p className="text-xs text-amber-300 mt-1">
+                Picked up where you left off.{" "}
+                <button type="button" onClick={startOver} className="underline hover:text-white">Start over</button>
+              </p>
+            )}
           </div>
           <button
             onClick={onClose}
@@ -198,6 +283,48 @@ export function ManualEntryModal({ onClose, onAdd, hasGhToken, existingSets = []
               ))}
             </div>
           </div>
+
+          {isUsed && (
+            <>
+              <div>
+                <label className={labelCls}>Parts You Have</label>
+                <div className="bg-white/5 border border-white/10 rounded-xl p-3">
+                  {lookupId ? (
+                    <PartsPicker
+                      setId={lookupId}
+                      wantedIndex={wantedIndex}
+                      selected={selected}
+                      setSelected={setSelected}
+                      onInventory={setInventory}
+                      verified={verified}
+                      setVerified={setVerified}
+                      resumeFor={progressFor}
+                      mode="have"
+                    />
+                  ) : (
+                    <p className="text-xs text-slate-500">Enter the set number to load its parts list, then tap − for anything that's short.</p>
+                  )}
+                </div>
+                {lookupId && (
+                  <p className="text-xs text-slate-400 mt-1.5">
+                    {missingItems.length
+                      ? `${missingItems.length} part${missingItems.length === 1 ? "" : "s"} (${missingPieces} pieces) short: will go on your wanted list`
+                      : "Nothing short: the set looks complete."}
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-300">
+                <input
+                  className={`${inputCls} flex-1 min-w-40`}
+                  value={usedForm.from_lot}
+                  onChange={(e) => setUsedForm((u) => ({ ...u, from_lot: e.target.value }))}
+                  placeholder="From lot (e.g. Westboro Lot)"
+                />
+                <label className="flex items-center gap-1.5"><input type="checkbox" checked={usedForm.instructions} onChange={(e) => setUsedForm((u) => ({ ...u, instructions: e.target.checked }))} />Has instructions</label>
+                <label className="flex items-center gap-1.5"><input type="checkbox" checked={usedForm.box} onChange={(e) => setUsedForm((u) => ({ ...u, box: e.target.checked }))} />Has box</label>
+              </div>
+            </>
+          )}
 
           <div>
             <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">

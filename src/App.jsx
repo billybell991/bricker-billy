@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from "react";
-import { RefreshCw, Search, SlidersHorizontal, LayoutGrid, List, Plus, Trash2, Github, Download, Printer, BarChart3, User, ScanBarcode } from "lucide-react";
+import { RefreshCw, Search, SlidersHorizontal, LayoutGrid, List, Plus, Trash2, Github, Download, Printer, BarChart3, User, ScanBarcode, ClipboardList } from "lucide-react";
 import { SetCard } from "./components/SetCard.jsx";
 import { AdModal } from "./components/AdModal.jsx";
 import { AddToBrickLinkModal } from "./components/AddToBrickLinkModal.jsx";
@@ -16,6 +16,7 @@ import { UsageModal } from "./components/UsageModal.jsx";
 import { LoosePartsModal } from "./components/LoosePartsModal.jsx";
 import { HeaderMenu } from "./components/HeaderMenu.jsx";
 import { EstimatorModal } from "./components/EstimatorModal.jsx";
+import { OrdersModal } from "./components/OrdersModal.jsx";
 import { useAuth } from "./lib/auth.jsx";
 import { useLooseParts } from "./lib/useLooseParts.js";
 import { useUsedParts } from "./lib/useUsedParts.js";
@@ -883,6 +884,7 @@ export default function App() {
   const [showSoldSets, setShowSoldSets] = useState(false);
   const [showShippingLabels, setShowShippingLabels] = useState(false);
   const [showEstimator, setShowEstimator] = useState(false);
+  const [showOrders, setShowOrders] = useState(false);
 
   const fetchData = useCallback((isRefresh = false) => {
     if (isRefresh) setSyncing(true);
@@ -1298,6 +1300,12 @@ export default function App() {
     return new Set(soldSets.map((s) => s.id));
   }, [soldSets]);
 
+  // Set number -> sheet theme, so the Orders picklist can point a sealed set at its bookcase.
+  const themeBySetNumber = useMemo(
+    () => Object.fromEntries((data?.sets || []).filter((s) => s.set_number && s.theme).map((s) => [String(s.set_number).replace(/-\d+$/, ""), s.theme])),
+    [data]
+  );
+
   // Inventory view always comes from one unified set list.
   const sets = useMemo(() => {
     if (!data?.sets) return [];
@@ -1559,6 +1567,14 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-1.5 flex-wrap">
+            <button
+              onClick={() => setShowOrders(true)}
+              title="Unshipped BrickLink orders and a picklist"
+              className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
+            >
+              <ClipboardList size={14} />
+              Orders
+            </button>
             <HeaderMenu
               label="Sets"
               icon="📦"
@@ -1939,6 +1955,7 @@ export default function App() {
         <ManualEntryModal
           onClose={() => setShowManualModal(false)}
           onAdd={handleAddManualBatch}
+          onAddUsedSets={(added) => usedParts.update((all) => [...added, ...all])}
           hasGhToken={Boolean(ghToken)}
           existingSets={sets}
         />
@@ -1946,6 +1963,7 @@ export default function App() {
 
       {/* ── Estimator Modal ── */}
       {showEstimator && <EstimatorModal onClose={() => setShowEstimator(false)} />}
+      {showOrders && <OrdersModal onClose={() => setShowOrders(false)} themes={themeBySetNumber} />}
 
       {/* ── GitHub Token Modal ── */}
       {showTokenModal && (

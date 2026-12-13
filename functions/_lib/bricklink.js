@@ -238,6 +238,74 @@ export async function storeLots(env, fetchImpl = fetch) {
   return slimLots(payload.data);
 }
 
+export const OPEN_ORDER_STATUSES = ["PENDING", "UPDATED", "PROCESSING", "READY", "PAID", "PACKED"];
+const MAX_OPEN_ORDERS = 60;
+const ORDERS_TTL = 120;
+const ORDERS_KV = "orders:open";
+
+/** One order with only what filling it needs (no buyer email or address). */
+export function slimOrder(order, items) {
+  return {
+    order_id: order.order_id,
+    date_ordered: order.date_ordered,
+    status: String(order.status || "").toUpperCase(),
+    buyer_name: order.buyer_name || "",
+    total_count: Number(order.total_count) || 0,
+    unique_count: Number(order.unique_count) || 0,
+    grand_total: order.cost?.grand_total ?? null,
+    currency: order.cost?.currency_code || "",
+    items: (items || []).map((it) => ({
+      inventory_id: it.inventory_id,
+      type: it.item?.type,
+      item_no: it.item?.no,
+      name: it.item?.name,
+      category_id: it.item?.category_id,
+      color_id: it.color_id,
+      color_name: it.color_name,
+      qty: Number(it.quantity) || 0,
+      condition: it.new_or_used,
+      completeness: it.completeness,
+      remarks: it.remarks || "",
+    })),
+  };
+}
+
+async function blGet(env, url, fetchImpl) {
+  const resp = await fetchImpl(url, { headers: { Authorization: await oauthHeader("GET", url, credsFrom(env)), Accept: "application/json" } });
+  const payload = await resp.json().catch(() => null);
+  if (!resp.ok || payload?.meta?.code !== 200) {
+    throw new Error(payload?.meta?.description || payload?.meta?.message || `BrickLink responded ${resp.status}`);
+  }
+  return payload.data;
+}
+
+/**
+ * Orders you still have to deal with (received, not yet shipped, not archived), newest first, each with its items.
+ * Read-only. Cached for two minutes unless fresh is set; items come from one request per order, a few at a time.
+ */
+export async function openOrders(env, { fresh = false } = {}, fetchImpl = fetch) {
+  if (!fresh) {
+    const cached = await env.DASHBOARD_KV.get(ORDERS_KV, "json");
+    if (cached) return cached;
+  }
+  const status = OPEN_ORDER_STATUSES.map((s) => s.toLowerCase()).join(",");
+  const list = (await blGet(env, `${API}/orders?direction=in&status=${status}&filed=false`, fetchImpl)) || [];
+  const orders = list.sort((a, b) => String(b.date_ordered).localeCompare(String(a.date_ordered))).slice(0, MAX_OPEN_ORDERS);
+  const out = new Array(orders.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < orders.length) {
+      const i = next++;
+      const batches = await blGet(env, `${API}/orders/${orders[i].order_id}/items`, fetchImpl);
+      out[i] = slimOrder(orders[i], (batches || []).flat());
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(4, orders.length) }, worker));
+  const result = { updated: new Date().toISOString(), truncated: list.length > MAX_OPEN_ORDERS, orders: out };
+  await env.DASHBOARD_KV.put(ORDERS_KV, JSON.stringify(result), { expirationTtl: ORDERS_TTL });
+  return result;
+}
+
 const COMPLETENESS = new Set(["S", "C", "B"]);
 const clip = (s, n) => String(s ?? "").trim().slice(0, n);
 

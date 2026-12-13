@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+import { openOrders, slimOrder } from "../../functions/_lib/bricklink.js";
+import { onRequestGet as ordersApi } from "../../functions/api/orders.js";
+import { cleanRemark, locate } from "../../src/lib/locations.js";
+import { buildPicklist, pruneDone, storeKeyFor } from "../../src/lib/orders.js";
+
+const memoryKv = () => {
+  const store = new Map();
+  return { get: async (k) => (store.has(k) ? JSON.parse(store.get(k)) : null), put: async (k, v) => void store.set(k, v) };
+};
+const env = () => ({ DASHBOARD_KV: memoryKv(), BL_CONSUMER_KEY: "a", BL_CONSUMER_SECRET: "b", BL_TOKEN: "c", BL_TOKEN_SECRET: "d" });
+const ok = (data) => ({ ok: true, status: 200, json: async () => ({ meta: { code: 200 }, data }) });
+
+const part = (o = {}) => ({ type: "PART", item_no: "3001", color_id: 5, color_name: "Red", condition: "U", qty: 2, remarks: "", ...o });
+
+describe("where an item is kept", () => {
+  it("decodes BrickLink's escaped remarks", () => {
+    expect(cleanRemark("Set#60316 &#40;Police Station&#41; &amp; more")).toBe("Set#60316 (Police Station) & more");
+  });
+
+  it("lets the remark win: craft boxes (variants folded), cabinet drawers and set-parts bags", () => {
+    expect(locate(part({ remarks: "Head Gear" }))).toMatchObject({ zone: "craft", spot: "Headgear", source: "remark" });
+    expect(locate(part({ remarks: "Torsos 2" }))).toMatchObject({ zone: "craft", spot: "Torsos 2" });
+    expect(locate(part({ remarks: "Misc. Slopes" }))).toMatchObject({ zone: "cabinets", spot: "Misc. Slopes" });
+    for (const remarks of ["Set#60316 &#40;Police Station&#41;", "76231 - Marvel 2022 Advent Calendar", "From Set 70818 (2) Double-Decker Couch", "Doc Ock&#39;s Fusion Lab &#40;4857&#41;"]) {
+      expect(locate(part({ remarks }))).toMatchObject({ zone: "setparts", source: "remark" });
+    }
+    expect(locate(part({ remarks: "From Set 70818 (2) Double-Decker Couch" })).spot).toBe("bag 70818");
+  });
+
+  it("says so when a part has no tag, and shows free-text notes as they are", () => {
+    expect(locate(part())).toMatchObject({ zone: "cabinets", source: "unmapped" });
+    expect(locate(part({ remarks: "Spare parts" }))).toMatchObject({ source: "unmapped" });
+    expect(locate(part({ remarks: "In with boxed used sets on top-right" }))).toMatchObject({ zone: "other", spot: "In with boxed used sets on top-right" });
+  });
+
+  it("places minifigs by prefix and sets by condition, theme and number", () => {
+    expect(locate({ type: "MINIFIG", item_no: "cty0816", condition: "U" })).toMatchObject({ zone: "minifigs", spot: "CTY" });
+    expect(locate({ type: "MINIFIG", item_no: "coldis2-13", condition: "N" })).toMatchObject({ zone: "cart" });
+    expect(locate({ type: "SET", item_no: "col15-14", condition: "N", remarks: "Minifigures" })).toMatchObject({ zone: "cart" });
+    const themes = { 75300: "Star Wars", 71043: "Harry Potter", 21045: "Architecture" };
+    expect(locate({ type: "SET", item_no: "75300-1", condition: "N" }, { themes })).toMatchObject({ zone: "sealed", spot: "Bookcase 1 · Star Wars" });
+    expect(locate({ type: "SET", item_no: "21045-1", condition: "N" }, { themes })).toMatchObject({ zone: "sealed", spot: "Architecture" });
+    expect(locate({ type: "SET", item_no: "76100-1", condition: "U" })).toMatchObject({ zone: "usedsets", spot: "bag 76100" });
+    expect(locate({ type: "SET", item_no: "30637-1", condition: "N" })).toMatchObject({ zone: "cart" });
+  });
+});
+
+describe("picklist", () => {
+  const order = (id, items) => ({ order_id: id, items });
+
+  it("totals the same item across orders and walks the zones from the desk outwards", () => {
+    const list = buildPicklist([
+      order(1, [part({ remarks: "Weapons", item_no: "2570", qty: 1 }), part({ item_no: "3001", qty: 4 })]),
+      order(2, [part({ remarks: "Weapons", item_no: "2570", qty: 3 }), { type: "MINIFIG", item_no: "sh0742", condition: "U", qty: 1, remarks: "" }]),
+    ]);
+    expect(list.map((g) => g.zone)).toEqual(["minifigs", "cabinets", "craft"]);
+    const weapons = list[2].rows[0];
+    expect(weapons).toMatchObject({ item_no: "2570", qty: 4, spot: "Weapons" });
+    expect(weapons.orders).toEqual([{ order_id: 1, qty: 1 }, { order_id: 2, qty: 3 }]);
+  });
+
+  it("keeps different colors and conditions apart and unmapped rows last in a zone", () => {
+    const list = buildPicklist([order(1, [part({ item_no: "3001" }), part({ item_no: "3001", color_id: 11 }), part({ item_no: "3001", condition: "N" }), part({ remarks: "Animals", item_no: "99" })])]);
+    expect(list[0].rows).toHaveLength(4);
+    expect(list[0].rows[0].spot).toBe("Animals");
+    expect(list[0].rows.slice(1).every((r) => r.source === "unmapped")).toBe(true);
+  });
+
+  it("matches store keys and drops ticks for rows that are gone", () => {
+    expect(storeKeyFor({ type: "PART", item_no: "3001", color_id: 5 })).toBe("P|3001|5");
+    expect(storeKeyFor({ type: "SET", item_no: "76100-1" })).toBe("S|76100-1|0");
+    const list = buildPicklist([order(1, [part()])]);
+    const key = list[0].rows[0].key;
+    expect(pruneDone({ [key]: true, stale: true }, list)).toEqual({ [key]: true });
+  });
+});
+
+describe("open orders from BrickLink", () => {
+  const orders = [
+    { order_id: 11, date_ordered: "2026-12-01T10:00:00Z", status: "Paid", buyer_name: "A Buyer", buyer_email: "secret@x.com", total_count: 3, unique_count: 1, cost: { grand_total: "12.50", currency_code: "CAD" } },
+    { order_id: 12, date_ordered: "2026-12-05T10:00:00Z", status: "PENDING", buyer_name: "B Buyer", total_count: 1, unique_count: 1, cost: {} },
+  ];
+  const item = { inventory_id: 7, item: { no: "3001", name: "Brick", type: "PART", category_id: 5 }, color_id: 5, color_name: "Red", quantity: 3, new_or_used: "U", remarks: "Weapons" };
+  const fake = (calls) => async (url) => {
+    calls.push(url);
+    return url.includes("/items") ? ok([[item]]) : ok(orders);
+  };
+
+  it("asks only for unshipped, unarchived orders, newest first, with items and no buyer email", async () => {
+    const calls = [];
+    const result = await openOrders(env(), {}, fake(calls));
+    expect(calls[0]).toMatch(/\/orders\?direction=in&status=pending,updated,processing,ready,paid,packed&filed=false/);
+    expect(result.orders.map((o) => o.order_id)).toEqual([12, 11]);
+    expect(result.orders[1]).toMatchObject({ status: "PAID", grand_total: "12.50", items: [{ item_no: "3001", qty: 3, remarks: "Weapons", condition: "U" }] });
+    expect(JSON.stringify(result)).not.toContain("secret@x.com");
+  });
+
+  it("caches for a couple of minutes and refreshes on request", async () => {
+    const e = env();
+    const calls = [];
+    await openOrders(e, {}, fake(calls));
+    const n = calls.length;
+    await openOrders(e, {}, fake(calls));
+    expect(calls.length).toBe(n);
+    await openOrders(e, { fresh: true }, fake(calls));
+    expect(calls.length).toBe(n * 2);
+  });
+
+  it("reports BrickLink's message and missing credentials at the endpoint", async () => {
+    const bad = async () => ({ ok: false, status: 401, json: async () => ({ meta: { code: 401, description: "bad auth" } }) });
+    await expect(openOrders(env(), {}, bad)).rejects.toThrow("bad auth");
+    const call = (e) => ordersApi({ request: new Request("https://x/api/orders"), env: e });
+    expect((await call({ DASHBOARD_KV: memoryKv() })).status).toBe(503);
+  });
+
+  it("slimOrder tolerates an order with no items", () => {
+    expect(slimOrder(orders[1], undefined).items).toEqual([]);
+  });
+});

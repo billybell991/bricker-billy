@@ -5,6 +5,7 @@ import {
   STATUSES,
   CONDITIONS,
   COLORS,
+  loadWantedItems,
   WANTED_LOCAL_KEY,
   colorName,
   parseColor,
@@ -27,7 +28,6 @@ import {
 } from "../lib/usedParts.js";
 import { PartsPicker, inventoryRowKey, itemNote } from "./PartsPicker.jsx";
 import { FigToggle, FigPartLine, FigPartsRows } from "./MinifigBreakdown.jsx";
-import { AddUsedSetModal } from "./AddUsedSetModal.jsx";
 import { inputCls, labelCls, STATUS_STYLE, Thumb, WantedBadge } from "./usedPartsShared.jsx";
 import { IntField } from "./NumberFields.jsx";
 
@@ -622,15 +622,7 @@ export function UsedPartsModal({ sets, update, status, onClose }) {
   const [expandedId, setExpandedId] = useState(null);
   const [pickerId, setPickerId] = useState(null);
   const [query, setQuery] = useState("");
-  const [showAdd, setShowAdd] = useState(false);
-  const [wantedItems, setWantedItems] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(WANTED_LOCAL_KEY) || "[]");
-      return Array.isArray(saved) ? saved : [];
-    } catch {
-      return [];
-    }
-  });
+  const [wantedItems, setWantedItems] = useState(loadWantedItems);
   const wantedIndex = useMemo(() => buildWantedIndex(wantedItems), [wantedItems]);
 
   const saveWanted = (items) => {
@@ -681,18 +673,12 @@ export function UsedPartsModal({ sets, update, status, onClose }) {
           {tab === "sets" && (
             <input className={`${inputCls} ml-auto w-full sm:w-56`} placeholder="Search sets…" value={query} onChange={(e) => setQuery(e.target.value)} />
           )}
-          <button
-            onClick={() => setShowAdd(true)}
-            className={`flex items-center gap-1.5 bg-lego-blue hover:bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-xl ${tab === "sets" ? "" : "ml-auto"}`}
-          >
-            <Plus size={14} /> Add Used Set
-          </button>
         </div>
 
         {tab === "sets" ? (
           <div className="flex flex-col gap-3 overflow-y-auto flex-1">
             {visible.length === 0 && (
-              <p className="text-center text-slate-500 text-sm py-12">{sets.length ? "No sets match." : "No used sets yet. Add one to start tracking missing parts."}</p>
+              <p className="text-center text-slate-500 text-sm py-12">{sets.length ? "No sets match." : "No used sets yet. Use Add Set with condition Used to start tracking missing parts."}</p>
             )}
             {visible.map((s) => (
               <SetRow
@@ -719,19 +705,6 @@ export function UsedPartsModal({ sets, update, status, onClose }) {
           />
         )}
       </div>
-
-      {showAdd && (
-        <AddUsedSetModal
-          existingSets={sets}
-          wantedIndex={wantedIndex}
-          onClose={() => setShowAdd(false)}
-          onAdd={(usedSet) => {
-            update((all) => [usedSet, ...all]);
-            setShowAdd(false);
-            if (usedSet.parts.length) setTab("order");
-          }}
-        />
-      )}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mergeRows, parseDetections, toRow } from "../../src/lib/identify.js";
 import { onRequestPost as geminiProxy } from "../../functions/api/gemini.js";
 import { onRequestGet as rebrickableProxy } from "../../functions/api/rebrickable/[[path]].js";
-import { onRequestPost as saveRbKey } from "../../functions/api/settings/rebrickable-key.js";
+import { onRequestGet as getRbKey, onRequestPost as saveRbKey } from "../../functions/api/settings/rebrickable-key.js";
 import { addPartLot, lookupPrice, oauthHeader, partLotFromRequest, setLotFromRequest, storeInventory, summarizeInventory } from "../../functions/_lib/bricklink.js";
 import { onRequestPost as addSet } from "../../functions/api/bl-add-set.js";
 import { onRequestPost as addLot } from "../../functions/api/bl-add-lot.js";
@@ -190,6 +190,13 @@ describe("Rebrickable proxy", () => {
     expect(init.headers.Authorization).toBe("key kv-key");
   });
 
+  it("reports what Rebrickable answered when it refuses a request", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response('{"detail":"Invalid token."}', { status: 401 })));
+    const resp = await rebrickableProxy({ request: new Request("https://x/api/rebrickable/sets/1-1/"), env: { DASHBOARD_KV: kv({ "config:rebrickable_key": "k" }) } });
+    expect(resp.status).toBe(401);
+    expect((await resp.json()).detail).toContain("Invalid token.");
+  });
+
   it("asks for a key when none is stored", async () => {
     const resp = await rebrickableProxy({ request: new Request("https://x/api/rebrickable/parts/3001/"), env: { DASHBOARD_KV: kv() } });
     expect(resp.status).toBe(503);
@@ -205,6 +212,15 @@ describe("Rebrickable proxy", () => {
     const resp = await saveRbKey({ request: saveReq(" good "), env: adminEnv(store), data: { email: "owner@example.com" } });
     expect(resp.status).toBe(200);
     expect(store.store.get("config:rebrickable_key")).toBe("good");
+  });
+
+  it("hands the saved key to signed-in browsers, and saves a key even when Rebrickable's firewall blocks the server", async () => {
+    const store = kv({ "config:rebrickable_key": "kv-key" });
+    expect(await (await getRbKey({ env: { DASHBOARD_KV: store } })).json()).toEqual({ key: "kv-key" });
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("<html></html>", { status: 403 })));
+    const resp = await saveRbKey({ request: saveReq("new"), env: adminEnv(store), data: { email: "owner@example.com" } });
+    expect(resp.status).toBe(200);
+    expect(store.store.get("config:rebrickable_key")).toBe("new");
   });
 
   it("refuses a key Rebrickable rejects, and non-admins", async () => {
@@ -325,6 +341,26 @@ describe("loose parts shared across devices", () => {
     expect(stale.status).toBe(409);
     expect((await stale.json()).list.map((l) => l.id)).toEqual(["a"]);
     expect((await put(env, [{ nope: 1 }], 1)).status).toBe(400);
+  });
+
+  it("logs each save with the previous list so it can be rolled back, and logs conflicts", async () => {
+    const store = new Map();
+    const env = { DASHBOARD_KV: { get: async (k) => (store.has(k) ? JSON.parse(store.get(k)) : null), put: async (k, v) => void store.set(k, v) } };
+    await put(env, [mk("a", "3001", 1)], 0);
+    await put(env, [mk("a", "3001", 5), mk("b", "3023", 1)], 1);
+    await put(env, [mk("c", "3024", 1)], 0);
+    const records = [...store].filter(([k]) => k.startsWith("tx:")).map(([, v]) => JSON.parse(v));
+    expect(records.map((r) => r.outcome).sort()).toEqual(["conflict", "ok", "ok"]);
+    const second = records.find((r) => r.version === 2);
+    expect(second).toMatchObject({ by: "owner@example.com", summary: { before: 1, after: 2, added: 1, removed: 0, changed: 1 } });
+    expect(second.before.map((l) => [l.id, l.qty])).toEqual([["a", 1]]);
+  });
+
+  it("still saves when the log can't be written", async () => {
+    const store = new Map();
+    const env = { DASHBOARD_KV: { get: async (k) => (store.has(k) ? JSON.parse(store.get(k)) : null), put: async (k, v) => { if (k.startsWith("tx:")) throw new Error("kv down"); store.set(k, v); } } };
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await (await put(env, [mk("a", "3001", 1)], 0)).json()).toEqual({ version: 1 });
   });
 });
 

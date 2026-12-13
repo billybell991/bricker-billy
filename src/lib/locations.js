@@ -1,0 +1,121 @@
+// Where an item is kept in the lego room. The type of item decides the zone; your BrickLink lot remarks (the bin tags)
+// decide the spot and always win over a rule. Nothing here guesses: an item with no tag and no rule says so.
+//
+// locate(item, ctx) → { zone, spot, source: "remark" | "rule" | "unmapped", note? }
+//   item: { type: "PART" | "MINIFIG" | "SET", item_no, condition ("N" | "U"), completeness, remarks }
+//   ctx:  { themes: { "<set number without -1>": "<theme>" } }  (the sheet's theme, used for sealed sets)
+
+/** Zones in the order you'd walk the room, starting at the desk and working right. */
+export const ZONES = [
+  { id: "minifigs", name: "Desk · upper drawers (minifigs)" },
+  { id: "setparts", name: "Desk · lower drawers (set-parts bags)" },
+  { id: "cabinets", name: "Part bins & drawer cabinets" },
+  { id: "craft", name: "Craft-box shelf" },
+  { id: "cart", name: "Roller cart" },
+  { id: "sealed", name: "Sealed sets (bookcases)" },
+  { id: "usedsets", name: "Used sets (black fabric bins)" },
+  { id: "other", name: "Other (see note)" },
+];
+export const zoneName = (id) => ZONES.find((z) => z.id === id)?.name || id;
+export const zoneOrder = (id) => {
+  const i = ZONES.findIndex((z) => z.id === id);
+  return i < 0 ? ZONES.length : i;
+};
+
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+
+/** BrickLink hands remarks back HTML-escaped ("Set#1 &#40;Name&#41;"). */
+export const cleanRemark = (text) =>
+  String(text ?? "")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&([a-z]+);/gi, (m, name) => ENTITIES[name.toLowerCase()] ?? m)
+    .replace(/\s+/g, " ")
+    .trim();
+
+// Craft boxes on the shelf: the remark is the box label. Variants are folded onto the label that is on the box.
+const CRAFT_BOXES = {
+  accessories: "Accessories",
+  "special pieces": "Special Pieces",
+  weapons: "Weapons",
+  headgear: "Headgear",
+  "head gear": "Headgear",
+  "dots 1": "Dots 1",
+  heads: "Heads",
+  legs: "Legs",
+  torsos: "Torsos",
+  "torsos 2": "Torsos 2",
+  "face gear": "Face Gear",
+  "back gear": "Back Gear",
+  hair: "Hair",
+  plants: "Plants",
+};
+
+// Labelled drawers in the cabinets.
+const CABINET_DRAWERS = {
+  animals: "Animals",
+  "misc. slopes": "Misc. Slopes",
+  "misc slopes": "Misc. Slopes",
+  "misc. connectors": "Misc. Connectors",
+  "misc connectors": "Misc. Connectors",
+  "misc 1x4 connectors": "Misc 1x4 Connectors",
+  "socket-click": "SOCKET-click",
+  "socket-ball": "SOCKET-ball",
+};
+
+const SPARE = /^spare parts$/i;
+const SET_NO = /\b(\d{4,7})[A-Za-z]?\b/;
+const SET_SOURCE = /^(?:from\s+set\s*#?\s*|set\s*#?\s*)\d|^\d{4,7}[A-Za-z]?\s*[-(\s]|\(\d{4,7}[A-Za-z]?\)/i;
+
+/** Sealed-set bookcase by sheet theme. Themes not listed here are shown by theme name only. */
+const BOOKCASES = [
+  [/star wars/i, "Bookcase 1"],
+  [/harry potter/i, "Bookcase 2"],
+  [/disney/i, "Bookcase 3"],
+];
+
+export const setBase = (itemNo) => String(itemNo || "").replace(/-\d+$/, "");
+
+const unmapped = (zone, spot, note) => ({ zone, spot, source: "unmapped", ...(note ? { note } : {}) });
+
+function setLocation(item, ctx, remark) {
+  const base = setBase(item.item_no);
+  if (item.condition === "U") {
+    if (/^hp minifigs$/i.test(remark)) return { zone: "minifigs", spot: "HP", source: "remark" };
+    return { zone: "usedsets", spot: `bag ${base}`, source: "rule" };
+  }
+  if (/^30\d{3}$/.test(base)) return { zone: "cart", spot: "drawers C/D (polybags)", source: "rule" };
+  const theme = ctx?.themes?.[base] || "";
+  const case_ = BOOKCASES.find(([re]) => re.test(theme));
+  return { zone: "sealed", spot: case_ ? `${case_[1]} · ${theme}` : theme || "theme unknown", source: "rule" };
+}
+
+export function locate(item, ctx = {}) {
+  const remark = cleanRemark(item.remarks);
+  const key = remark.toLowerCase();
+
+  if (item.type === "SET") {
+    if (/^col/i.test(item.item_no)) return { zone: "cart", spot: "drawer B (collectible minifigs)", source: "rule" };
+    if (remark && !/^(new sets|sets for sale|hp minifigs)$/i.test(remark)) return { zone: "other", spot: remark, source: "remark", note: remark };
+    return setLocation(item, ctx, remark);
+  }
+
+  if (item.type === "MINIFIG") {
+    const prefix = (String(item.item_no).match(/^[a-z]+/i)?.[0] || "").toLowerCase();
+    if (prefix.startsWith("col")) return { zone: "cart", spot: "drawer B (collectible minifigs)", source: "rule" };
+    return { zone: "minifigs", spot: prefix.toUpperCase(), source: remark ? "remark" : "rule" };
+  }
+
+  if (CRAFT_BOXES[key]) return { zone: "craft", spot: CRAFT_BOXES[key], source: "remark" };
+  if (CABINET_DRAWERS[key]) return { zone: "cabinets", spot: CABINET_DRAWERS[key], source: "remark" };
+  if (/^minifigures$/i.test(remark)) return { zone: "minifigs", spot: "", source: "remark" };
+  if (remark && !SPARE.test(remark) && SET_SOURCE.test(remark)) {
+    const no = remark.match(SET_NO)?.[1];
+    return { zone: "setparts", spot: no ? `bag ${no}` : remark, source: "remark", note: remark };
+  }
+  if (remark && !SPARE.test(remark)) return { zone: "other", spot: remark, source: "remark", note: remark };
+  // No tag: bricks, plates and the like live in the bins and cabinets, found by part number (drawer map comes later).
+  return unmapped("cabinets", "", "find by part number");
+}
+
+/** "Craft-box shelf › Weapons", or just the zone when there's no spot. */
+export const describeLocation = (loc) => (loc.spot ? `${zoneName(loc.zone)} › ${loc.spot}` : zoneName(loc.zone));

@@ -247,6 +247,15 @@ export const bareSetNo = (s) => String(s || "").trim().toLowerCase().replace(/-1
 
 export const WANTED_LOCAL_KEY = "bl_wanted_list";
 
+export function loadWantedItems() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(WANTED_LOCAL_KEY) || "[]");
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
 export function parseWantedListXml(text) {
   const doc = new DOMParser().parseFromString(text, "application/xml");
   if (doc.querySelector("parsererror")) throw new Error("That file isn't valid XML.");
