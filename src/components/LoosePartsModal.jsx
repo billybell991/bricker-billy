@@ -169,7 +169,7 @@ function StockPanel({ stock, update, prices, store }) {
   );
 }
 
-export function LoosePartsModal({ stock, update, status, onClose }) {
+export function LoosePartsModal({ stock, update, status, onClose, onAddFigureToWanted, onAddFigureToInventory }) {
   const [tab, setTab] = useState(stock.length ? "stock" : "identify");
   const store = useStoreInventory();
 
@@ -221,6 +221,8 @@ export function LoosePartsModal({ stock, update, status, onClose }) {
         ) : (
           <IdentifyPanel
             store={store}
+            onAddFigureToWanted={onAddFigureToWanted}
+            onAddFigureToInventory={onAddFigureToInventory}
             onAdd={(lots) => {
               update((all) => addLots(all, lots));
               setTab("stock");

@@ -4,7 +4,7 @@
 //  2. Each object is cropped and sent to Brickognize, a recognizer trained only on LEGO, which returns BrickLink item
 //     numbers and colors with similarity scores. The user confirms every row against the cropped picture.
 
-import { COLORS, parseColor } from "./usedParts.js";
+import { COLORS, parseColor, colorName } from "./usedParts.js";
 import { generateContent } from "./gemini.js";
 
 const MAX_EDGE = 1600;
@@ -79,6 +79,61 @@ export async function detectPieces(base64) {
     generationConfig: { responseMimeType: "application/json", responseSchema: DETECT_SCHEMA, temperature: 0.2 },
   });
   return parseDetections(text);
+}
+
+const FIGURE_STATUSES = ["present", "missing", "unsure"];
+
+const FIGURE_SCHEMA = {
+  type: "ARRAY",
+  items: {
+    type: "OBJECT",
+    properties: {
+      n: { type: "INTEGER" },
+      status: { type: "STRING", enum: FIGURE_STATUSES },
+      reason: { type: "STRING" },
+    },
+    required: ["n", "status"],
+  },
+};
+
+/** Gemini's per-part verdicts → { [index]: { status, reason } }. Anything it skipped or garbled is "unsure". */
+export function parseFigureCheck(text, count) {
+  const cleaned = String(text ?? "").replace(/```(?:json)?/gi, "").trim();
+  const start = cleaned.indexOf("[");
+  const end = cleaned.lastIndexOf("]");
+  let rows = [];
+  try {
+    rows = JSON.parse(cleaned.slice(start, end + 1));
+  } catch {
+    throw new Error("Gemini's answer couldn't be read. Try again.");
+  }
+  const out = {};
+  for (let i = 0; i < count; i++) out[i] = { status: "unsure", reason: "" };
+  for (const r of Array.isArray(rows) ? rows : []) {
+    const i = Number(r?.n) - 1; // the prompt numbers parts from 1
+    if (Number.isInteger(i) && i >= 0 && i < count && FIGURE_STATUSES.includes(r.status)) {
+      out[i] = { status: r.status, reason: String(r.reason ?? "").trim() };
+    }
+  }
+  return out;
+}
+
+/**
+ * Asks Gemini which of a minifigure's catalog parts it can see in the picture of the figure.
+ * `parts` is the BrickLink breakdown ([{ item_no, color_id, name, qty }]); `imageDataUrl` is the cropped photo.
+ */
+export async function checkFigureParts(imageDataUrl, parts) {
+  const list = parts.map((p, i) => `${i + 1}. ${p.name || p.item_no} (${colorName(p.color_id) || "no color"}${p.qty > 1 ? `, x${p.qty}` : ""})`).join("\n");
+  const prompt = `The photo shows one LEGO minifigure. It may be complete or it may be missing pieces.
+This is the parts list of the complete figure:
+${list}
+For every numbered part, say whether it is "present" on the figure in the photo, "missing" (clearly not there, e.g. a bare head with no hair or hat, no accessory in the hand, torso with no legs), or "unsure" (hidden, too small, or you can't tell).
+Judge by what each part is and its color. Do not guess: use "unsure" when you can't see enough. Add a few words of reason. Return a JSON array of {n, status, reason}, one per part.`;
+  const text = await generateContent({
+    contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: imageDataUrl.split(",")[1] } }] }],
+    generationConfig: { responseMimeType: "application/json", responseSchema: FIGURE_SCHEMA, temperature: 0.1 },
+  });
+  return parseFigureCheck(text, parts.length);
 }
 
 const loadImage = (src) =>

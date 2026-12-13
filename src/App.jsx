@@ -20,7 +20,7 @@ import { useAuth } from "./lib/auth.jsx";
 import { useLooseParts } from "./lib/useLooseParts.js";
 import { useUsedParts } from "./lib/useUsedParts.js";
 import { LIST_PRICE_PCT, listPrice } from "./lib/pricing.js";
-import { persistUsedPartsRaw, countOutstanding, isSetNumber } from "./lib/usedParts.js";
+import { persistUsedPartsRaw, countOutstanding, isSetNumber, setCatalogUrl, addFigureParts } from "./lib/usedParts.js";
 import { SERVER_TOKEN, serverHasGithubToken, saveGithubTokenOnServer } from "./lib/githubProxy.js";
 
 const ShippingLabelsModal = lazy(() =>
@@ -120,7 +120,9 @@ function normalizeManualEntry(manual) {
     selling_on: manual.selling_on || "",
     notes: manual.notes || "",
     condition: manual.condition || "new",
-    image_url: `images/${String(setId).split("-")[0]}.png`,
+    image_url: isSetNumber(String(setId).split("-")[0])
+      ? `images/${String(setId).split("-")[0]}.png`
+      : `https://img.bricklink.com/ItemImage/MN/0/${encodeURIComponent(setId)}.png`,
     ad_copy: "",
     last_updated: new Date().toISOString(),
     isManual: true,
@@ -1221,6 +1223,42 @@ export default function App() {
     return result;
   };
 
+  // From Loose Parts → Identify: a recognized minifigure's missing parts go on the Wanted list, and the figure into inventory.
+  const handleAddFigureToWanted = (fig) => {
+    const result = addFigureParts(usedParts.sets, fig);
+    usedParts.update((all) => addFigureParts(all, fig).sets);
+    return { added: result.added, skipped: result.skipped };
+  };
+
+  const handleAddFigureToInventory = (fig) => {
+    const now = new Date().toISOString();
+    const entry = {
+      id: `manual_${Date.now()}`,
+      set_id: fig.item_no,
+      set_number: fig.item_no,
+      name: fig.name || `Minifigure ${fig.item_no}`,
+      theme: "",
+      cost: 0,
+      unit_cost: 0,
+      qty_owned: 1,
+      current_value: 0,
+      profit: 0,
+      roi: 0,
+      signal: "No Data",
+      qty_sold_6m: 0,
+      bl_min_price: 0,
+      bl_max_price: 0,
+      selling_on: "",
+      condition: fig.condition,
+      notes: fig.notes || "",
+      image_url: `https://img.bricklink.com/ItemImage/MN/0/${encodeURIComponent(fig.item_no)}.png`,
+      ad_copy: "",
+      last_updated: now,
+      isManual: true,
+    };
+    return handleAddManualBatch([entry]);
+  };
+
   const handleDeleteManual = (id) => {
     setData((prev) => {
       if (!prev) return prev;
@@ -1910,7 +1948,7 @@ export default function App() {
                         />
                         <HoverTrigger set={s}>
                           <a
-                            href={`https://www.bricklink.com/v2/catalog/catalogitem.page?S=${s.set_id}`}
+                            href={setCatalogUrl(s.set_id)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="group/link"
@@ -2047,6 +2085,8 @@ export default function App() {
           stock={looseParts.stock}
           update={looseParts.update}
           status={looseParts.status}
+          onAddFigureToWanted={handleAddFigureToWanted}
+          onAddFigureToInventory={handleAddFigureToInventory}
           onClose={() => setShowLooseParts(false)}
         />
       )}

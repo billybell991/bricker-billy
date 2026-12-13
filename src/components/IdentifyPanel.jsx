@@ -7,7 +7,7 @@ import { LIST_PRICE_PCT, listPrice } from "../lib/pricing.js";
 import { fetchLivePrice } from "../lib/blPrice.js";
 import { StoreCount } from "../lib/storeInventory.jsx";
 import { QtyStepper, inputCls, labelCls, Thumb } from "./usedPartsShared.jsx";
-import { FigToggle, FigPartsList } from "./MinifigBreakdown.jsx";
+import { FigureCheck } from "./FigureCheck.jsx";
 
 const MAX_PHOTOS = 4;
 
@@ -64,8 +64,7 @@ function MatchBadge({ score }) {
   );
 }
 
-function ResultRow({ row, price, store, onChange, onRemove, onRetryPrice }) {
-  const [showParts, setShowParts] = useState(false);
+function ResultRow({ row, price, store, onChange, onRemove, onRetryPrice, onAddWanted, onAddInventory }) {
   const patch = (fields) => onChange({ ...row, ...fields });
   const pickAlternative = (alt) => {
     const current = { item_no: row.item_no, name: row.name, img: row.img, score: row.score, type: row.type };
@@ -152,12 +151,7 @@ function ResultRow({ row, price, store, onChange, onRemove, onRetryPrice }) {
           <PriceInfo row={row} price={price} onRetry={onRetryPrice} />
           <StoreCount item={row} store={store} />
           {row.type === "M" && row.item_no.trim() && (
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center gap-1.5 text-xs text-slate-300">
-                <FigToggle open={showParts} onClick={() => setShowParts((v) => !v)} /> {showParts ? "Parts in this figure" : "Show parts"}
-              </div>
-              {showParts && <FigPartsList itemNo={row.item_no.trim()} count={row.qty} />}
-            </div>
+            <FigureCheck key={row.item_no.trim()} row={row} onPatch={patch} onAddWanted={onAddWanted} onAddInventory={onAddInventory} />
           )}
           {row.alternatives.length > 0 && (
             <div className="flex flex-col gap-1">
@@ -190,7 +184,7 @@ function ResultRow({ row, price, store, onChange, onRemove, onRetryPrice }) {
 
 const blankRow = (crop = "") => ({ key: `m${Date.now()}${Math.random().toString(36).slice(2, 5)}`, type: "P", item_no: "", name: "", img: "", crop, color_id: 0, qty: 1, condition: "U", score: null, alternatives: [] });
 // Photos → proposed parts → review → add to stock.
-export function IdentifyPanel({ onAdd, store }) {
+export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureToInventory }) {
   const [photos, setPhotos] = useState([]); // { name, base64, preview }
   const [phase, setPhase] = useState({ kind: "idle", msg: "" });
   const [rows, setRows] = useState([]);
@@ -204,7 +198,7 @@ export function IdentifyPanel({ onAdd, store }) {
   const [canUseCamera] = useState(() => !!window.matchMedia?.("(pointer: coarse)").matches);
   const busy = phase.kind === "working";
   const missingColor = rows.filter((r) => r.type === "P" && !r.color_id).length;
-  const ready = rows.filter(priceable);
+  const ready = rows.filter((r) => priceable(r) && !r.inInventory); // a figure kept in the Minifigures inventory isn't also listed
 
   // Look up a price for every part/color/condition on the list. Debounced so typing a part number doesn't fire a lookup per key.
   const wantedKeys = [...new Set(rows.filter(priceable).map((r) => priceKey({ ...r, item_no: r.item_no.trim() })))].join(",");
@@ -343,7 +337,7 @@ export function IdentifyPanel({ onAdd, store }) {
           </p>
           <div className="flex flex-col gap-2">
             {rows.map((r) => (
-              <ResultRow key={r.key} row={r} price={rowPrice(r)} store={store} onRetryPrice={retryFailedPrices} onChange={(next) => setRows((all) => all.map((x) => (x.key === r.key ? next : x)))} onRemove={() => setRows((all) => all.filter((x) => x.key !== r.key))} />
+              <ResultRow key={r.key} row={r} price={rowPrice(r)} store={store} onRetryPrice={retryFailedPrices} onAddWanted={onAddFigureToWanted} onAddInventory={onAddFigureToInventory} onChange={(next) => setRows((all) => all.map((x) => (x.key === r.key ? next : x)))} onRemove={() => setRows((all) => all.filter((x) => x.key !== r.key))} />
             ))}
             {unmatched.length > 0 && (
               <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl p-3 flex flex-col gap-2">

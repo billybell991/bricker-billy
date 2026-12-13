@@ -196,6 +196,34 @@ export function itemKey(p) {
   return [p.type, String(p.item_no).toLowerCase(), p.type === "P" ? Number(p.color_id) || 0 : 0].join("|");
 }
 
+/**
+ * Files the parts a minifigure is missing under that figure's number, creating the entry when there isn't one.
+ * A part already tracked for the figure (and not yet received) is skipped. Returns { sets, added, skipped }.
+ */
+export function addFigureParts(sets, { item_no, name = "", parts }) {
+  const figNo = String(item_no || "").trim();
+  const next = sets.map((s) => ({ ...s, parts: [...s.parts] }));
+  let target = next.find((s) => s.set_id.toLowerCase() === figNo.toLowerCase());
+  if (!target) {
+    target = { ...createUsedSet({ name, from_lot: "Identified from photo" }), set_id: figNo }; // createUsedSet would add "-1"
+    next.unshift(target);
+  } else if (!target.name && name) {
+    target.name = name;
+  }
+  let added = 0;
+  let skipped = 0;
+  for (const p of parts) {
+    const key = itemKey({ ...p, type: "P" });
+    if (target.parts.some((t) => t.status !== "received" && itemKey(t) === key)) {
+      skipped++;
+      continue;
+    }
+    target.parts.push(createPart({ type: "P", item_no: p.item_no, color_id: p.color_id, qty: p.qty, note: p.note }));
+    added++;
+  }
+  return { sets: next, added, skipped };
+}
+
 // Combines identical items across sets so one BrickLink order covers every set that needs them.
 // Received lines are dropped; a group is "ordered" only once every contributing line is ordered.
 export function buildOrderList(sets) {

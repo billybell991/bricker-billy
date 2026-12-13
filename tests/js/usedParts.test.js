@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addFigureParts,
   buildOrderList,
   buildWantedIndex,
   buildWantedListXml,
@@ -135,5 +136,16 @@ describe("importing a BrickLink wanted list as missing parts", () => {
   it("still adds the -1 suffix to hand-typed set numbers", () => {
     expect(createUsedSet({ set_id: "9493" }).set_id).toBe("9493-1");
     expect(createPart({ item_no: "3001", qty: "0" }).qty).toBe(1);
+  });
+
+  it("files a minifigure's missing parts under its own number, without duplicating parts already tracked", () => {
+    const missing = [{ item_no: "3626bpb0565", color_id: 90, qty: 1 }, { item_no: "3626bpb0565", color_id: 90, qty: 1 }];
+    const first = addFigureParts([], { item_no: "poc007", name: "Blackbeard", parts: missing.slice(0, 1) });
+    expect(first.sets).toHaveLength(1);
+    expect(first.sets[0]).toMatchObject({ set_id: "poc007", name: "Blackbeard" });
+    const again = addFigureParts(first.sets, { item_no: "POC007", name: "Blackbeard", parts: [...missing, { item_no: "98138", color_id: 15, qty: 1 }] });
+    expect(again.sets).toHaveLength(1);
+    expect(again.sets[0].parts.map((p) => p.item_no)).toEqual(["3626bpb0565", "98138"]);
+    expect(again).toMatchObject({ added: 1, skipped: 2 });
   });
 });

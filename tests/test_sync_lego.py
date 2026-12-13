@@ -141,5 +141,13 @@ class ProfitTests(unittest.TestCase):
         self.assertEqual(sync_lego.calc_profit_roi(10, 0), (0.0, 0.0))
 
 
+class SetNumberTests(unittest.TestCase):
+    def test_minifigure_numbers_are_not_set_numbers(self):
+        self.assertTrue(sync_lego.is_set_number("75877"))
+        self.assertTrue(sync_lego.is_set_number("75877-1"))
+        self.assertFalse(sync_lego.is_set_number("sh244"))
+        self.assertFalse(sync_lego.is_set_number("col08-4"))
+
+
 if __name__ == "__main__":
     unittest.main()

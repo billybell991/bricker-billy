@@ -70,6 +70,11 @@ def normalize_set_id(raw: str) -> str:
     return raw
 
 
+def is_set_number(raw: str) -> bool:
+    """True for set numbers like 75877 or 75877-1; minifigure numbers like sh244 are not."""
+    return bool(re.fullmatch(r"\d+(-\d+)?", str(raw).strip()))
+
+
 def parse_currency(value: str) -> float:
     """Strip $ signs and commas, return float. Returns 0.0 on failure."""
     if value is None:
@@ -554,6 +559,9 @@ def main():
     for ms in manual_file_entries:
         raw_set_number = str(ms.get("set_number", ms.get("set_id", ""))).strip()
         if not raw_set_number:
+            continue
+        if not is_set_number(raw_set_number):
+            # Minifigures kept in the Minifigures tab aren't priced as sets; the dashboard reads them from manual_sets.json.
             continue
         set_id = normalize_set_id(raw_set_number)
         entry_id = str(ms.get("entry_id", "")).strip()

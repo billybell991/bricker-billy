@@ -157,6 +157,11 @@ Cloudflare Pages Functions in `functions/` guard it:
   and choose New or Used. On a phone, **Take photo** opens the camera.
   Stock is kept on the server (`/api/loose-parts`, in `DASHBOARD_KV`), so every device sees the same list; each device
   also keeps a copy for offline use and merges its unsaved changes when it reconnects.
+- **Minifigures in a photo**: a recognized figure lists its catalog parts (from BrickLink) and Gemini looks at your crop to mark
+  each one **Looks present**, **Missing** or **Can't tell** (tap a status to correct it). **Add N missing to Wanted** files the
+  missing parts under the figure's number in Used Parts (shown on the Minifigures tab), and **Add figure to Minifigures** keeps the
+  figure itself in your inventory (and out of the loose-parts list). Minifigure entries in `manual_sets.json` are skipped by the
+  daily price sync because their numbers (like `sh244`) aren't set numbers.
 - **Prices**: every row (while reviewing a photo and in Stock) gets its suggested price from `/api/bl-price`, which asks
   BrickLink for the 6-month average **sold** price per part/color/condition (CAD, North America), falling back to the
   current store-listing average when nothing sold. It uses the `BL_*` Pages secrets that `deploy.yml` copies from the

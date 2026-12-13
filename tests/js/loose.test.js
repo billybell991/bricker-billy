@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mergeRows, parseDetections, toRow } from "../../src/lib/identify.js";
+import { mergeRows, parseDetections, parseFigureCheck, toRow } from "../../src/lib/identify.js";
 import { onRequestPost as geminiProxy } from "../../functions/api/gemini.js";
 import { onRequestGet as rebrickableProxy } from "../../functions/api/rebrickable/[[path]].js";
 import { onRequestGet as getRbKey, onRequestPost as saveRbKey } from "../../functions/api/settings/rebrickable-key.js";
@@ -38,6 +38,24 @@ describe("finding pieces (Gemini boxes)", () => {
     const text = JSON.stringify([{ box_2d: [1, 2, 3] }, { box_2d: [100, 100, 101, 400] }, { box_2d: [0, 0, 500, 500], kind: "minifig" }]);
     expect(parseDetections(text)).toMatchObject([{ isMinifig: true }]);
     expect(() => parseDetections("I can't see any pieces")).toThrow();
+  });
+});
+
+describe("checking a minifigure's parts against the photo", () => {
+  it("maps Gemini's 1-based verdicts onto parts and treats anything skipped or invalid as unsure", () => {
+    const text = JSON.stringify([
+      { n: 1, status: "present", reason: "black torso" },
+      { n: 2, status: "missing" },
+      { n: 3, status: "banana" },
+      { n: 9, status: "present" },
+    ]);
+    expect(parseFigureCheck(text, 4)).toEqual({
+      0: { status: "present", reason: "black torso" },
+      1: { status: "missing", reason: "" },
+      2: { status: "unsure", reason: "" },
+      3: { status: "unsure", reason: "" },
+    });
+    expect(() => parseFigureCheck("no idea", 2)).toThrow();
   });
 });
 

@@ -3,6 +3,7 @@ import { Megaphone, Store, TrendingUp, Trash2 } from "lucide-react";
 import { SignalBadge } from "./Badges.jsx";
 import { HoverTrigger } from "./SetHoverCard.jsx";
 import { LIST_PRICE_PCT, listPrice } from "../lib/pricing.js";
+import { setCatalogUrl } from "../lib/usedParts.js";
 
 const LISTING_OPTIONS = ["LB", "FB", "Both"];
 
@@ -105,7 +106,7 @@ export function SetCard({ set, onAdClick, onBrickLinkClick, onListingChange, onM
           </p>
           <HoverTrigger set={set}>
             <a
-              href={`https://www.bricklink.com/v2/catalog/catalogitem.page?S=${set.set_id}`}
+              href={setCatalogUrl(set.set_id)}
               target="_blank"
               rel="noopener noreferrer"
               className="font-black text-base text-white leading-tight hover:text-lego-yellow transition-colors"
