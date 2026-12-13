@@ -165,6 +165,40 @@ export async function lookupMinifigParts(env, itemNo, fetchImpl = fetch) {
   return parts;
 }
 
+/** Minifigures in a BrickLink "subsets" response for a set: one { item_no, name, qty } per figure. */
+export function parseSetMinifigs(payload) {
+  const merged = new Map();
+  for (const group of payload?.data || []) {
+    for (const e of group?.entries || []) {
+      if (e?.item?.type !== "MINIFIG" || !e.item.no || e.is_alternate || e.is_counterpart) continue;
+      const qty = Number(e.quantity) || 0;
+      if (qty < 1) continue;
+      const existing = merged.get(e.item.no);
+      if (existing) existing.qty += qty;
+      else merged.set(e.item.no, { item_no: String(e.item.no), name: decodeName(e.item.name), qty });
+    }
+  }
+  return [...merged.values()];
+}
+
+/** The minifigures a set comes with, by BrickLink number (Rebrickable doesn't map newer figures). [] if none. */
+export async function lookupSetMinifigs(env, setNo, fetchImpl = fetch) {
+  const cacheKey = `setfigs:${setNo.toLowerCase()}`;
+  const cached = await env.DASHBOARD_KV.get(cacheKey, "json");
+  if (cached) return cached;
+
+  const url = `${API}/items/set/${encodeURIComponent(setNo)}/subsets`;
+  const resp = await fetchImpl(url, { headers: { Authorization: await oauthHeader("GET", url, credsFrom(env)), Accept: "application/json" } });
+  const payload = await resp.json().catch(() => null);
+  const missing = resp.status === 404 || payload?.meta?.code === 404;
+  if (!missing && (!resp.ok || payload?.meta?.code !== 200)) {
+    throw new Error(payload?.meta?.description || payload?.meta?.message || `BrickLink responded ${resp.status}`);
+  }
+  const figs = missing ? [] : parseSetMinifigs(payload);
+  await env.DASHBOARD_KV.put(cacheKey, JSON.stringify(figs), { expirationTtl: figs.length ? ITEM_INFO_TTL : EMPTY_CACHE_TTL });
+  return figs;
+}
+
 const INVENTORY_KV = "inventory:summary";
 const INVENTORY_TTL = 600;
 const INVENTORY_TYPES = { PART: "P", MINIFIG: "M", SET: "S" };

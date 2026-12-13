@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { X, Plus, Loader2 } from "lucide-react";
 import { DecimalField, IntField } from "./NumberFields.jsx";
 import { PartsPicker, missingFromHave, itemNote } from "./PartsPicker.jsx";
@@ -28,33 +28,44 @@ function bricklinkImageUrl(setId) {
   return `https://img.bricklink.com/ItemImage/SN/0/${setId}.png`;
 }
 
-const DRAFT_KEY = "bl_add_set_draft";
+const DRAFTS_KEY = "bl_add_set_drafts";
+const OLD_DRAFT_KEY = "bl_add_set_draft";
 
-// The in-progress Add Set form, including the used-set parts count, survives closing the modal or reloading.
-function loadDraft() {
+const newDraft = () => ({
+  id: `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+  form: EMPTY_FORM,
+  usedForm: EMPTY_USED,
+  selected: {},
+  verified: {},
+  progressFor: "", // the set the counts and checks belong to, so the parts list resumes them instead of starting from full
+});
+
+const hydrate = (d) => ({ ...newDraft(), ...d, form: { ...EMPTY_FORM, ...d.form }, usedForm: { ...EMPTY_USED, ...d.usedForm } });
+
+// Every set in progress, with its used-set parts counts, survives closing the modal or reloading.
+function loadDrafts() {
   try {
-    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
-    return d && typeof d === "object" && d.form?.set_number ? d : null;
+    const saved = JSON.parse(localStorage.getItem(DRAFTS_KEY) || "null");
+    if (saved?.drafts?.length) return { drafts: saved.drafts.map(hydrate), activeId: saved.activeId };
+    const old = JSON.parse(localStorage.getItem(OLD_DRAFT_KEY) || "null"); // the single draft older versions kept
+    if (old?.form?.set_number) return { drafts: [hydrate(old)], activeId: null };
   } catch {
-    return null;
+    // unreadable draft: start fresh
   }
+  return { drafts: [], activeId: null };
 }
 
+const hasSet = (d) => !!d.form.set_number.trim();
+
 export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken, hasGhToken, existingSets = [] }) {
-  const [draft] = useState(loadDraft);
-  const [restored, setRestored] = useState(!!draft);
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
-  const [form, setForm] = useState(draft?.form ? { ...EMPTY_FORM, ...draft.form } : EMPTY_FORM);
-  const [usedForm, setUsedForm] = useState(draft?.usedForm ? { ...EMPTY_USED, ...draft.usedForm } : EMPTY_USED);
-  const [lookupId, setLookupId] = useState(() =>
-    draft?.form?.condition === "used" && LOOKS_LIKE_SET.test(draft.form.set_number.trim()) ? normalizeSetId(draft.form.set_number) : ""
-  );
+  const [initial] = useState(loadDrafts);
+  const [drafts, setDrafts] = useState(() => (initial.drafts.length ? initial.drafts : [newDraft()]));
+  const [activeId, setActiveId] = useState(() => (initial.drafts.find((d) => d.id === initial.activeId) || initial.drafts[0] || {}).id);
+  const active = drafts.find((d) => d.id === activeId) || drafts[0];
+  const { form, usedForm, selected, verified, progressFor } = active;
+  const [lookup, setLookup] = useState({ forDraft: null, id: "" }); // debounced parts-list lookup for one draft
   const [inventory, setInventory] = useState(null);
-  const [selected, setSelected] = useState(draft?.selected || {});
-  const [verified, setVerified] = useState(draft?.verified || {});
-  // The set the counts and checks belong to, so the parts list resumes them instead of starting from full.
-  const [progressFor, setProgressFor] = useState(draft?.progressFor || "");
-  const saved = useRef(false);
+  const [confirmRemoveId, setConfirmRemoveId] = useState(null);
   const wantedIndex = useMemo(() => buildWantedIndex(loadWantedItems()), []);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -62,35 +73,62 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
   const [confirmedDuplicate, setConfirmedDuplicate] = useState(false);
   const isUsed = form.condition === "used";
 
-  useEffect(() => {
-    if (lookupId) setProgressFor(lookupId);
-  }, [lookupId]);
+  // Setters for one draft's field; they take a value or an updater like useState's.
+  const setField = (id, key) => (v) =>
+    setDrafts((ds) => ds.map((d) => (d.id === id ? { ...d, [key]: typeof v === "function" ? v(d[key]) : v } : d)));
+  const setForm = setField(active.id, "form");
+  const setUsedForm = setField(active.id, "usedForm");
 
-  useEffect(() => {
-    if (saved.current) return;
-    if (form.set_number.trim()) localStorage.setItem(DRAFT_KEY, JSON.stringify({ form, usedForm, selected, verified, progressFor }));
-    else localStorage.removeItem(DRAFT_KEY);
-  }, [form, usedForm, selected, verified, progressFor]);
-
-  const startOver = () => {
-    localStorage.removeItem(DRAFT_KEY);
-    setForm(EMPTY_FORM);
-    setUsedForm(EMPTY_USED);
-    setLookupId("");
+  const switchTo = (id) => {
+    if (id === active.id) return;
+    setActiveId(id);
     setInventory(null);
-    setSelected({});
-    setVerified({});
-    setProgressFor("");
-    setRestored(false);
+    setErrors({});
+    setStatus(null);
+    setConfirmedDuplicate(false);
+    setConfirmRemoveId(null);
   };
 
-  // The parts list only loads for used sets, once the number looks complete.
+  const addAnother = () => {
+    const d = newDraft();
+    setDrafts((ds) => [...ds, d]);
+    switchTo(d.id);
+  };
+
+  const removeDraft = (id) => {
+    const rest = drafts.filter((d) => d.id !== id);
+    const next = rest.length ? rest : [newDraft()];
+    setDrafts(next);
+    setConfirmRemoveId(null);
+    if (id === active.id) {
+      setActiveId(next[0].id);
+      setInventory(null);
+      setErrors({});
+      setStatus(null);
+      setConfirmedDuplicate(false);
+    }
+  };
+
   useEffect(() => {
-    const text = form.set_number.trim();
-    const id = isUsed && LOOKS_LIKE_SET.test(text) ? normalizeSetId(text) : "";
-    const timer = setTimeout(() => setLookupId(id), id ? LOOKUP_DELAY_MS : 0);
+    const saved = drafts.filter(hasSet);
+    localStorage.removeItem(OLD_DRAFT_KEY);
+    if (saved.length) localStorage.setItem(DRAFTS_KEY, JSON.stringify({ drafts: saved, activeId: active.id }));
+    else localStorage.removeItem(DRAFTS_KEY);
+  }, [drafts, active.id]);
+
+  // The parts list only loads for used sets, once the number looks complete. Switching sets loads at once.
+  const wantedId = isUsed && LOOKS_LIKE_SET.test(form.set_number.trim()) ? normalizeSetId(form.set_number) : "";
+  const lookupId = lookup.forDraft === active.id ? lookup.id : wantedId;
+  useEffect(() => {
+    if (lookup.forDraft === active.id && lookup.id === wantedId) return;
+    const delay = lookup.forDraft !== active.id || !wantedId ? 0 : LOOKUP_DELAY_MS;
+    const timer = setTimeout(() => setLookup({ forDraft: active.id, id: wantedId }), delay);
     return () => clearTimeout(timer);
-  }, [form.set_number, isUsed]);
+  }, [wantedId, active.id, lookup]);
+
+  useEffect(() => {
+    if (lookupId && progressFor !== lookupId) setField(active.id, "progressFor")(lookupId);
+  });
 
   const missingItems = useMemo(() => missingFromHave(inventory?.items || [], selected), [inventory, selected]);
   const missingPieces = missingItems.reduce((n, m) => n + m.qty, 0);
@@ -163,10 +201,15 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
             }))
           );
         }
-        setStatus({ kind: "ok", msg: qty > 1 ? `${qty} copies saved & pushed to GitHub.` : "Saved & pushed to GitHub. Sync will run in ~1 min." });
-        saved.current = true;
-        localStorage.removeItem(DRAFT_KEY);
-        setTimeout(() => onClose(), 1200);
+        const others = drafts.filter((d) => d.id !== active.id && hasSet(d));
+        removeDraft(active.id);
+        if (others.length) {
+          switchTo(others[0].id);
+          setStatus({ kind: "ok", msg: `${setId} saved. ${others.length} more in progress.` });
+        } else {
+          setStatus({ kind: "ok", msg: qty > 1 ? `${qty} copies saved & pushed to GitHub.` : "Saved & pushed to GitHub. Sync will run in ~1 min." });
+          setTimeout(() => onClose(), 1200);
+        }
       } else if (!hasGhToken) {
         setStatus({
           kind: "warn",
@@ -226,6 +269,82 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
     : 0;
   const isDuplicate = existingCount > 0;
 
+  // One card per set in progress; tapping a card switches the form and parts list to that set.
+  const renderCard = (d) => {
+    const id = normalizeSetId(d.form.set_number);
+    const isActive = d.id === active.id;
+    const checked = Object.values(d.verified).filter(Boolean).length;
+    return (
+      <div
+        key={d.id}
+        role="button"
+        tabIndex={0}
+        onClick={() => switchTo(d.id)}
+        onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && e.target === e.currentTarget && (e.preventDefault(), switchTo(d.id))}
+        className={`relative flex items-center gap-3 rounded-xl border p-3 pr-10 cursor-pointer transition-colors ${
+          isActive ? "bg-lego-blue/15 border-lego-blue" : "bg-white/5 border-white/10 hover:bg-white/10"
+        }`}
+      >
+        <img
+          src={bricklinkImageUrl(id)}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="w-14 h-14 object-contain bg-black/20 rounded-lg"
+          onError={(e) => {
+            if (e.target.src.endsWith(".png")) {
+              e.target.src = e.target.src.replace(".png", ".jpg");
+            } else {
+              e.target.style.visibility = "hidden";
+            }
+          }}
+        />
+        <div className="flex-1 min-w-0 text-xs">
+          <p className="text-slate-200 font-semibold truncate">Set {id}</p>
+          {isActive && totalPreview !== null && (
+            <p className="text-slate-400 mt-0.5">
+              Total cost: <span className="text-white font-bold">${totalPreview.toFixed(2)}</span>
+              {qtyNum > 1 && <span className="text-slate-500"> ({qtyNum} × ${unitCostNum.toFixed(2)})</span>}
+            </p>
+          )}
+          {isActive && isDuplicate && <p className="text-amber-400 font-bold mt-1">⚠️ You already have {existingCount} of this set</p>}
+          {!isActive && (
+            <p className="text-slate-400 mt-0.5 capitalize">
+              {d.form.condition}
+              {d.form.condition === "used" && checked > 0 ? ` · ${checked} checked` : ""}
+            </p>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setConfirmRemoveId(d.id);
+          }}
+          title="Remove this set"
+          className="absolute top-2 right-2 text-white/50 hover:text-white bg-white/5 hover:bg-white/10 rounded-full p-1 transition-colors"
+        >
+          <X size={14} />
+        </button>
+        {confirmRemoveId === d.id && (
+          <div
+            className="absolute inset-0 rounded-xl bg-lego-card/95 border border-red-500/40 flex items-center justify-between gap-3 px-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className="text-xs text-red-200">Remove set {id} and everything you've counted or checked?</p>
+            <div className="flex gap-2 shrink-0">
+              <button type="button" onClick={() => setConfirmRemoveId(null)} className="text-xs font-bold bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg transition-colors">
+                Keep
+              </button>
+              <button type="button" onClick={() => removeDraft(d.id)} className="text-xs font-bold bg-red-500/80 hover:bg-red-500 text-white px-3 py-1.5 rounded-lg transition-colors">
+                Remove
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
@@ -239,12 +358,6 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
             <p className="text-xs text-slate-400 mt-0.5">
               Just the set number, what you paid, and how many. BrickLink + BrickEconomy data fills in on the next sync.
             </p>
-            {restored && (
-              <p className="text-xs text-amber-300 mt-1">
-                Picked up where you left off.{" "}
-                <button type="button" onClick={() => window.confirm("Start over? This clears everything you've entered and checked for this set.") && startOver()} className="underline hover:text-white">Start over</button>
-              </p>
-            )}
           </div>
           <button
             onClick={onClose}
@@ -258,6 +371,16 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
         <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-4">
           {field("set_number", "Set Number *", "e.g. 10307", "text", { autoFocus: true })}
 
+          {drafts.some(hasSet) && (
+            <div className="flex flex-col gap-2">
+              {drafts.filter(hasSet).map(renderCard)}
+              {hasSet(active) && (
+                <button type="button" onClick={addAnother} className="flex items-center justify-center gap-1.5 text-xs font-bold text-slate-300 hover:text-white border border-dashed border-white/20 hover:border-white/40 rounded-xl py-2 transition-colors">
+                  <Plus size={14} /> Work on another set
+                </button>
+              )}
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3">
             {field("cost", "Cost Paid Each (CAD) *", "e.g. 259.99", "decimal")}
             {field("qty", "Quantity *", "1", "int")}
@@ -292,13 +415,14 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
                 <div className="bg-white/5 border border-white/10 rounded-xl p-3">
                   {lookupId ? (
                     <PartsPicker
+                      key={active.id}
                       setId={lookupId}
                       wantedIndex={wantedIndex}
                       selected={selected}
-                      setSelected={setSelected}
+                      setSelected={setField(active.id, "selected")}
                       onInventory={setInventory}
                       verified={verified}
-                      setVerified={setVerified}
+                      setVerified={setField(active.id, "verified")}
                       resumeFor={progressFor}
                       mode="have"
                     />
@@ -339,42 +463,6 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
               className="w-full bg-lego-accent/30 border border-white/10 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-lego-blue placeholder-slate-600 resize-none"
             />
           </div>
-
-          {/* Preview */}
-          {setIdPreview && (
-            <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-xl p-3">
-              <img
-                src={bricklinkImageUrl(setIdPreview)}
-                alt=""
-                referrerPolicy="no-referrer"
-                className="w-14 h-14 object-contain bg-black/20 rounded-lg"
-                onError={(e) => {
-                  if (e.target.src.endsWith(".png")) {
-                    e.target.src = e.target.src.replace(".png", ".jpg");
-                  } else {
-                    e.target.style.visibility = "hidden";
-                  }
-                }}
-              />
-              <div className="flex-1 min-w-0 text-xs">
-                <p className="text-slate-300 font-semibold truncate">Set {setIdPreview}</p>
-                {totalPreview !== null && (
-                  <p className="text-slate-400 mt-0.5">
-                    Total cost:{" "}
-                    <span className="text-white font-bold">${totalPreview.toFixed(2)}</span>
-                    {qtyNum > 1 && (
-                      <span className="text-slate-500"> ({qtyNum} × ${unitCostNum.toFixed(2)})</span>
-                    )}
-                  </p>
-                )}
-                {isDuplicate && (
-                  <p className="text-amber-400 font-bold mt-1">
-                    ⚠️ You already have {existingCount} of this set
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
 
           {isDuplicate && !confirmedDuplicate && (
             <div className="flex items-center justify-between bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
@@ -437,34 +525,6 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
               </>
             )}
           </button>
-
-          {form.set_number.trim() && !submitting && !saved.current && (
-            confirmDiscard ? (
-              <div className="flex items-center justify-between gap-3 bg-red-500/10 border border-red-500/30 rounded-xl p-3">
-                <p className="text-xs text-red-200">Are you sure? This throws away {form.set_number.trim()} and everything you've counted or checked.</p>
-                <div className="flex gap-2 shrink-0">
-                  <button type="button" onClick={() => setConfirmDiscard(false)} className="text-xs font-bold bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg transition-colors">
-                    Keep going
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      startOver();
-                      setConfirmDiscard(false);
-                      onClose();
-                    }}
-                    className="text-xs font-bold bg-red-500/80 hover:bg-red-500 text-white px-3 py-1.5 rounded-lg transition-colors"
-                  >
-                    Yes, discard
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <button type="button" onClick={() => setConfirmDiscard(true)} className="text-xs text-slate-400 hover:text-red-300 underline self-center">
-                Cancel this set
-              </button>
-            )
-          )}
         </form>
       </div>
     </div>

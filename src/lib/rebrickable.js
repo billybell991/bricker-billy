@@ -135,9 +135,35 @@ export function mapSetParts(rows) {
   );
 }
 
+// BrickLink lists a set's figures by its own numbers in one lookup, which is what the lists need. Rebrickable doesn't
+// map newer figures to BrickLink, so it is only the fallback (BrickLink not set up, failing, or listing none).
+async function fetchBrickLinkMinifigs(setId) {
+  try {
+    const resp = await fetch(`/api/bl-set-minifigs?${new URLSearchParams({ set_no: setId })}`, { cache: "no-store" });
+    if (!resp.ok) return [];
+    const { minifigs } = await resp.json();
+    return (minifigs || []).map((f) => ({
+      type: "M",
+      item_no: f.item_no,
+      color_id: 0,
+      color_name: "",
+      colorUnmapped: false,
+      name: f.name || "",
+      img: "",
+      qty: Number(f.qty) || 1,
+      spare: false,
+    }));
+  } catch {
+    return [];
+  }
+}
+
 // Minifigs need a second lookup each to find their BrickLink number. A figure that can't be resolved is left out of
 // the list but reported in `notes`, so the parts list still loads and the gap is visible rather than silent.
 async function fetchMinifigs(setId) {
+  const fromBrickLink = await fetchBrickLinkMinifigs(setId);
+  if (fromBrickLink.length) return { items: fromBrickLink, notes: [] };
+
   const notes = [];
   let figs = [];
   try {
@@ -173,7 +199,21 @@ async function fetchMinifigs(setId) {
   return { items, notes };
 }
 
-export async function fetchSetInventory(setId) {
+// Switching between sets in progress reloads each one, so a finished lookup is kept for the session.
+const inventoryCache = new Map(); // setId → Promise<inventory>
+
+export function fetchSetInventory(setId, { fresh = false } = {}) {
+  if (fresh) inventoryCache.delete(setId);
+  if (!inventoryCache.has(setId)) {
+    const pending = loadSetInventory(setId);
+    pending.catch(() => inventoryCache.delete(setId));
+    pending.then((inv) => inv.minifigNotes.length && inventoryCache.delete(setId), () => {}); // retry incomplete lists next time
+    inventoryCache.set(setId, pending);
+  }
+  return inventoryCache.get(setId);
+}
+
+async function loadSetInventory(setId) {
   const [info, rows] = await Promise.all([
     rbGet(`/sets/${encodeURIComponent(setId)}/`),
     rbGetAll(`/sets/${encodeURIComponent(setId)}/parts/`, { inc_part_details: 1, inc_color_details: 1 }),

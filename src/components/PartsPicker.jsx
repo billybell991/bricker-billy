@@ -46,10 +46,13 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
   const setSelectedRef = useRef(setSelected);
   const setVerifiedRef = useRef(setVerified);
   const resumeRef = useRef(resumeFor);
+  const selectedRef = useRef(selected);
+  const pendingFigsRef = useRef([]);
   onInventoryRef.current = onInventory;
   setSelectedRef.current = setSelected;
   setVerifiedRef.current = setVerified;
   resumeRef.current = resumeFor;
+  selectedRef.current = selected;
   inventoryRef.current = state.inventory;
 
   useEffect(() => {
@@ -60,15 +63,20 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
       setSelectedRef.current({});
       setVerifiedRef.current?.({});
     }
+    pendingFigsRef.current = [];
     setOpenFigs({});
     if (!setId) {
       setState({ loading: false, error: "", needsKey: false, inventory: null });
       return;
     }
     setState({ loading: true, error: "", needsKey: false, inventory: null });
-    fetchSetInventory(setId)
+    fetchSetInventory(setId, { fresh: reloadTick > 0 })
       .then((inventory) => {
         if (request !== requestRef.current) return;
+        if (resuming && haveMode) {
+          // Counts typed into a minifigure's parts need those parts loaded again to be counted.
+          pendingFigsRef.current = [...new Set(Object.keys(selectedRef.current).map((k) => k.match(/\|in:(.+)$/)?.[1]).filter(Boolean))];
+        }
         setState({ loading: false, error: "", needsKey: false, inventory });
         if (haveMode) setSelectedRef.current((prev) => ({ ...allPresent(inventory.items || []), ...(resuming ? prev : {}) }));
         onInventoryRef.current?.(inventory);
@@ -77,6 +85,9 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
         if (request !== requestRef.current) return;
         setState({ loading: false, error: e.message || "Could not load the parts list.", needsKey: !!e.needsKey, inventory: null });
       });
+    return () => {
+      requestRef.current++; // a late answer for a set we've moved off must not touch the current one
+    };
   }, [setId, reloadTick, haveMode]);
 
   const toggleFig = (fig) => {
@@ -111,6 +122,16 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
         if (request === requestRef.current) setOpenFigs((o) => ({ ...o, [no]: e.message || "Couldn't load this figure's parts." }));
       });
   };
+
+  // After a resume, reopen the figures whose parts had been counted.
+  useEffect(() => {
+    if (!state.inventory) return;
+    for (const no of pendingFigsRef.current.splice(0)) {
+      const fig = state.inventory.items.find((i) => i.type === "M" && i.item_no === no && !i.fig);
+      if (fig) toggleFig(fig);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.inventory]);
 
   const rows = useMemo(() => {
     const q = filter.trim().toLowerCase();
