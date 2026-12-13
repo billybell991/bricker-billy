@@ -122,7 +122,14 @@ describe("importing a BrickLink wanted list as missing parts", () => {
   it("links non-set numbers to the minifig catalog and set numbers to the set catalog", () => {
     expect(setCatalogUrl("75877-1")).toContain("?S=75877-1");
     expect(setCatalogUrl("agt021")).toContain("?M=agt021");
+    expect(setCatalogUrl("col08-4")).toContain("?S=col08-4");
     expect(setCatalogUrl("")).toBeNull();
+  });
+
+  it("keeps the worth-when-complete value through a save and reload", () => {
+    const fig = { ...createUsedSet({ set_id: "poc007", value: "25" }), set_id: "poc007" };
+    expect(sanitizeUsedSets(JSON.parse(JSON.stringify([fig])))[0].value).toBe(25);
+    expect(createUsedSet({ value: "abc" }).value).toBe(0);
   });
 
   it("still adds the -1 suffix to hand-typed set numbers", () => {

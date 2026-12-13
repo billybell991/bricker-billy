@@ -88,7 +88,8 @@
   {
     "id": "mxazlwkyi2zge",
     "set_id": "agt021",
-    "name": "",
+    "name": "Agent Swipe",
+    "value": 3,
     "theme": "",
     "from_lot": "From BrickLink wanted list",
     "instructions": false,
@@ -110,7 +111,8 @@
   {
     "id": "mxazlwkyrymrc",
     "set_id": "loc065",
-    "name": "",
+    "name": "Spinlyn",
+    "value": 50,
     "theme": "",
     "from_lot": "From BrickLink wanted list",
     "instructions": false,
@@ -196,7 +198,8 @@
   {
     "id": "mxazlwkynzw7c",
     "set_id": "poc007",
-    "name": "",
+    "name": "Blackbeard",
+    "value": 25,
     "theme": "",
     "from_lot": "From BrickLink wanted list",
     "instructions": false,
@@ -218,7 +221,8 @@
   {
     "id": "mxazlwkyjulxn",
     "set_id": "sh050",
-    "name": "",
+    "name": "Aquaman",
+    "value": 3,
     "theme": "",
     "from_lot": "From BrickLink wanted list",
     "instructions": false,
@@ -240,7 +244,8 @@
   {
     "id": "mxazlwkydwucw",
     "set_id": "col08-4",
-    "name": "",
+    "name": "Cowgirl",
+    "value": 7,
     "theme": "",
     "from_lot": "From BrickLink wanted list",
     "instructions": false,
@@ -328,12 +333,13 @@
   {
     "id": "mxazlwky6nh84",
     "set_id": "sh244",
-    "name": "",
+    "name": "Robin",
+    "value": 3,
     "theme": "",
     "from_lot": "From BrickLink wanted list",
     "instructions": false,
     "box": false,
-    "notes": "",
+    "notes": "Small scratch over right eye",
     "parts": [
       {
         "id": "mxazlwkycq389",
@@ -350,7 +356,8 @@
   {
     "id": "mxazlwkyjhrx5",
     "set_id": "dis037",
-    "name": "",
+    "name": "Hercules",
+    "value": 6,
     "theme": "",
     "from_lot": "From BrickLink wanted list",
     "instructions": false,
@@ -504,6 +511,75 @@
         "type": "P",
         "item_no": "11402a",
         "color_id": 11,
+        "qty": 1,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      }
+    ]
+  },
+  {
+    "id": "mfig2026eris01",
+    "set_id": "loc058",
+    "name": "Eris",
+    "value": 3,
+    "theme": "",
+    "from_lot": "Minifigs to complete",
+    "instructions": false,
+    "box": false,
+    "notes": "",
+    "parts": [
+      {
+        "id": "mfig2026eris02",
+        "type": "P",
+        "item_no": "98138",
+        "color_id": 15,
+        "qty": 1,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      }
+    ]
+  },
+  {
+    "id": "mfig2026corn01",
+    "set_id": "col17-4",
+    "name": "Corn Cob Guy",
+    "value": 5,
+    "theme": "",
+    "from_lot": "Minifigs to complete",
+    "instructions": false,
+    "box": false,
+    "notes": "",
+    "parts": [
+      {
+        "id": "mfig2026corn02",
+        "type": "P",
+        "item_no": "3626cpb1813",
+        "color_id": 3,
+        "qty": 1,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      }
+    ]
+  },
+  {
+    "id": "mfig2026pol01",
+    "set_id": "sh203",
+    "name": "Police Officer",
+    "value": 2,
+    "theme": "",
+    "from_lot": "Minifigs to complete",
+    "instructions": false,
+    "box": false,
+    "notes": "",
+    "parts": [
+      {
+        "id": "mfig2026pol02",
+        "type": "P",
+        "item_no": "2446",
+        "color_id": 1,
         "qty": 1,
         "condition": "",
         "note": "",

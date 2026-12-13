@@ -26,6 +26,7 @@ import {
   wantedLookup,
   isOnWantedList,
   swapMinifigForParts,
+  isSetNumber,
 } from "../lib/usedParts.js";
 import { PartsPicker, inventoryRowKey, itemNote } from "./PartsPicker.jsx";
 import { FigToggle, FigPartLine, FigPartsRows } from "./MinifigBreakdown.jsx";
@@ -274,6 +275,7 @@ function SetRow({ usedSet, wantedIndex, expanded, pickerOpen, onTogglePicker, on
               </a>
             )}
             {usedSet.theme && <span className="text-[10px] uppercase tracking-wider text-slate-400 bg-white/5 rounded-full px-2 py-0.5">{usedSet.theme}</span>}
+            {usedSet.value > 0 && <span className="text-[10px] font-bold text-emerald-300 bg-emerald-500/10 rounded-full px-2 py-0.5">${usedSet.value} complete</span>}
           </div>
           <p className="text-xs text-slate-400 truncate">
             {[usedSet.from_lot, usedSet.instructions ? "Instructions" : "No instructions", usedSet.box ? "Box" : "No box", usedSet.notes]
@@ -313,9 +315,13 @@ function SetRow({ usedSet, wantedIndex, expanded, pickerOpen, onTogglePicker, on
               <label className="flex items-center gap-1.5"><input type="checkbox" checked={usedSet.instructions} onChange={(e) => patch({ instructions: e.target.checked })} />Instr.</label>
               <label className="flex items-center gap-1.5"><input type="checkbox" checked={usedSet.box} onChange={(e) => patch({ box: e.target.checked })} />Box</label>
             </div>
-            <div className="col-span-2 md:col-span-6">
+            <div className="col-span-2 md:col-span-5">
               <label className={labelCls}>Cost / Comments</label>
               <input className={`${inputCls} w-full`} value={usedSet.notes} onChange={(e) => patch({ notes: e.target.value })} />
+            </div>
+            <div>
+              <label className={labelCls}>Worth complete ($)</label>
+              <input type="number" min="0" step="0.5" className={`${inputCls} w-full`} value={usedSet.value || ""} onChange={(e) => patch({ value: Math.max(0, Number(e.target.value) || 0) })} />
             </div>
           </div>
 
@@ -756,11 +762,17 @@ export function UsedPartsModal({ sets, update, status, onClose }) {
   };
 
   const orderCount = useMemo(() => buildOrderList(sets).filter((g) => !g.ordered).length, [sets]);
+  const [kind, setKind] = useState("all"); // all | sets | figs
+  const isFig = (s) => !!s.set_id && !isSetNumber(s.set_id);
+  const figCount = useMemo(() => sets.filter(isFig).length, [sets]);
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return sets;
-    return sets.filter((s) => [s.set_id, s.name, s.theme, s.from_lot, s.notes].some((v) => v.toLowerCase().includes(q)));
-  }, [sets, query]);
+    return sets.filter(
+      (s) =>
+        (kind === "all" || (kind === "figs") === isFig(s)) &&
+        (!q || [s.set_id, s.name, s.theme, s.from_lot, s.notes].some((v) => v.toLowerCase().includes(q)))
+    );
+  }, [sets, query, kind]);
 
   const statusColor = { saved: "text-green-400", saving: "text-slate-400", error: "text-red-400", local: "text-amber-300", idle: "text-slate-500" }[status.kind];
 
@@ -794,6 +806,22 @@ export function UsedPartsModal({ sets, update, status, onClose }) {
               {t.label}
             </button>
           ))}
+          {tab === "sets" && figCount > 0 &&
+            [
+              { id: "all", label: "All" },
+              { id: "sets", label: `Sets (${sets.length - figCount})` },
+              { id: "figs", label: `Minifigs (${figCount})` },
+            ].map((k) => (
+              <button
+                key={k.id}
+                onClick={() => setKind(k.id)}
+                className={`text-xs font-bold px-2.5 py-1.5 rounded-full border transition-colors ${
+                  kind === k.id ? "bg-white/15 border-white/30 text-white" : "border-white/10 text-slate-400 hover:text-white"
+                }`}
+              >
+                {k.label}
+              </button>
+            ))}
           {tab === "sets" && (
             <input className={`${inputCls} ml-auto w-full sm:w-56`} placeholder="Search sets…" value={query} onChange={(e) => setQuery(e.target.value)} />
           )}

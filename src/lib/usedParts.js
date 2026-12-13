@@ -95,13 +95,16 @@ export const isSetNumber = (id) => /^\d+(-\d+)?$/.test(String(id ?? "").trim());
 /** BrickLink catalog page for a tracked "set", which for imported wanted-list entries may be a minifig number. */
 export function setCatalogUrl(id) {
   if (!id) return null;
-  return `https://www.bricklink.com/v2/catalog/catalogitem.page?${isSetNumber(id) ? "S" : "M"}=${encodeURIComponent(id)}`;
+  return `https://www.bricklink.com/v2/catalog/catalogitem.page?${isCatalogSet(id) ? "S" : "M"}=${encodeURIComponent(id)}`;
 }
 
 export function setThumbUrl(id) {
   if (!id) return "";
-  return isSetNumber(id) ? setImageUrl(id) : `https://img.bricklink.com/ItemImage/MN/0/${encodeURIComponent(id)}.png`;
+  return isCatalogSet(id) ? setImageUrl(id) : `https://img.bricklink.com/ItemImage/MN/0/${encodeURIComponent(id)}.png`;
 }
+
+// Collectible minifigure series figures (col08-4) are catalogued under Sets on BrickLink, other minifig numbers are not.
+const isCatalogSet = (id) => isSetNumber(id) || /^col\d+-\d+$/i.test(String(id ?? "").trim());
 
 export function itemImageUrl(part) {
   const no = encodeURIComponent(part.item_no);
@@ -129,6 +132,7 @@ export function createUsedSet(fields = {}) {
     instructions: !!fields.instructions,
     box: !!fields.box,
     notes: (fields.notes || "").trim(),
+    value: Math.max(0, Number(fields.value) || 0), // what it is worth once complete (0 = not set)
     parts: [],
   };
 }
