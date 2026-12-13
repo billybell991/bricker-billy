@@ -22,6 +22,7 @@ import { useLooseParts } from "./lib/useLooseParts.js";
 import { useUsedParts } from "./lib/useUsedParts.js";
 import { LIST_PRICE_PCT, listPrice } from "./lib/pricing.js";
 import { persistUsedPartsRaw, countOutstanding } from "./lib/usedParts.js";
+import { SERVER_TOKEN, serverHasGithubToken, saveGithubTokenOnServer } from "./lib/githubProxy.js";
 
 const ShippingLabelsModal = lazy(() =>
   import("./components/ShippingLabelsModal.jsx").then((module) => ({
@@ -772,13 +773,37 @@ export default function App() {
   const [syncStatus, setSyncStatus] = useState(""); // human-readable progress while syncing
   const [error, setError] = useState(null);
 
-  // GitHub token — stored in localStorage, never baked into the bundle
+  // GitHub token — kept on the server when it has one (the browser then holds only the SERVER_TOKEN marker, which
+  // githubProxy.js routes through /api/github); otherwise a token pasted into this browser, never baked into the bundle
   const [ghToken, setGhToken] = useState(() => localStorage.getItem(GH_TOKEN_KEY) || "");
   const [showTokenModal, setShowTokenModal] = useState(false);
+  const serverTokenRejected = useRef(false);
+  const lastGhToken = useRef(ghToken);
 
-  const handleGhConnect = (token) => {
-    localStorage.setItem(GH_TOKEN_KEY, token);
-    setGhToken(token);
+  useEffect(() => {
+    // Losing the server marker means GitHub refused the server's token (or you disconnected): don't re-adopt it this visit
+    if (lastGhToken.current === SERVER_TOKEN && !ghToken) serverTokenRejected.current = true;
+    lastGhToken.current = ghToken;
+    if (ghToken || serverTokenRejected.current) return undefined;
+    let cancelled = false;
+    serverHasGithubToken().then((has) => {
+      if (!has || cancelled || localStorage.getItem(GH_TOKEN_KEY)) return;
+      localStorage.setItem(GH_TOKEN_KEY, SERVER_TOKEN);
+      setGhToken(SERVER_TOKEN);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ghToken]);
+
+  const handleGhConnect = async (token) => {
+    // Save it on the server so every browser and device can save sets; if that isn't possible (not an admin, offline),
+    // keep it in this browser as before.
+    const onServer = (await saveGithubTokenOnServer(token)).ok;
+    const saved = onServer ? SERVER_TOKEN : token;
+    serverTokenRejected.current = false;
+    localStorage.setItem(GH_TOKEN_KEY, saved);
+    setGhToken(saved);
     setShowTokenModal(false);
   };
 

@@ -2,7 +2,10 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 import { AuthGate } from "./lib/auth.jsx";
+import { installGithubProxy } from "./lib/githubProxy.js";
 import "./index.css";
+
+installGithubProxy();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

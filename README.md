@@ -84,15 +84,15 @@ The dev server runs at `http://localhost:5173` (see section 6 for the `.dev.vars
 
 Manual sets you add in the dashboard are written back to `public/manual_sets.json` in the repo via the GitHub API. This means they'll be visible on every device after the next deploy (usually takes 1–2 minutes).
 
-**To enable write access, connect a GitHub Personal Access Token on each new device:**
+**To enable write access, connect a GitHub Personal Access Token once:**
 
 1. Click the **Connect** button (GitHub icon) in the top-right of the dashboard
 2. A dialog will walk you through creating a token at [github.com/settings/tokens/new](https://github.com/settings/tokens/new?scopes=repo&description=Bricker+Billy)
-3. Paste the token and click **Connect** — it's verified and saved in that browser's `localStorage` only
+3. Paste the token and click **Connect**. An admin (`ADMIN_EMAILS`) saves it on the server, after checking it can write to `GH_REPO` (set in `wrangler.toml`), so every browser and device you sign in on can save without pasting it again. Anyone else's token is kept in that browser's `localStorage` only.
 
-> **Security note:** The token is never baked into the deployed JavaScript bundle. It lives only in your browser's local storage and is sent only to `api.github.com` over HTTPS.
+> **Security note:** The token is never baked into the deployed JavaScript bundle and the server never sends it back to the browser. Browsers reach GitHub through `/api/github/...`, which only allows the repo's `public/*.json` files and the sync workflow, and only for signed-in users. A `GITHUB_TOKEN` Pages secret, if set, is used instead of the saved one.
 
-You can disconnect at any time with the same button (turns green when connected). Without a token the dashboard still works fully — you just won't be able to write new manual sets back to the repo from that device.
+You can disconnect at any time with the same button (turns green when connected). Without a token the dashboard still works fully — you just won't be able to write new manual sets back to the repo.
 
 ---
 

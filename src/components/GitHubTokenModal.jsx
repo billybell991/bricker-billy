@@ -59,7 +59,7 @@ export function GitHubTokenModal({ onClose, onConnect }) {
         <form onSubmit={handleConnect} className="p-6 flex flex-col gap-5">
           <p className="text-sm text-slate-400">
             Connecting lets your manual sets and data sync across every device — no server needed.
-            Your token is saved only in this browser&apos;s local storage and is never shared.
+            Your token is kept on the dashboard's server, so every browser and device you sign in on can save sets. It is never sent back to the browser. If the server can't keep it (only admins can), it stays in this browser's local storage instead.
           </p>
 
           {/* Step-by-step */}
