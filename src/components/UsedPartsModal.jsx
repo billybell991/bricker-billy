@@ -723,7 +723,7 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onC
                 <td className="py-1.5 pr-2 text-xs text-slate-400">{conditionLabel(g.condition)}</td>
                 <td className="py-1.5 pr-3 text-right font-bold text-white">{g.qty}</td>
                 <td className="py-1.5 pr-2 text-xs text-slate-400">
-                  {g.sources.map((s) => `${s.set_id || "no remark"}${g.sources.length > 1 ? ` ×${s.qty}` : ""}`).join(", ")}
+                  {g.sources.map((s) => `${s.set_id || "no remark"}${s.name ? ` (${s.name})` : ""}${g.sources.length > 1 ? ` ×${s.qty}` : ""}`).join(", ")}
                   {g.notes.length > 0 && <span className="text-slate-500"> — {g.notes.join("; ")}</span>}
                 </td>
                 <td className="py-1.5 pr-2">
