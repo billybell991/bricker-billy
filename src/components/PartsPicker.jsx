@@ -196,7 +196,6 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
     const key = inventoryRowKey(item);
     const qty = Math.min(item.qty, Math.max(0, parseInt(value, 10) || 0));
     const items = state.inventory?.items || [];
-    if (canVerify) setVerified((v) => ({ ...v, [key]: true })); // counting a part counts as checking it
     setSelected((s) => {
       if (haveMode) return { ...s, [key]: qty };
       const { [key]: _removed, ...rest } = s;
