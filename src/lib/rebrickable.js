@@ -47,7 +47,10 @@ async function rbGet(path, params = {}, retried = false) {
     if (!retried && (await migrateLocalRebrickableKey())) return rbGet(path, params, true);
     throw fail("Rebrickable isn't connected yet. Paste your key below.", { needsKey: true });
   }
-  if (resp.status === 401 || resp.status === 403) throw fail("Rebrickable rejected the saved key. Paste a new one below.", { needsKey: true });
+  if (resp.status === 401 || resp.status === 403) {
+    const { detail } = await resp.json().catch(() => ({}));
+    throw fail(`Rebrickable rejected the saved key (${resp.status}${detail ? `: ${detail}` : ""}). Paste a new one below.`, { needsKey: true });
+  }
   if (resp.status === 404) throw fail("Rebrickable doesn't know that set or part number.");
   if (resp.status === 429) throw fail("Rebrickable is rate limiting requests. Try again in a minute.");
   if (!resp.ok) throw fail(`Rebrickable responded ${resp.status}.`);

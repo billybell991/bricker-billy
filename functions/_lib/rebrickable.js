@@ -14,7 +14,7 @@ export async function saveRebrickableKey({ request, env, data }) {
   if (!isAdmin(env, data.email)) return json({ error: "Only an admin can set the Rebrickable key." }, 403);
   const key = String((await request.json().catch(() => ({})))?.key ?? "").trim();
   if (!key) return json({ error: "Missing key." }, 400);
-  const check = await fetch(`${RB_API}/colors/?page_size=1`, { headers: { Authorization: `key ${key}`, Accept: "application/json" } });
+  const check = await fetch(`${RB_API}/colors/?page_size=1`, { headers: { Authorization: `key ${key}`, Accept: "application/json", "User-Agent": "bricker-billy-dashboard" } });
   if (check.status === 401 || check.status === 403) return json({ error: "Rebrickable rejected that key." }, 400);
   if (!check.ok) return json({ error: `Rebrickable responded ${check.status}. Try again.` }, 502);
   await env.DASHBOARD_KV.put(RB_KEY_KV, key);
