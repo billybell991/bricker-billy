@@ -15,8 +15,9 @@ export async function saveRebrickableKey({ request, env, data }) {
   const key = String((await request.json().catch(() => ({})))?.key ?? "").trim();
   if (!key) return json({ error: "Missing key." }, 400);
   const check = await fetch(`${RB_API}/colors/?page_size=1`, { headers: { Authorization: `key ${key}`, Accept: "application/json", "User-Agent": "bricker-billy-dashboard" } });
-  if (check.status === 401 || check.status === 403) return json({ error: "Rebrickable rejected that key." }, 400);
-  if (!check.ok) return json({ error: `Rebrickable responded ${check.status}. Try again.` }, 502);
+  if (check.status === 401) return json({ error: "Rebrickable rejected that key." }, 400);
+  // A 403 is Rebrickable's firewall turning this server away, not a verdict on the key; browsers can still use it.
+  if (!check.ok && check.status !== 403) return json({ error: `Rebrickable responded ${check.status}. Try again.` }, 502);
   await env.DASHBOARD_KV.put(RB_KEY_KV, key);
   return json({ ok: true });
 }

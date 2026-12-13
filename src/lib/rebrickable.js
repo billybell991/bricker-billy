@@ -17,6 +17,8 @@ export async function saveRebrickableKey(key) {
     body: JSON.stringify({ key }),
   });
   if (!resp.ok) throw Object.assign(new Error((await resp.json().catch(() => ({}))).error || `Saving failed (${resp.status}).`), { status: resp.status });
+  directKey = null;
+  proxyBlocked = false;
 }
 
 let migration = null;
@@ -39,9 +41,30 @@ export function migrateLocalRebrickableKey() {
   return migration;
 }
 
+let proxyBlocked = false;
+let directKey = null;
+/** The server's key, fetched once so this browser can call Rebrickable itself when the server is blocked. */
+function getDirectKey() {
+  directKey ??= fetch("/api/settings/rebrickable-key")
+    .then((r) => (r.ok ? r.json() : {}))
+    .then((j) => j.key || "")
+    .catch(() => "");
+  return directKey;
+}
+
 async function rbGet(path, params = {}, retried = false) {
-  const url = path.startsWith(API) ? path.replace(API, PROXY) : `${PROXY}${path}?${new URLSearchParams(params)}`;
-  const resp = await fetch(url, { headers: { Accept: "application/json" } });
+  const apiUrl = path.startsWith(API) ? path : `${API}${path}?${new URLSearchParams(params)}`;
+  let resp = proxyBlocked ? null : await fetch(apiUrl.replace(API, PROXY), { headers: { Accept: "application/json" } });
+  // Rebrickable's firewall turns away requests from our server (HTML 403); the browser's own requests get through.
+  if (resp?.status === 403 && (await resp.clone().json().catch(() => ({}))).upstreamStatus === 403) {
+    proxyBlocked = true;
+    resp = null;
+  }
+  if (!resp) {
+    const key = await getDirectKey();
+    if (!key) throw Object.assign(new Error("Rebrickable isn't connected yet. Paste your key below."), { status: 503, needsKey: true });
+    resp = await fetch(apiUrl, { headers: { Authorization: `key ${key}`, Accept: "application/json" } });
+  }
   const fail = (message, extra = {}) => Object.assign(new Error(message), { status: resp.status, ...extra });
   if (resp.status === 503) {
     if (!retried && (await migrateLocalRebrickableKey())) return rbGet(path, params, true);
