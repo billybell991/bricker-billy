@@ -1,6 +1,7 @@
 // How many of a part you already have listed in your BrickLink store (any status, including stockrooms).
 
 import { useCallback, useEffect, useState } from "react";
+import { inventoryLotUrl } from "./blListing.js";
 
 let shared = null; // one request per page load, shared by every screen
 
@@ -55,10 +56,33 @@ export function StoreCount({ item, store, className = "" }) {
   if (!store.inventory) return null;
   const have = store.inventory.items?.[stockKey(item)];
   if (!have) return <span className={`text-[11px] text-slate-500 ${className}`}>Not in your store</span>;
-  const parts = [have.U && `${have.U} used`, have.N && `${have.N} new`].filter(Boolean).join(", ");
+  const links = [["U", "used"], ["N", "new"]].filter(([c]) => have[c]);
+  const lotLink = (cond, label, children) =>
+    have.lot?.[cond] ? (
+      // stopPropagation: inside a clickable row, opening the lot must not also check the row
+      <a href={inventoryLotUrl(have.lot[cond])} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="underline decoration-dotted hover:text-sky-100" title={`Open this lot in your BrickLink store (${label})`}>
+        {children}
+      </a>
+    ) : (
+      children
+    );
   return (
     <span className={`text-[11px] font-bold text-sky-300 ${className}`} title={`${have.lots} lot${have.lots === 1 ? "" : "s"} in your BrickLink store, this color`}>
-      In your store: {parts || "0"}
+      {links.length === 1
+        ? lotLink(links[0][0], links[0][1], `In your store: ${have[links[0][0]]} ${links[0][1]}`)
+        : links.length
+        ? (
+          <>
+            In your store:{" "}
+            {links.map(([c, label], i) => (
+              <span key={c}>
+                {i > 0 && ", "}
+                {lotLink(c, label, `${have[c]} ${label}`)}
+              </span>
+            ))}
+          </>
+        )
+        : "In your store: 0"}
     </span>
   );
 }
