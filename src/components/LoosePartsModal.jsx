@@ -122,6 +122,14 @@ function StockPanel({ stock, update, prices, store }) {
                         <a href={itemCatalogUrl(lot)} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline font-mono text-xs">{lot.item_no}</a>
                         <p className="text-[11px] text-slate-400 truncate max-w-[220px]">{lot.name}</p>
                         <StoreCount item={lot} store={store} />
+                        <input
+                          className={`${inputCls} w-full max-w-[240px] mt-1 text-[11px] py-1`}
+                          maxLength={255}
+                          value={lot.description || ""}
+                          onChange={(e) => patch(lot.id, { description: e.target.value })}
+                          placeholder="Remark for buyers"
+                          title="Shown to buyers on the BrickLink listing. A lot with a remark is listed on its own."
+                        />
                       </div>
                     </div>
                   </td>

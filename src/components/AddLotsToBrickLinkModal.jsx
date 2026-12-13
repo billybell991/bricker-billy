@@ -13,14 +13,15 @@ const money = (n) => `$${Number(n).toFixed(2)}`;
 export function planLot(lot, prices, inventory) {
   const existing = inventory?.items?.[stockKey(lot)];
   const target = existing?.lot?.[lot.condition];
-  if (target) return { action: "merge", inventoryId: target, have: existing[lot.condition] };
+  // A lot with its own buyer remark describes one particular piece, so it never folds into an existing lot.
+  if (target && !lot.description) return { action: "merge", inventoryId: target, have: existing[lot.condition] };
   const { price } = lotPrice(lot, prices);
   return price > 0 ? { action: "create", price } : { action: "skip" };
 }
 
 function Plan({ plan, lot }) {
   if (plan.action === "merge") return <span className="text-sky-300">Top up your lot ({plan.have} {CONDITION_LABEL[lot.condition].toLowerCase()} → {plan.have + lot.qty}), keeps its price</span>;
-  if (plan.action === "create") return <span className="text-green-300">New lot at {money(plan.price)} each</span>;
+  if (plan.action === "create") return <span className="text-green-300">New lot at {money(plan.price)} each{lot.description ? ` · “${lot.description}”` : ""}</span>;
   return <span className="text-amber-300">Skipped: no price yet (type one in the list)</span>;
 }
 
@@ -55,8 +56,9 @@ export function AddLotsToBrickLinkModal({ stock, prices, store, onDone, onClose 
             condition: lot.condition,
             quantity: lot.qty,
             unit_price: plan.price ?? lotPrice(lot, prices).price,
+            description: lot.description,
             remarks: lot.note,
-            merge: true,
+            merge: !lot.description,
           },
           (seconds) => setWaiting(`BrickLink asked us to slow down. Trying again in ${seconds}s…`)
         );

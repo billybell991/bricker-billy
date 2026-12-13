@@ -7,6 +7,7 @@ import { LIST_PRICE_PCT, listPrice } from "../lib/pricing.js";
 import { fetchLivePrice } from "../lib/blPrice.js";
 import { StoreCount } from "../lib/storeInventory.jsx";
 import { QtyStepper, inputCls, labelCls, Thumb } from "./usedPartsShared.jsx";
+import { DecimalField } from "./NumberFields.jsx";
 import { FigureCheck } from "./FigureCheck.jsx";
 
 const MAX_PHOTOS = 4;
@@ -66,6 +67,7 @@ function MatchBadge({ score }) {
 
 function ResultRow({ row, price, store, onChange, onRemove, onRetryPrice, onAddWanted, onAddInventory }) {
   const patch = (fields) => onChange({ ...row, ...fields });
+  const suggested = price?.status === "ok" ? listPrice(price.entry.avg) : 0;
   const pickAlternative = (alt) => {
     const current = { item_no: row.item_no, name: row.name, img: row.img, score: row.score, type: row.type };
     patch({
@@ -149,6 +151,33 @@ function ResultRow({ row, price, store, onChange, onRemove, onRetryPrice, onAddW
             </div>
           </div>
           <PriceInfo row={row} price={price} onRetry={onRetryPrice} />
+          <div className="flex items-end gap-2 flex-wrap">
+            <div>
+              <label className={labelCls}>Price each ($)</label>
+              <DecimalField
+                className={`${inputCls} w-24 ${row.price != null ? "text-green-300 font-bold" : ""}`}
+                value={row.price ?? (suggested > 0 ? suggested.toFixed(2) : "")}
+                placeholder="price"
+                onChange={(text) => {
+                  const n = parseFloat(text);
+                  if (text === "") patch({ price: null });
+                  else if (!isNaN(n)) patch({ price: n });
+                }}
+                title="Filled in from the 6-month average. Type your own price; clear it to go back to automatic"
+              />
+            </div>
+            <div className="flex-1 min-w-[12rem]">
+              <label className={labelCls}>Remark for buyers (optional)</label>
+              <input
+                className={`${inputCls} w-full`}
+                maxLength={255}
+                value={row.description || ""}
+                onChange={(e) => patch({ description: e.target.value })}
+                placeholder="e.g. Faint bite marks on the head"
+                title="Shown to buyers on the BrickLink listing. A piece with a remark is listed as its own lot."
+              />
+            </div>
+          </div>
           <StoreCount item={row} store={store} />
           {row.type === "M" && row.item_no.trim() && (
             <FigureCheck key={row.item_no.trim()} row={row} onPatch={patch} onAddWanted={onAddWanted} onAddInventory={onAddInventory} />
@@ -182,7 +211,7 @@ function ResultRow({ row, price, store, onChange, onRemove, onRetryPrice, onAddW
   );
 }
 
-const blankRow = (crop = "") => ({ key: `m${Date.now()}${Math.random().toString(36).slice(2, 5)}`, type: "P", item_no: "", name: "", img: "", crop, color_id: 0, qty: 1, condition: "U", score: null, alternatives: [] });
+const blankRow = (crop = "") => ({ key: `m${Date.now()}${Math.random().toString(36).slice(2, 5)}`, type: "P", item_no: "", name: "", img: "", crop, color_id: 0, qty: 1, condition: "U", score: null, alternatives: [], price: null, description: "" });
 // Photos → proposed parts → review → add to stock.
 export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureToInventory }) {
   const [photos, setPhotos] = useState([]); // { name, base64, preview }
@@ -237,7 +266,8 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
   const rowPrice = (r) => (priceable(r) ? prices[priceKey({ ...r, item_no: r.item_no.trim() })] : undefined);
   const listTotal = ready.reduce((sum, r) => {
     const p = rowPrice(r);
-    return p?.status === "ok" ? sum + listPrice(p.entry.avg) * r.qty : sum;
+    const each = r.price ?? (p?.status === "ok" ? listPrice(p.entry.avg) : 0);
+    return sum + each * r.qty;
   }, 0);
 
   const addFiles = async (fileList) => {
@@ -268,7 +298,7 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
   };
 
   const addToStock = () => {
-    onAdd(ready.map((r) => createLot({ type: r.type, item_no: r.item_no, color_id: r.color_id, name: r.name, qty: r.qty, condition: r.condition })));
+    onAdd(ready.map((r) => createLot({ type: r.type, item_no: r.item_no, color_id: r.color_id, name: r.name, qty: r.qty, condition: r.condition, price: r.price, description: r.description })));
     setRows([]);
     setUnmatched([]);
     setPhotos([]);

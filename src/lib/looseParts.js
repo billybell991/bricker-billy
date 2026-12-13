@@ -1,7 +1,8 @@
 // Loose parts: individual pieces (identified from photos) held as store stock to sell on BrickLink.
 //
 // The stock is an array of lots, kept on the server (/api/loose-parts) so every device shares it:
-//   { id, type ("P" part | "M" minifig), item_no, color_id, name, qty, condition ("N" | "U"), price (null = automatic), note }
+//   { id, type ("P" part | "M" minifig), item_no, color_id, name, qty, condition ("N" | "U"), price (null = automatic),
+//     note (private remark), description (shown to buyers on the BrickLink lot) }
 // Automatic prices come live from BrickLink (/api/bl-price, see blPrice.js).
 
 import { newId } from "./usedParts.js";
@@ -32,6 +33,7 @@ export function createLot(fields = {}) {
     condition: fields.condition === "N" ? "N" : "U",
     price: Number.isFinite(price) && price > 0 ? price : null,
     note: String(fields.note || "").trim(),
+    description: String(fields.description || "").trim().slice(0, 255),
   };
 }
 
@@ -42,11 +44,16 @@ export function sanitizeLooseParts(data) {
     .map((l) => ({ ...createLot(l), id: String(l.id) }));
 }
 
-/** Adds lots to stock, folding quantities into an existing lot with the same part, color and condition. */
+/**
+ * Adds lots to stock, folding quantities into an existing lot with the same part, color and condition.
+ * A lot with its own buyer remark or its own price stays separate: those describe that particular piece.
+ */
 export function addLots(stock, incoming) {
   const next = stock.map((l) => ({ ...l }));
   for (const lot of incoming) {
-    const existing = next.find((l) => lotKey(l) === lotKey(lot));
+    const existing = next.find(
+      (l) => lotKey(l) === lotKey(lot) && (l.description || "") === (lot.description || "") && (lot.price == null || lot.price === l.price)
+    );
     if (existing) {
       existing.qty += lot.qty;
       if (!existing.name && lot.name) existing.name = lot.name;
@@ -95,6 +102,7 @@ export function buildStoreXml(stock, prices) {
     const lines = [`    <ITEMTYPE>${lot.type}</ITEMTYPE>`, `    <ITEMID>${escapeXml(lot.item_no)}</ITEMID>`];
     if (lot.type === "P") lines.push(`    <COLOR>${lot.color_id}</COLOR>`);
     lines.push(`    <CONDITION>${lot.condition}</CONDITION>`, `    <QTY>${lot.qty}</QTY>`, `    <PRICE>${price.toFixed(2)}</PRICE>`);
+    if (lot.description) lines.push(`    <DESCRIPTION>${escapeXml(lot.description)}</DESCRIPTION>`);
     if (lot.note) lines.push(`    <REMARKS>${escapeXml(lot.note)}</REMARKS>`);
     items.push(`  <ITEM>\n${lines.join("\n")}\n  </ITEM>`);
   }

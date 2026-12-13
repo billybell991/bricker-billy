@@ -162,6 +162,10 @@ Cloudflare Pages Functions in `functions/` guard it:
   missing parts under the figure's number in Used Parts (shown on the Minifigures tab), and **Add figure to Minifigures** keeps the
   figure itself in your inventory (and out of the loose-parts list). Minifigure entries in `manual_sets.json` are skipped by the
   daily price sync because their numbers (like `sh244`) aren't set numbers.
+- **Price and remark per row**: each identified row has a **Price each** field prefilled with the suggested price (type your own;
+  clear it to go back to automatic) and an optional one-line **Remark for buyers**, sent as the BrickLink lot's *description*
+  (the private *remarks* field stays for bin tags). A lot with a remark is created as its own lot instead of topping up an
+  existing one, since the remark describes that particular piece. Both can also be edited later on the Stock tab.
 - **Prices**: every row (while reviewing a photo and in Stock) gets its suggested price from `/api/bl-price`, which asks
   BrickLink for the 6-month average **sold** price per part/color/condition (CAD, North America), falling back to the
   current store-listing average when nothing sold. It uses the `BL_*` Pages secrets that `deploy.yml` copies from the

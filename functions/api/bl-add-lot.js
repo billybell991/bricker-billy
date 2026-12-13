@@ -3,7 +3,7 @@ import { isAdmin } from "../_lib/metrics.js";
 import { addPartLot, hasBrickLinkCreds, partLotFromRequest } from "../_lib/bricklink.js";
 import { recordTx } from "../_lib/txlog.js";
 
-// POST /api/bl-add-lot { type, item_no, color_id, condition, quantity, unit_price, remarks?, merge? }
+// POST /api/bl-add-lot { type, item_no, color_id, condition, quantity, unit_price, description?, remarks?, merge? }
 // Puts one loose-parts lot in your BrickLink store (topping up a matching lot when merge is on). Admins only; the browser
 // sends the lots one at a time after a review screen.
 export const onRequestPost = async ({ request, env, data }) => {

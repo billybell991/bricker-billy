@@ -95,6 +95,13 @@ describe("loose parts stock", () => {
     expect(stock.find((l) => l.condition === "U").qty).toBe(15);
   });
 
+  it("keeps a lot with its own buyer remark or price apart from plain stock of the same part", () => {
+    const stock = addLots([lot({ qty: 10 })], [lot({ qty: 1, description: "Faint bite marks" }), lot({ qty: 1, price: 4 })]);
+    expect(stock).toHaveLength(3);
+    // identical remark and no price of its own still folds in
+    expect(addLots(stock, [lot({ qty: 2, description: "Faint bite marks" })]).find((l) => l.description).qty).toBe(3);
+  });
+
   it("does not modify the stock passed in", () => {
     const original = [lot({ qty: 10 })];
     addLots(original, [lot({ qty: 5 })]);
@@ -111,6 +118,7 @@ describe("loose parts stock", () => {
     const loaded = sanitizeLooseParts(saved);
     expect(loaded).toHaveLength(1);
     expect(loaded[0]).toMatchObject({ item_no: "3001", note: "bag 1" });
+    expect(sanitizeLooseParts(JSON.parse(JSON.stringify([lot({ description: "Faint bite marks" })])))[0].description).toBe("Faint bite marks");
   });
 });
 
@@ -444,6 +452,8 @@ describe("adding loose parts to the BrickLink store", () => {
     expect(partLotFromRequest({ ...body, color_id: 0 }).error).toBeTruthy();
     expect(partLotFromRequest({ ...body, quantity: 0 }).error).toBeTruthy();
     expect(partLotFromRequest({ ...body, type: "M", item_no: "sw0268", color_id: 9 })).toMatchObject({ key: "M|sw0268|0", lot: { color_id: 0, item: { type: "MINIFIG" } } });
+    // the buyer-facing description goes to BrickLink's `description`, the private note to `remarks`
+    expect(partLotFromRequest({ ...body, description: "Faint bite marks" }).lot).toMatchObject({ description: "Faint bite marks", remarks: "drawer 4" });
   });
 
   const kvWith = (summary) => {

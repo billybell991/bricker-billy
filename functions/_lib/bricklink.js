@@ -415,6 +415,7 @@ export function partLotFromRequest(body) {
       quantity,
       unit_price: price > 0 && price < 100000 ? price.toFixed(4) : null,
       new_or_used: condition,
+      description: clip(body.description, 255),
       remarks: clip(body.remarks, 255),
       is_retain: false,
       is_stock_room: false,
