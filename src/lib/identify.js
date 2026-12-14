@@ -76,7 +76,7 @@ export function parseDetections(text) {
 export async function detectPieces(base64) {
   const text = await generateContent({
     contents: [{ parts: [{ text: DETECT_PROMPT }, { inline_data: { mime_type: "image/jpeg", data: base64 } }] }],
-    generationConfig: { responseMimeType: "application/json", responseSchema: DETECT_SCHEMA, temperature: 0.2 },
+    generationConfig: { responseMimeType: "application/json", responseSchema: DETECT_SCHEMA, temperature: 0.2, thinkingConfig: { thinkingBudget: 0 } }, // finding boxes needs no reasoning, and thinking is what makes it slow
   });
   return parseDetections(text);
 }
@@ -165,7 +165,9 @@ async function recognize(blob, isMinifig) {
   const form = new FormData();
   form.append("query_image", blob, "piece.jpg");
   const url = isMinifig ? `${BRICKOGNIZE}/figs/?top_k_items=5` : `${BRICKOGNIZE}/parts/?top_k_items=5&predict_color=true`;
-  const resp = await fetch(url, { method: "POST", body: form });
+  const resp = await fetch(url, { method: "POST", body: form, signal: AbortSignal.timeout(30000) }).catch((e) => {
+    throw new Error(e?.name === "TimeoutError" ? "Brickognize didn't answer in time." : "Couldn't reach Brickognize.");
+  });
   if (resp.status === 429) throw new Error("Brickognize is rate limiting requests. Wait a minute and try again.");
   if (!resp.ok) throw new Error(`Brickognize responded ${resp.status}.`);
   return resp.json();
