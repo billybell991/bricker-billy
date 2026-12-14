@@ -100,6 +100,10 @@ describe("loose parts stock", () => {
     expect(stock).toHaveLength(3);
     // identical remark and no price of its own still folds in
     expect(addLots(stock, [lot({ qty: 2, description: "Faint bite marks" })]).find((l) => l.description).qty).toBe(3);
+    // a private note doesn't split lots; it is kept when the existing lot has none
+    const noted = addLots([lot({ qty: 1 })], [lot({ qty: 1, note: "Special Pieces" })]);
+    expect(noted).toHaveLength(1);
+    expect(noted[0]).toMatchObject({ qty: 2, note: "Special Pieces" });
   });
 
   it("does not modify the stock passed in", () => {

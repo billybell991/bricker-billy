@@ -57,6 +57,7 @@ export function addLots(stock, incoming) {
     if (existing) {
       existing.qty += lot.qty;
       if (!existing.name && lot.name) existing.name = lot.name;
+      if (!existing.note && lot.note) existing.note = lot.note;
     } else {
       next.push({ ...lot });
     }

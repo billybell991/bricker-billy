@@ -130,6 +130,14 @@ function StockPanel({ stock, update, prices, store }) {
                           placeholder="Remark for buyers"
                           title="Shown to buyers on the BrickLink listing. A lot with a remark is listed on its own."
                         />
+                        <input
+                          className={`${inputCls} w-full max-w-[240px] mt-1 text-[11px] py-1`}
+                          maxLength={255}
+                          value={lot.note || ""}
+                          onChange={(e) => patch(lot.id, { note: e.target.value })}
+                          placeholder="My remark (private)"
+                          title="Only you see this (BrickLink's Remarks field): a hint for where to find it"
+                        />
                       </div>
                     </div>
                   </td>

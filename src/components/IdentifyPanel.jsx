@@ -177,6 +177,17 @@ function ResultRow({ row, price, store, onChange, onRemove, onRetryPrice, onAddW
                 title="Shown to buyers on the BrickLink listing. A piece with a remark is listed as its own lot."
               />
             </div>
+            <div className="flex-1 min-w-[12rem]">
+              <label className={labelCls}>My remark (private)</label>
+              <input
+                className={`${inputCls} w-full`}
+                maxLength={255}
+                value={row.note || ""}
+                onChange={(e) => patch({ note: e.target.value })}
+                placeholder="e.g. Special Pieces, Minifigs drawer"
+                title="Only you see this (BrickLink's Remarks field): a hint for where to find it"
+              />
+            </div>
           </div>
           <StoreCount item={row} store={store} />
           {row.type === "M" && row.item_no.trim() && (
@@ -211,7 +222,7 @@ function ResultRow({ row, price, store, onChange, onRemove, onRetryPrice, onAddW
   );
 }
 
-const blankRow = (crop = "") => ({ key: `m${Date.now()}${Math.random().toString(36).slice(2, 5)}`, type: "P", item_no: "", name: "", img: "", crop, color_id: 0, qty: 1, condition: "U", score: null, alternatives: [], price: null, description: "" });
+const blankRow = (crop = "") => ({ key: `m${Date.now()}${Math.random().toString(36).slice(2, 5)}`, type: "P", item_no: "", name: "", img: "", crop, color_id: 0, qty: 1, condition: "U", score: null, alternatives: [], price: null, description: "", note: "" });
 // Photos → proposed parts → review → add to stock.
 export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureToInventory }) {
   const [photos, setPhotos] = useState([]); // { name, base64, preview }
@@ -298,7 +309,7 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
   };
 
   const addToStock = () => {
-    onAdd(ready.map((r) => createLot({ type: r.type, item_no: r.item_no, color_id: r.color_id, name: r.name, qty: r.qty, condition: r.condition, price: r.price, description: r.description })));
+    onAdd(ready.map((r) => createLot({ type: r.type, item_no: r.item_no, color_id: r.color_id, name: r.name, qty: r.qty, condition: r.condition, price: r.price, description: r.description, note: r.note })));
     setRows([]);
     setUnmatched([]);
     setPhotos([]);
