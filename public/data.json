@@ -1,14 +1,14 @@
 {
-  "last_synced": "2026-12-15T05:41:11.697176+00:00",
+  "last_synced": "2026-12-16T04:15:21.006887+00:00",
   "currency": "CAD",
   "summary": {
     "total_sets": 430,
     "total_cost": 14799.73,
-    "total_market_value": 21464.16,
-    "total_profit_potential": 8076.85,
+    "total_market_value": 21452.21,
+    "total_profit_potential": 8066.95,
     "strong_sell_count": 49,
-    "consider_count": 159,
-    "hold_count": 219
+    "consider_count": 160,
+    "hold_count": 217
   },
   "sets": [
     {
@@ -28,8 +28,8 @@
       "selling_on": "",
       "notes": "Retired - Display in nerd cave",
       "image_url": "images/21045.png",
-      "ad_copy": "This is a new LEGO Architecture Trafalgar Square set (21045).\n\nThis set recreates the famous London landmark in micro-scale brick detail. It offers a detailed build that is ideal for anyone interested in architecture, travel, history, or the city of London. Once completed, the compact design makes it a clean, attractive display piece for a desk, bookshelf, or showcase.",
-      "last_updated": "2026-12-15T04:37:13.800106+00:00"
+      "ad_copy": "This LEGO Architecture Trafalgar Square set (21045) is new.\n\nThe set recreates one of London's most famous historic landmarks in brick form. The roadway section includes micro-scale details like London red double-decker buses and black cabs, finished with surrounding trees and lampposts. If you enjoy the Architecture series, cityscapes, or London history, this set offers an engaging build with plenty of small structural details. Once assembled, it sits on a black nameplate base, making it a clean display piece for a desk, bookshelf, or office.",
+      "last_updated": "2026-12-16T03:32:51.009088+00:00"
     },
     {
       "id": "21028-1_1",
@@ -48,8 +48,8 @@
       "selling_on": "",
       "notes": "",
       "image_url": "images/21028.png",
-      "ad_copy": "This is a new LEGO Architecture New York City set (set number 21028).\n\nThe set features a skyline build of iconic New York landmarks, including the Flatiron Building, the Chrysler Building, the Empire State Building, One World Trade Center, and the Statue of Liberty. Each structure is rendered to capture its recognizable architectural profile. If you appreciate architecture, design, or the city itself, it provides a calm and engaging building project. Its compact layout also makes it a clean, attractive display piece for an office, desk, or bookshelf.",
-      "last_updated": "2026-12-15T04:40:57.887073+00:00"
+      "ad_copy": "This is a new LEGO Architecture New York City set (Set #21028).\n\nThis set features the iconic Manhattan skyline, including the Flatiron Building, the Chrysler Building, the Empire State Building, One World Trade Center, and the Statue of Liberty. It also includes a decorative New York City nameplate for the base. It is an engaging building project for anyone interested in architecture, travel, or history. Once assembled, the compact skyline design makes a clean display piece for a desk, bookshelf, or office.",
+      "last_updated": "2026-12-16T03:33:07.877513+00:00"
     },
     {
       "id": "21028-1_2",
@@ -68,8 +68,8 @@
       "selling_on": "",
       "notes": "",
       "image_url": "images/21028.png",
-      "ad_copy": "This LEGO Architecture New York City set (21028) is new.\n\nThe set features a scaled skyline of iconic landmarks, including the Flatiron Building, the Chrysler Building, the Empire State Building, One World Trade Center, and the Statue of Liberty. It offers an engaging build for anyone interested in architecture, travel, or design. Once finished, the compact profile makes it an easy piece to display on a desk, bookshelf, or tabletop.",
-      "last_updated": "2026-12-15T04:42:15.423235+00:00"
+      "ad_copy": "This is a new LEGO Architecture New York City set (21028).\n\nThe set features a skyline of New York City, bringing together several well-known landmarks in a compact display. The build includes miniature models of the Flatiron Building, the Chrysler Building, the Empire State Building, One World Trade Center, and the Statue of Liberty. It is an engaging project for anyone who enjoys architecture, travel, or city history. The finished build has a clean profile that fits well on a desk, bookshelf, or tabletop.",
+      "last_updated": "2026-12-16T03:34:41.751554+00:00"
     },
     {
       "id": "21034-1_3",
@@ -78,18 +78,18 @@
       "name": "London Skyline",
       "theme": "Architecture",
       "cost": 29.77,
-      "current_value": 36.84,
-      "profit": 7.07,
-      "roi": 23.75,
+      "current_value": 37.02,
+      "profit": 7.25,
+      "roi": 24.34,
       "signal": "Consider",
-      "qty_sold_6m": 8,
+      "qty_sold_6m": 7,
       "bl_min_price": 27.99,
       "bl_max_price": 54.64,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/21034.png",
-      "ad_copy": "This LEGO Architecture London Skyline set (21034) is new.\n\nThe set features several of the city's recognizable landmarks, including the National Gallery, Nelson's Column, the London Eye, Big Ben, and Tower Bridge. The Thames River is represented along the base, and Tower Bridge opens to mirror the real structure. It is an engaging build for anyone who appreciates architecture, travel, or the city of London. Because of its linear design and compact footprint, the finished model fits nicely on a desk, bookshelf, or mantel. The building process provides a relaxing activity, and the end result serves as a clean, detailed display piece.",
-      "last_updated": "2026-12-15T04:46:26.716028+00:00"
+      "ad_copy": "This is a new LEGO Architecture London Skyline set (Set #21034).\n\nThe build features several of London's most recognizable landmarks, including the National Gallery, Nelson's Column, the London Eye, Big Ben, and Tower Bridge. It also includes a tiled baseplate to represent the River Thames, and the Tower Bridge section is designed to open and close. This set offers a straightforward and engaging build for anyone who enjoys architecture, travel, or the city of London. Once finished, its slim profile makes it easy to display on a bookshelf, desk, or mantle without taking up much room.",
+      "last_updated": "2026-12-16T03:35:03.398543+00:00"
     },
     {
       "id": "21034-1_4",
@@ -98,18 +98,18 @@
       "name": "London Skyline",
       "theme": "Architecture",
       "cost": 29.77,
-      "current_value": 36.84,
-      "profit": 7.07,
-      "roi": 23.75,
+      "current_value": 37.02,
+      "profit": 7.25,
+      "roi": 24.34,
       "signal": "Consider",
-      "qty_sold_6m": 8,
+      "qty_sold_6m": 7,
       "bl_min_price": 27.99,
       "bl_max_price": 54.64,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/21034.png",
-      "ad_copy": "This is a new LEGO Architecture London Skyline set (21034).\n\nThe set features a scale model of several recognizable landmarks from the city, including the National Gallery, Nelson's Column, the London Eye, Big Ben, and Tower Bridge. It is an enjoyable build for anyone who likes architecture, history, or travel. The finished model has a compact footprint, making it an easy piece to display on a desk, bookshelf, or tabletop. It works well as a decorative item for a home or office, especially for fans of London or the LEGO Architecture series.",
-      "last_updated": "2026-12-15T04:48:41.058148+00:00"
+      "ad_copy": "This LEGO Architecture London Skyline set (21034) is new. The set features scale models of several recognizable landmarks, including the National Gallery, Nelson's Column, the London Eye, Big Ben, and Tower Bridge, set across a tiled baseplate representing the River Thames.\n\nIt is an engaging build for anyone interested in architecture, travel, or city history. The finished model is compact and works well as a display piece for a desk, bookshelf, or office.",
+      "last_updated": "2026-12-16T03:35:17.019863+00:00"
     },
     {
       "id": "21057-1_5",
@@ -128,8 +128,8 @@
       "selling_on": "",
       "notes": "",
       "image_url": "images/21057.png",
-      "ad_copy": "This is a new LEGO Architecture Singapore set (21057).\n\nThis set recreates the Singapore skyline and features several recognizable landmarks, including Marina Bay Sands, the OCBC Centre, One Raffles Place, the Lau Pa Sat food market, The Fullerton Hotel Singapore, and Supertree Grove at Gardens by the Bay. It is an engaging project for anyone interested in cityscapes, architecture, or travel. The build uses clever techniques to replicate the distinct shapes and details of each building at a micro scale. With its compact, horizontal footprint, the finished model fits easily on a desk, bookshelf, or display table.",
-      "last_updated": "2026-12-15T04:49:11.694347+00:00"
+      "ad_copy": "This is a new LEGO Architecture Singapore set (21057).\n\nThis skyline model recreates some of the most recognizable landmarks in Singapore, including Marina Bay Sands, the OCBC Centre, One Raffles Place, the Lau Pa Sat food market, The Fullerton Hotel Singapore, and the Supertree Grove at Gardens by the Bay. It also incorporates river and tree details to capture the feel of the city-state. It is a great option for anyone who enjoys architecture, travel, or cityscapes. The building process provides an engaging look at how different architectural elements come together, and the finished build has a compact footprint that makes it easy to display on a desk, bookshelf, or tabletop.",
+      "last_updated": "2026-12-16T03:35:39.715799+00:00"
     },
     {
       "id": "21057-1_6",
@@ -148,8 +148,8 @@
       "selling_on": "",
       "notes": "",
       "image_url": "images/21057.png",
-      "ad_copy": "This is a new LEGO Architecture Singapore skyline set (set number 21057).\n\nThe set features several of the city's most recognizable architectural landmarks, including Marina Bay Sands, the OCBC Centre, One Raffles Place, Lau Pa Sat food market, The Fullerton Hotel Singapore, and the Supertree Grove at Gardens by the Bay. It is a great build for anyone who loves travel, city skylines, or LEGO Architecture models. The finished design has a compact footprint that looks sharp displayed on a desk, shelf, or bookcase.",
-      "last_updated": "2026-12-15T04:50:08.443772+00:00"
+      "ad_copy": "",
+      "last_updated": "2026-12-16T03:35:49.369408+00:00"
     },
     {
       "id": "21044-1_7",
@@ -168,8 +168,8 @@
       "selling_on": "",
       "notes": "",
       "image_url": "images/21044.png",
-      "ad_copy": "This is a new LEGO Architecture Paris set (Set #21044).\n\nThis set features the Paris skyline, bringing together several of the city's most recognizable landmarks in one cohesive build. It includes the Arc de Triomphe, the Champs-Elysées, the Tour Montparnasse, the Grand Palais, the Louvre, and the Eiffel Tower. It makes an engaging project for anyone interested in architecture, travel, or building with LEGO. Because of its compact skyline design, the finished model works well as a display piece for a desk, bookshelf, or office space. It is an enjoyable build to assemble and an appealing piece to showcase if you appreciate French architecture and iconic city sights.",
-      "last_updated": "2026-12-15T04:51:48.640180+00:00"
+      "ad_copy": "This is a new LEGO Architecture Paris set (21044).\n\nThis skyline build features several recognizable landmarks from the city, including the Arc de Triomphe, the Champs-Elysées, the Tour Montparnasse, the Grand Palais, the Eiffel Tower, and the Louvre. It also features tiled base areas with trees to represent the city layout. It provides a relaxing, engaging building experience for anyone who appreciates architecture, travel, or the city of Paris itself. Once finished, its compact profile makes it an attractive display piece for a bookshelf, desk, or mantle.",
+      "last_updated": "2026-12-16T03:36:25.802920+00:00"
     },
     {
       "id": "21042-1_8",
@@ -188,8 +188,8 @@
       "selling_on": "",
       "notes": "",
       "image_url": "images/21042.png",
-      "ad_copy": "This is a new LEGO Architecture Statue of Liberty set (21042).\n\nThis set offers a detailed interpretation of the famous monument located in New York Harbor. The model features the intricate pedestal complete with shield and brick detailing and columned balconies, as well as the statue itself, captured in its distinctive sand-green color. Key details include Lady Liberty’s flowing robe, broken shackles, seven-ray crown, iconic tablet, and raised golden torch. It provides an engaging, focused building process that appeals to fans of architecture, travel, history, and design. Once finished, it serves as a stately display piece that fits well on a desk, bookshelf, or mantel.",
-      "last_updated": "2026-12-15T04:52:51.795848+00:00"
+      "ad_copy": "",
+      "last_updated": "2026-12-16T03:36:29.003776+00:00"
     },
     {
       "id": "31199-1_9",
@@ -208,8 +208,8 @@
       "selling_on": "",
       "notes": "Open in Nerd Cave",
       "image_url": "images/31199.png",
-      "ad_copy": "This LEGO Marvel Studios Iron Man set (31199) is new.\n\nThe set features a mosaic art style that allows you to create a portrait of Iron Man. You can choose between three different armor variations to build: the classic Mark III, the Hulkbuster, or the Mark LXXXV. Putting the mosaic together offers a calm, focused building experience as you place the individual studs onto the canvas plates. When completed, it functions as a display piece designed to hang on a wall or sit on a shelf, making it a great addition to an office or entertainment room for Marvel fans and hobby builders alike.",
-      "last_updated": "2026-12-15T04:54:44.810344+00:00"
+      "ad_copy": "This LEGO Marvel Studios Iron Man set (31199) is new.\n\nPart of the LEGO Art series, this set lets you build a mosaic portrait of Iron Man. The set gives you the option to create one of three different suits: the Mark III, the Hulkbuster, or the Mark LXXXV. The building process offers a relaxing, focused experience as you assemble the image piece by piece. Once finished, the portrait can be hung on a wall or set on a shelf, making it a great display piece for Marvel fans, movie enthusiasts, or anyone who enjoys creative projects.",
+      "last_updated": "2026-12-16T03:36:42.245690+00:00"
     },
     {
       "id": "31205-1_10",
@@ -228,8 +228,8 @@
       "selling_on": "",
       "notes": "Open in Nerd Cave",
       "image_url": "images/31205.png",
-      "ad_copy": "This is a new LEGO Jim Lee Batman Collection set (31205).\n\nThis LEGO Art set allows you to build one of three portraits featuring iconic DC Comics characters illustrated by Jim Lee: Batman, The Joker, or Harley Quinn. The build uses a mosaic style, placing small studs onto baseplates to slowly bring the comic book artwork to life. It makes for a calm, engaging building experience that is easy to enjoy in your spare time. When finished, the portrait makes a striking display piece for a wall or shelf, complete with a finished frame and a Jim Lee signature tile. It is an enjoyable project for comic book enthusiasts, Batman fans, or anyone who likes creative art builds.",
-      "last_updated": "2026-12-15T04:58:23.672532+00:00"
+      "ad_copy": "This is a new LEGO Jim Lee Batman Collection set (31205).\n\nThis LEGO Art set lets you assemble a mosaic portrait featuring artwork by comic artist Jim Lee. The set allows you to choose between building one of three different DC characters: Batman, The Joker, or Harley Quinn. It provides a focused, relaxing project for comic book fans and LEGO builders. Once completed, the finished mosaic can be hung on a wall or placed on a shelf as DC-themed artwork.",
+      "last_updated": "2026-12-16T03:39:00.995488+00:00"
     },
     {
       "id": "31202-1_11",
@@ -248,8 +248,8 @@
       "selling_on": "",
       "notes": "",
       "image_url": "images/31202.png",
-      "ad_copy": "This is a new LEGO Mickey Mouse set (Set #31202).\n\nThis LEGO Art set allows you to build a mosaic portrait of Disney's Mickey Mouse. You can also choose to build Minnie Mouse instead using the included tiles. It offers a calm, hands-on building experience where you place individual pieces onto modular canvas plates to form the image. Once completed, the finished portrait can be hung on a wall using the integrated hanger element or displayed on a shelf. It makes a clean display piece for Disney fans, animation enthusiasts, or anyone who enjoys creative projects. If you happen to pair it with another copy of the set, the two can be combined to create a larger image featuring both Mickey and Minnie together.",
-      "last_updated": "2026-12-15T05:04:47.606711+00:00"
+      "ad_copy": "This LEGO Art Disney's Mickey Mouse set (31202) is new.\n\nThis set allows you to build a mosaic portrait of the classic Disney character using LEGO elements. It is designed as a hands-on project for Disney fans, adult builders, or anyone who appreciates character art and creative hobbies. The building process involves placing individual tiles to form the image, offering a calm and focused activity. Once finished, the portrait can be hung on a wall or displayed on a shelf or desk as a piece of room decor.",
+      "last_updated": "2026-12-16T03:40:15.249884+00:00"
     },
     {
       "id": "10281-1_12",
@@ -269,7 +269,7 @@
       "notes": "",
       "image_url": "images/10281.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:04:51.061913+00:00"
+      "last_updated": "2026-12-16T03:40:18.597623+00:00"
     },
     {
       "id": "10281-1_13",
@@ -288,8 +288,8 @@
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/10281.png",
-      "ad_copy": "",
-      "last_updated": "2026-12-15T05:05:11.866124+00:00"
+      "ad_copy": "This is a new LEGO Bonsai Tree set (Set #10281).\n\nThe set is part of the LEGO Botanical Collection and lets you build a customizable bonsai model. It includes interchangeable pieces so you can style the tree with either traditional green leaves or pink cherry blossom blooms. The design also features a rectangular pot and a slatted wood-effect stand. It provides a relaxing, hands-on building project and makes a clean, attractive display piece for a desk, bookshelf, or tabletop at home or in an office. It is a great option for anyone who enjoys creative builds, nature-inspired models, or low-maintenance greenery.",
+      "last_updated": "2026-12-16T03:43:10.665425+00:00"
     },
     {
       "id": "10280-1_14",
@@ -309,7 +309,7 @@
       "notes": "",
       "image_url": "images/10280.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:06:31.433912+00:00"
+      "last_updated": "2026-12-16T03:43:14.093358+00:00"
     },
     {
       "id": "40495-1_15",
@@ -329,7 +329,7 @@
       "notes": "",
       "image_url": "images/40495.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:06:34.799643+00:00"
+      "last_updated": "2026-12-16T03:43:17.289744+00:00"
     },
     {
       "id": "75317-1_16",
@@ -348,8 +348,8 @@
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/75317.png",
-      "ad_copy": "",
-      "last_updated": "2026-12-15T05:06:38.231446+00:00"
+      "ad_copy": "This is a new LEGO Star Wars Mandalorian and The Child BrickHeadz set (75317).\n\nThis set lets you build stylized versions of the two popular characters from the series. The Mandalorian model comes equipped with his signature weapons, including a blaster rifle clipped to his back and a blaster pistol in hand. The Child features adjustable ears to show happy or sad expressions and sits inside a buildable hovering pram. Both characters come with individual baseplates, making them easy to showcase on a desk, bookshelf, or alongside other Star Wars memorabilia. It is a fun, accessible build that works well for casual building sessions and makes a great display piece for any Star Wars fan.",
+      "last_updated": "2026-12-16T03:47:19.794322+00:00"
     },
     {
       "id": "75317-1_17",
@@ -368,8 +368,8 @@
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/75317.png",
-      "ad_copy": "This is a new LEGO Star Wars BrickHeadz The Mandalorian & The Child set (75317).\n\nThis set lets you build stylized versions of both characters from the Star Wars series. The Mandalorian model features signature details from the show, including a blaster rifle clipped to the back and a blaster pistol in hand. The Child model includes adjustable ears to change its expression and sits inside a buildable hoverpram that uses clear elements to look like it is floating. Each character comes with a baseplate, making them simple to set up and show off on a desk, bookshelf, or with other Star Wars items. It offers a straightforward, relaxing building process and works well as a compact display piece for fans of the characters.",
-      "last_updated": "2026-12-15T05:08:40.420969+00:00"
+      "ad_copy": "This is a new LEGO Star Wars Mandalorian & The Child BrickHeadz set (75317).\n\nThe set features buildable models of both characters. The Mandalorian comes equipped with his signature weapons, including a blaster rifle clipped to his back and a blaster pistol in hand. The Child figure has adjustable ears to create different expressions and sits inside a buildable hoverpram. Both figures come with baseplates, making them easy to display on a desk, bookshelf, or entertainment center. It is a straightforward, engaging build that works well for any Star Wars fan looking to add these characters to their living space or BrickHeadz collection.",
+      "last_updated": "2026-12-16T03:48:27.372514+00:00"
     },
     {
       "id": "75317-1_18",
@@ -389,7 +389,7 @@
       "notes": "",
       "image_url": "images/75317.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:08:43.208868+00:00"
+      "last_updated": "2026-12-16T03:48:35.717401+00:00"
     },
     {
       "id": "75317-1_19",
@@ -409,7 +409,7 @@
       "notes": "",
       "image_url": "images/75317.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:08:45.990831+00:00"
+      "last_updated": "2026-12-16T03:48:38.500674+00:00"
     },
     {
       "id": "75317-1_20",
@@ -428,8 +428,8 @@
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/75317.png",
-      "ad_copy": "This is a new LEGO Star Wars Mandalorian & The Child Brickheadz set (75317).\n\nThis set features buildable Brickheadz versions of the Mandalorian and the Child. The Mandalorian build includes his signature weapons, featuring a blaster rifle clipped to his back and a blaster pistol in his hand. The Child figure features adjustable ears to change its expression and rests inside a buildable hoverpram. Both characters come with their own baseplates, making them easy to display side by side on a desk, shelf, or bookcase. It is a fun, straightforward project for Star Wars enthusiasts or LEGO builders who enjoy character models and stylized display pieces.",
-      "last_updated": "2026-12-15T05:11:47.816452+00:00"
+      "ad_copy": "",
+      "last_updated": "2026-12-16T03:48:41.295344+00:00"
     },
     {
       "id": "75317-1_21",
@@ -449,7 +449,7 @@
       "notes": "",
       "image_url": "images/75317.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:11:50.737423+00:00"
+      "last_updated": "2026-12-16T03:48:44.059722+00:00"
     },
     {
       "id": "75317-1_22",
@@ -469,7 +469,7 @@
       "notes": "",
       "image_url": "images/75317.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:11:53.560373+00:00"
+      "last_updated": "2026-12-16T03:48:46.837843+00:00"
     },
     {
       "id": "40490-1_23",
@@ -489,7 +489,7 @@
       "notes": "",
       "image_url": "images/40490.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:11:56.922648+00:00"
+      "last_updated": "2026-12-16T03:48:50.192458+00:00"
     },
     {
       "id": "40623-1_24",
@@ -509,7 +509,7 @@
       "notes": "",
       "image_url": "images/40623.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:12:00.309114+00:00"
+      "last_updated": "2026-12-16T03:48:53.489177+00:00"
     },
     {
       "id": "40623-1_25",
@@ -528,8 +528,8 @@
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/40623.png",
-      "ad_copy": "This is a new LEGO Star Wars Battle of Endor Heroes set (#40623).\n\nThis BrickHeadz set includes five characters from Return of the Jedi: Luke Skywalker, R2-D2, Lando Calrissian, Wicket, and Princess Leia. Each character is built in the recognizable BrickHeadz style with distinct features, such as Luke's green lightsaber, Leia's Endor outfit, and Lando's cape. It offers a fun, straightforward build for Star Wars fans, whether you assemble all five characters in one sitting or take them one at a time. Once completed, the compact figures are easy to arrange together and make a great display on a desk, shelf, or bookcase.",
-      "last_updated": "2026-12-15T05:12:57.814418+00:00"
+      "ad_copy": "",
+      "last_updated": "2026-12-16T03:48:56.235453+00:00"
     },
     {
       "id": "40619-1_26",
@@ -549,7 +549,7 @@
       "notes": "",
       "image_url": "images/40619.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:13:01.308152+00:00"
+      "last_updated": "2026-12-16T03:48:59.626693+00:00"
     },
     {
       "id": "40619-1_27",
@@ -568,8 +568,8 @@
       "selling_on": "",
       "notes": "",
       "image_url": "images/40619.png",
-      "ad_copy": "This is a new LEGO Disney Pixar Eve & Wall-E set (#40619).\n\nThe set lets you build BrickHeadz versions of both characters from the movie. Wall-E features his classic treads, compact body, and binocular-style eyes. Eve is designed with her smooth, floating appearance and expressive blue eyes. Both figures come with their own baseplates, which makes them easy to display on a shelf, desk, or table. It is a straightforward build that is great for fans of the movie or anyone who enjoys putting together BrickHeadz models.",
-      "last_updated": "2026-12-15T05:13:12.494459+00:00"
+      "ad_copy": "This is a new LEGO BrickHeadz Eve & Wall-E set (set #40619).\n\nThe set features buildable figures of the two main characters from the Disney Pixar film Wall-E. The build captures Wall-E with his recognizable treads and binocular eyes, alongside Eve with her sleek white design and blue screen eyes. It is an enjoyable build for Disney and Pixar fans. Both characters are compact, making them easy to display together on a desk, bookshelf, or table.",
+      "last_updated": "2026-12-16T03:49:19.622523+00:00"
     },
     {
       "id": "40619-1_28",
@@ -589,7 +589,7 @@
       "notes": "",
       "image_url": "images/40619.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:13:15.291291+00:00"
+      "last_updated": "2026-12-16T03:49:22.410539+00:00"
     },
     {
       "id": "40622-1_29",
@@ -609,7 +609,7 @@
       "notes": "",
       "image_url": "images/40622.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:13:18.600374+00:00"
+      "last_updated": "2026-12-16T03:49:25.676208+00:00"
     },
     {
       "id": "10305-1_30",
@@ -629,7 +629,7 @@
       "notes": "",
       "image_url": "images/10305.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:13:22.008776+00:00"
+      "last_updated": "2026-12-16T03:49:28.943688+00:00"
     },
     {
       "id": "60320-1_31",
@@ -648,8 +648,8 @@
       "selling_on": "BL, FB, Kijiji",
       "notes": "",
       "image_url": "images/60320.png",
-      "ad_copy": "This is a new LEGO City Fire Station set (60320).\n\nThe set features a three-level fire station equipped with a control room, firefighter quarters, reception area, and a garage. It also includes a fire engine, a rescue helicopter, five minifigures, and dog and cat figures. It is an enjoyable build for anyone who likes the LEGO City theme or emergency vehicles. Putting together the multi-story structure alongside the vehicles offers a classic building experience with plenty of small details to appreciate. Once assembled, it makes a great display piece on its own or as part of a larger LEGO town layout.",
-      "last_updated": "2026-12-15T05:14:39.200796+00:00"
+      "ad_copy": "",
+      "last_updated": "2026-12-16T03:49:32.252410+00:00"
     },
     {
       "id": "60320-1_32",
@@ -669,7 +669,7 @@
       "notes": "",
       "image_url": "images/60320.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:14:42.039961+00:00"
+      "last_updated": "2026-12-16T03:49:34.981018+00:00"
     },
     {
       "id": "60320-1_33",
@@ -689,7 +689,7 @@
       "notes": "",
       "image_url": "images/60320.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:14:44.830156+00:00"
+      "last_updated": "2026-12-16T03:49:37.760820+00:00"
     },
     {
       "id": "60295-1_34",
@@ -709,7 +709,7 @@
       "notes": "",
       "image_url": "images/60295.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:14:48.167809+00:00"
+      "last_updated": "2026-12-16T03:49:41.144883+00:00"
     },
     {
       "id": "60295-1_35",
@@ -729,7 +729,7 @@
       "notes": "",
       "image_url": "images/60295.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:14:50.943069+00:00"
+      "last_updated": "2026-12-16T03:49:43.918440+00:00"
     },
     {
       "id": "60310-1_36",
@@ -749,7 +749,7 @@
       "notes": "",
       "image_url": "images/60310.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:14:54.311179+00:00"
+      "last_updated": "2026-12-16T03:49:47.205884+00:00"
     },
     {
       "id": "60309-1_37",
@@ -769,7 +769,7 @@
       "notes": "",
       "image_url": "images/60309.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:14:57.614252+00:00"
+      "last_updated": "2026-12-16T03:49:50.501326+00:00"
     },
     {
       "id": "60299-1_38",
@@ -778,18 +778,18 @@
       "name": "Stunt Competition",
       "theme": "City",
       "cost": 20.0,
-      "current_value": 22.45,
-      "profit": 2.45,
-      "roi": 12.27,
-      "signal": "Hold",
-      "qty_sold_6m": 2,
+      "current_value": 24.1,
+      "profit": 4.1,
+      "roi": 20.51,
+      "signal": "Consider",
+      "qty_sold_6m": 3,
       "bl_min_price": 21.11,
-      "bl_max_price": 23.8,
+      "bl_max_price": 27.4,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/60299.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:15:00.825677+00:00"
+      "last_updated": "2026-12-16T03:49:53.656753+00:00"
     },
     {
       "id": "60299-1_39",
@@ -798,18 +798,18 @@
       "name": "Stunt Competition",
       "theme": "City",
       "cost": 20.0,
-      "current_value": 22.45,
-      "profit": 2.45,
-      "roi": 12.27,
-      "signal": "Hold",
-      "qty_sold_6m": 2,
+      "current_value": 24.1,
+      "profit": 4.1,
+      "roi": 20.51,
+      "signal": "Consider",
+      "qty_sold_6m": 3,
       "bl_min_price": 21.11,
-      "bl_max_price": 23.8,
+      "bl_max_price": 27.4,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/60299.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:15:03.592719+00:00"
+      "last_updated": "2026-12-16T03:49:56.394292+00:00"
     },
     {
       "id": "71022-1_40",
@@ -829,7 +829,7 @@
       "notes": "",
       "image_url": "images/71022.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:15:07.020552+00:00"
+      "last_updated": "2026-12-16T03:49:59.673285+00:00"
     },
     {
       "id": "10274-1_41",
@@ -849,7 +849,7 @@
       "notes": "Display in nerd cave",
       "image_url": "images/10274.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:15:10.415662+00:00"
+      "last_updated": "2026-12-16T03:50:03.006079+00:00"
     },
     {
       "id": "10274-1_42",
@@ -869,7 +869,7 @@
       "notes": "",
       "image_url": "images/10274.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:15:13.191467+00:00"
+      "last_updated": "2026-12-16T03:50:05.815593+00:00"
     },
     {
       "id": "10300-1_43",
@@ -889,7 +889,7 @@
       "notes": "",
       "image_url": "images/10300.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:15:16.515232+00:00"
+      "last_updated": "2026-12-16T03:50:09.078770+00:00"
     },
     {
       "id": "40220-1_44",
@@ -909,7 +909,7 @@
       "notes": "",
       "image_url": "images/40220.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:15:19.756231+00:00"
+      "last_updated": "2026-12-16T03:50:12.217504+00:00"
     },
     {
       "id": "40220-1_45",
@@ -929,7 +929,7 @@
       "notes": "",
       "image_url": "images/40220.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:15:22.541937+00:00"
+      "last_updated": "2026-12-16T03:50:14.969532+00:00"
     },
     {
       "id": "10306-1_46",
@@ -938,18 +938,18 @@
       "name": "Atari 2600",
       "theme": "Creator",
       "cost": 339.0,
-      "current_value": 291.87,
-      "profit": -47.13,
-      "roi": -13.9,
+      "current_value": 297.29,
+      "profit": -41.71,
+      "roi": -12.31,
       "signal": "Hold",
-      "qty_sold_6m": 19,
+      "qty_sold_6m": 18,
       "bl_min_price": 165.61,
       "bl_max_price": 358.84,
       "selling_on": "",
       "notes": "",
       "image_url": "images/10306.png",
-      "ad_copy": "This is a new LEGO Atari 2600 building set (Set #10306).\n\nThis model recreates the classic video game console from the late 1970s and 1980s. It features the console with its iconic wood-grain front panel, a functioning joystick controller, and three buildable game cartridges: Asteroids, Adventure, and Centipede. The cartridges can be slotted directly into the console or stored in the buildable cartridge rack. The set also includes three mini 3D display vignettes representing each of the games, along with a hidden slide-out scene depicting an eighties-era living room complete with a vintage TV, boombox, and retro posters. It is an engaging build for retro gaming fans, collectors, or anyone who enjoys hands-on, detailed model building. Once finished, it works well as a nostalgic display piece for a desk, game room, or shelf.",
-      "last_updated": "2026-12-15T05:15:57.362339+00:00"
+      "ad_copy": "",
+      "last_updated": "2026-12-16T03:50:18.294912+00:00"
     },
     {
       "id": "31133-1_47",
@@ -969,7 +969,7 @@
       "notes": "",
       "image_url": "images/31133.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:00.708938+00:00"
+      "last_updated": "2026-12-16T03:50:21.547392+00:00"
     },
     {
       "id": "31131-1_48",
@@ -989,7 +989,7 @@
       "notes": "",
       "image_url": "images/31131.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:04.110637+00:00"
+      "last_updated": "2026-12-16T03:50:24.938657+00:00"
     },
     {
       "id": "31131-1_49",
@@ -1009,7 +1009,7 @@
       "notes": "",
       "image_url": "images/31131.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:06.898507+00:00"
+      "last_updated": "2026-12-16T03:50:27.672600+00:00"
     },
     {
       "id": "76139-1_50",
@@ -1029,7 +1029,7 @@
       "notes": "Display in nerd cave",
       "image_url": "images/76139.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:10.204901+00:00"
+      "last_updated": "2026-12-16T03:50:30.936536+00:00"
     },
     {
       "id": "40428-1_51",
@@ -1049,7 +1049,7 @@
       "notes": "Built in nerd cave",
       "image_url": "images/40428.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:13.575871+00:00"
+      "last_updated": "2026-12-16T03:50:34.240316+00:00"
     },
     {
       "id": "40386-1_52",
@@ -1069,7 +1069,7 @@
       "notes": "Built in nerd cave",
       "image_url": "images/40386.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:16.931068+00:00"
+      "last_updated": "2026-12-16T03:50:37.608318+00:00"
     },
     {
       "id": "40386-1_53",
@@ -1089,7 +1089,7 @@
       "notes": "",
       "image_url": "images/40386.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:19.673687+00:00"
+      "last_updated": "2026-12-16T03:50:40.357373+00:00"
     },
     {
       "id": "76179-1_54",
@@ -1109,7 +1109,7 @@
       "notes": "",
       "image_url": "images/76179.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:22.944917+00:00"
+      "last_updated": "2026-12-16T03:50:43.593067+00:00"
     },
     {
       "id": "76183-1_55",
@@ -1118,18 +1118,18 @@
       "name": "Batcave: The Riddler Face-Off",
       "theme": "The Batman",
       "cost": 124.29,
-      "current_value": 96.62,
-      "profit": -27.67,
-      "roi": -22.26,
+      "current_value": 96.95,
+      "profit": -27.34,
+      "roi": -22.0,
       "signal": "Hold",
-      "qty_sold_6m": 49,
+      "qty_sold_6m": 48,
       "bl_min_price": 63.75,
       "bl_max_price": 118.58,
       "selling_on": "FB",
       "notes": "",
       "image_url": "images/76183.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:26.216207+00:00"
+      "last_updated": "2026-12-16T03:50:46.920032+00:00"
     },
     {
       "id": "76183-1_56",
@@ -1138,18 +1138,18 @@
       "name": "Batcave: The Riddler Face-Off",
       "theme": "The Batman",
       "cost": 49.72,
-      "current_value": 96.62,
-      "profit": 46.9,
-      "roi": 94.33,
+      "current_value": 96.95,
+      "profit": 47.23,
+      "roi": 94.98,
       "signal": "Strong Sell",
-      "qty_sold_6m": 49,
+      "qty_sold_6m": 48,
       "bl_min_price": 63.75,
       "bl_max_price": 118.58,
       "selling_on": "",
       "notes": "",
       "image_url": "images/76183.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:28.979386+00:00"
+      "last_updated": "2026-12-16T03:50:49.652278+00:00"
     },
     {
       "id": "76183-1_57",
@@ -1158,18 +1158,18 @@
       "name": "Batcave: The Riddler Face-Off",
       "theme": "The Batman",
       "cost": 49.72,
-      "current_value": 96.62,
-      "profit": 46.9,
-      "roi": 94.33,
+      "current_value": 96.95,
+      "profit": 47.23,
+      "roi": 94.98,
       "signal": "Strong Sell",
-      "qty_sold_6m": 49,
+      "qty_sold_6m": 48,
       "bl_min_price": 63.75,
       "bl_max_price": 118.58,
       "selling_on": "",
       "notes": "",
       "image_url": "images/76183.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:31.792449+00:00"
+      "last_updated": "2026-12-16T03:50:52.405341+00:00"
     },
     {
       "id": "76183-1_58",
@@ -1178,18 +1178,18 @@
       "name": "Batcave: The Riddler Face-Off",
       "theme": "The Batman",
       "cost": 49.72,
-      "current_value": 96.62,
-      "profit": 46.9,
-      "roi": 94.33,
+      "current_value": 96.95,
+      "profit": 47.23,
+      "roi": 94.98,
       "signal": "Strong Sell",
-      "qty_sold_6m": 49,
+      "qty_sold_6m": 48,
       "bl_min_price": 63.75,
       "bl_max_price": 118.58,
       "selling_on": "",
       "notes": "",
       "image_url": "images/76183.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:34.574515+00:00"
+      "last_updated": "2026-12-16T03:50:55.147605+00:00"
     },
     {
       "id": "76183-1_59",
@@ -1198,18 +1198,18 @@
       "name": "Batcave: The Riddler Face-Off",
       "theme": "The Batman",
       "cost": 62.14,
-      "current_value": 96.62,
-      "profit": 34.48,
-      "roi": 55.49,
+      "current_value": 96.95,
+      "profit": 34.81,
+      "roi": 56.01,
       "signal": "Strong Sell",
-      "qty_sold_6m": 49,
+      "qty_sold_6m": 48,
       "bl_min_price": 63.75,
       "bl_max_price": 118.58,
       "selling_on": "",
       "notes": "",
       "image_url": "images/76183.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:37.340557+00:00"
+      "last_updated": "2026-12-16T03:50:57.884498+00:00"
     },
     {
       "id": "76183-1_60",
@@ -1218,18 +1218,18 @@
       "name": "Batcave: The Riddler Face-Off",
       "theme": "The Batman",
       "cost": 62.14,
-      "current_value": 96.62,
-      "profit": 34.48,
-      "roi": 55.49,
+      "current_value": 96.95,
+      "profit": 34.81,
+      "roi": 56.01,
       "signal": "Strong Sell",
-      "qty_sold_6m": 49,
+      "qty_sold_6m": 48,
       "bl_min_price": 63.75,
       "bl_max_price": 118.58,
       "selling_on": "",
       "notes": "",
       "image_url": "images/76183.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:40.138385+00:00"
+      "last_updated": "2026-12-16T03:51:00.620235+00:00"
     },
     {
       "id": "76183-1_61",
@@ -1238,18 +1238,18 @@
       "name": "Batcave: The Riddler Face-Off",
       "theme": "The Batman",
       "cost": 62.14,
-      "current_value": 96.62,
-      "profit": 34.48,
-      "roi": 55.49,
+      "current_value": 96.95,
+      "profit": 34.81,
+      "roi": 56.01,
       "signal": "Strong Sell",
-      "qty_sold_6m": 49,
+      "qty_sold_6m": 48,
       "bl_min_price": 63.75,
       "bl_max_price": 118.58,
       "selling_on": "",
       "notes": "",
       "image_url": "images/76183.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:42.895294+00:00"
+      "last_updated": "2026-12-16T03:51:03.374436+00:00"
     },
     {
       "id": "30455-1_62",
@@ -1269,7 +1269,7 @@
       "notes": "",
       "image_url": "images/30455.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:46.242083+00:00"
+      "last_updated": "2026-12-16T03:51:06.666327+00:00"
     },
     {
       "id": "30455-1_63",
@@ -1289,7 +1289,7 @@
       "notes": "",
       "image_url": "images/30455.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:49.018071+00:00"
+      "last_updated": "2026-12-16T03:51:09.377915+00:00"
     },
     {
       "id": "30455-1_64",
@@ -1309,7 +1309,7 @@
       "notes": "",
       "image_url": "images/30455.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:51.867004+00:00"
+      "last_updated": "2026-12-16T03:51:12.094022+00:00"
     },
     {
       "id": "30558-1_65",
@@ -1329,7 +1329,7 @@
       "notes": "",
       "image_url": "images/30558.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:55.156117+00:00"
+      "last_updated": "2026-12-16T03:51:15.411467+00:00"
     },
     {
       "id": "30558-1_66",
@@ -1349,7 +1349,7 @@
       "notes": "",
       "image_url": "images/30558.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:16:57.929168+00:00"
+      "last_updated": "2026-12-16T03:51:18.141083+00:00"
     },
     {
       "id": "30558-1_67",
@@ -1369,7 +1369,7 @@
       "notes": "",
       "image_url": "images/30558.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:17:00.713487+00:00"
+      "last_updated": "2026-12-16T03:51:20.854492+00:00"
     },
     {
       "id": "30558-1_68",
@@ -1389,7 +1389,7 @@
       "notes": "",
       "image_url": "images/30558.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:17:03.486978+00:00"
+      "last_updated": "2026-12-16T03:51:23.598839+00:00"
     },
     {
       "id": "40521-1_69",
@@ -1398,18 +1398,18 @@
       "name": "Mini Disney The Haunted Mansion",
       "theme": "Disney",
       "cost": 32.28,
-      "current_value": 38.12,
-      "profit": 5.84,
-      "roi": 18.1,
+      "current_value": 38.24,
+      "profit": 5.96,
+      "roi": 18.48,
       "signal": "Hold",
-      "qty_sold_6m": 21,
+      "qty_sold_6m": 20,
       "bl_min_price": 33.24,
       "bl_max_price": 62.98,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/40521.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:17:06.885418+00:00"
+      "last_updated": "2026-12-16T03:51:26.890226+00:00"
     },
     {
       "id": "40521-1_70",
@@ -1418,18 +1418,18 @@
       "name": "Mini Disney The Haunted Mansion",
       "theme": "Disney",
       "cost": 32.28,
-      "current_value": 38.12,
-      "profit": 5.84,
-      "roi": 18.1,
+      "current_value": 38.24,
+      "profit": 5.96,
+      "roi": 18.48,
       "signal": "Hold",
-      "qty_sold_6m": 21,
+      "qty_sold_6m": 20,
       "bl_min_price": 33.24,
       "bl_max_price": 62.98,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/40521.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:17:09.626098+00:00"
+      "last_updated": "2026-12-16T03:51:29.626499+00:00"
     },
     {
       "id": "40521-1_71",
@@ -1438,18 +1438,18 @@
       "name": "Mini Disney The Haunted Mansion",
       "theme": "Disney",
       "cost": 32.28,
-      "current_value": 38.12,
-      "profit": 5.84,
-      "roi": 18.1,
+      "current_value": 38.24,
+      "profit": 5.96,
+      "roi": 18.48,
       "signal": "Hold",
-      "qty_sold_6m": 21,
+      "qty_sold_6m": 20,
       "bl_min_price": 33.24,
       "bl_max_price": 62.98,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/40521.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:17:12.420908+00:00"
+      "last_updated": "2026-12-16T03:51:32.393404+00:00"
     },
     {
       "id": "43217-1_72",
@@ -1469,7 +1469,7 @@
       "notes": "",
       "image_url": "images/43217.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:17:15.751106+00:00"
+      "last_updated": "2026-12-16T03:51:35.677229+00:00"
     },
     {
       "id": "43229-1_73",
@@ -1489,7 +1489,7 @@
       "notes": "",
       "image_url": "images/43229.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:17:19.201126+00:00"
+      "last_updated": "2026-12-16T03:51:39.145247+00:00"
     },
     {
       "id": "43212-1_74",
@@ -1509,7 +1509,7 @@
       "notes": "",
       "image_url": "images/43212.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:17:22.507601+00:00"
+      "last_updated": "2026-12-16T03:51:42.514845+00:00"
     },
     {
       "id": "10998-1_75",
@@ -1529,7 +1529,7 @@
       "notes": "",
       "image_url": "images/10998.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:17:25.860777+00:00"
+      "last_updated": "2026-12-16T03:51:45.790110+00:00"
     },
     {
       "id": "10998-1_76",
@@ -1549,7 +1549,7 @@
       "notes": "",
       "image_url": "images/10998.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:17:28.620491+00:00"
+      "last_updated": "2026-12-16T03:51:48.525479+00:00"
     },
     {
       "id": "43227-1_77",
@@ -1569,7 +1569,7 @@
       "notes": "",
       "image_url": "images/43227.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:17:31.983054+00:00"
+      "last_updated": "2026-12-16T03:51:51.919064+00:00"
     },
     {
       "id": "5005888-1_78",
@@ -1578,18 +1578,18 @@
       "name": "20th Anniversary Print",
       "theme": "Gear",
       "cost": 0.0,
-      "current_value": 15.09,
-      "profit": 15.09,
+      "current_value": 15.16,
+      "profit": 15.16,
       "roi": 0.0,
       "signal": "Hold",
       "qty_sold_6m": 0,
-      "bl_min_price": 10.04,
-      "bl_max_price": 21.51,
+      "bl_min_price": 10.09,
+      "bl_max_price": 21.62,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/5005888.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:17:35.919447+00:00"
+      "last_updated": "2026-12-16T03:51:55.720562+00:00"
     },
     {
       "id": "5005888-1_79",
@@ -1598,18 +1598,18 @@
       "name": "20th Anniversary Print",
       "theme": "Gear",
       "cost": 0.0,
-      "current_value": 15.09,
-      "profit": 15.09,
+      "current_value": 15.16,
+      "profit": 15.16,
       "roi": 0.0,
       "signal": "Hold",
       "qty_sold_6m": 0,
-      "bl_min_price": 10.04,
-      "bl_max_price": 21.51,
+      "bl_min_price": 10.09,
+      "bl_max_price": 21.62,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/5005888.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:17:39.039535+00:00"
+      "last_updated": "2026-12-16T03:51:58.743532+00:00"
     },
     {
       "id": "75955-1_80",
@@ -1629,7 +1629,7 @@
       "notes": "",
       "image_url": "images/75955.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:17:42.415634+00:00"
+      "last_updated": "2026-12-16T03:52:01.994892+00:00"
     },
     {
       "id": "75955-1_81",
@@ -1649,7 +1649,7 @@
       "notes": "",
       "image_url": "images/75955.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:17:45.164765+00:00"
+      "last_updated": "2026-12-16T03:52:04.729247+00:00"
     },
     {
       "id": "75979-1_82",
@@ -1669,7 +1669,7 @@
       "notes": "",
       "image_url": "images/75979.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:17:48.498483+00:00"
+      "last_updated": "2026-12-16T03:52:07.992320+00:00"
     },
     {
       "id": "75979-1_83",
@@ -1689,7 +1689,7 @@
       "notes": "",
       "image_url": "images/75979.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:17:51.264383+00:00"
+      "last_updated": "2026-12-16T03:52:10.720260+00:00"
     },
     {
       "id": "76385-1_84",
@@ -1709,7 +1709,7 @@
       "notes": "",
       "image_url": "images/76385.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:17:54.702028+00:00"
+      "last_updated": "2026-12-16T03:52:14.071543+00:00"
     },
     {
       "id": "76383-1_85",
@@ -1729,7 +1729,7 @@
       "notes": "",
       "image_url": "images/76383.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:17:58.026252+00:00"
+      "last_updated": "2026-12-16T03:52:17.378511+00:00"
     },
     {
       "id": "76383-1_86",
@@ -1749,7 +1749,7 @@
       "notes": "",
       "image_url": "images/76383.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:18:00.838871+00:00"
+      "last_updated": "2026-12-16T03:52:20.150340+00:00"
     },
     {
       "id": "76383-1_87",
@@ -1769,7 +1769,7 @@
       "notes": "",
       "image_url": "images/76383.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:18:03.629885+00:00"
+      "last_updated": "2026-12-16T03:52:22.886150+00:00"
     },
     {
       "id": "76382-1_88",
@@ -1789,7 +1789,7 @@
       "notes": "",
       "image_url": "images/76382.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:18:07.058794+00:00"
+      "last_updated": "2026-12-16T03:52:26.305359+00:00"
     },
     {
       "id": "76382-1_89",
@@ -1809,7 +1809,7 @@
       "notes": "",
       "image_url": "images/76382.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:18:09.831457+00:00"
+      "last_updated": "2026-12-16T03:52:29.031144+00:00"
     },
     {
       "id": "76382-1_90",
@@ -1829,7 +1829,7 @@
       "notes": "",
       "image_url": "images/76382.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:18:12.605420+00:00"
+      "last_updated": "2026-12-16T03:52:31.802101+00:00"
     },
     {
       "id": "75969-1_91",
@@ -1849,7 +1849,7 @@
       "notes": "",
       "image_url": "images/75969.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:18:15.979193+00:00"
+      "last_updated": "2026-12-16T03:52:35.068054+00:00"
     },
     {
       "id": "75969-1_92",
@@ -1869,7 +1869,7 @@
       "notes": "",
       "image_url": "images/75969.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:18:18.739896+00:00"
+      "last_updated": "2026-12-16T03:52:37.797938+00:00"
     },
     {
       "id": "76392-1_93",
@@ -1889,7 +1889,7 @@
       "notes": "",
       "image_url": "images/76392.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:18:22.010753+00:00"
+      "last_updated": "2026-12-16T03:52:41.078093+00:00"
     },
     {
       "id": "76399-1_94",
@@ -1909,7 +1909,7 @@
       "notes": "",
       "image_url": "images/76399.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:18:25.403858+00:00"
+      "last_updated": "2026-12-16T03:52:44.360821+00:00"
     },
     {
       "id": "75968-1_95",
@@ -1929,7 +1929,7 @@
       "notes": "",
       "image_url": "images/75968.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:18:28.785599+00:00"
+      "last_updated": "2026-12-16T03:52:47.714942+00:00"
     },
     {
       "id": "76388-1_96",
@@ -1949,7 +1949,7 @@
       "notes": "",
       "image_url": "images/76388.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:18:32.089969+00:00"
+      "last_updated": "2026-12-16T03:52:50.977468+00:00"
     },
     {
       "id": "76388-1_97",
@@ -1969,7 +1969,7 @@
       "notes": "",
       "image_url": "images/76388.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:18:34.879676+00:00"
+      "last_updated": "2026-12-16T03:52:53.721289+00:00"
     },
     {
       "id": "76388-1_98",
@@ -1989,7 +1989,7 @@
       "notes": "",
       "image_url": "images/76388.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:18:37.644115+00:00"
+      "last_updated": "2026-12-16T03:52:56.483809+00:00"
     },
     {
       "id": "76388-1_99",
@@ -2009,7 +2009,7 @@
       "notes": "",
       "image_url": "images/76388.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:18:40.429731+00:00"
+      "last_updated": "2026-12-16T03:52:59.226421+00:00"
     },
     {
       "id": "76397-1_100",
@@ -2018,18 +2018,18 @@
       "name": "Hogwarts Moment: Defence vs Dark Arts",
       "theme": "Harry Potter",
       "cost": 22.59,
-      "current_value": 50.84,
-      "profit": 28.25,
-      "roi": 125.06,
+      "current_value": 51.04,
+      "profit": 28.45,
+      "roi": 125.96,
       "signal": "Strong Sell",
-      "qty_sold_6m": 24,
+      "qty_sold_6m": 23,
       "bl_min_price": 42.59,
       "bl_max_price": 63.54,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/76397.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:18:43.816181+00:00"
+      "last_updated": "2026-12-16T03:53:02.567143+00:00"
     },
     {
       "id": "30392-1_101",
@@ -2049,7 +2049,7 @@
       "notes": "",
       "image_url": "images/30392.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:18:47.157000+00:00"
+      "last_updated": "2026-12-16T03:53:05.812395+00:00"
     },
     {
       "id": "76406-1_102",
@@ -2069,7 +2069,7 @@
       "notes": "",
       "image_url": "images/76406.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:18:50.491079+00:00"
+      "last_updated": "2026-12-16T03:53:09.108274+00:00"
     },
     {
       "id": "76416-1_103",
@@ -2089,7 +2089,7 @@
       "notes": "",
       "image_url": "images/76416.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:18:53.875279+00:00"
+      "last_updated": "2026-12-16T03:53:12.414311+00:00"
     },
     {
       "id": "40197-1_104",
@@ -2098,18 +2098,18 @@
       "name": "Wedding Favor Set 2018",
       "theme": "Holiday & Event",
       "cost": 0.0,
-      "current_value": 108.54,
-      "profit": 108.54,
+      "current_value": 110.32,
+      "profit": 110.32,
       "roi": 0.0,
       "signal": "Hold",
-      "qty_sold_6m": 14,
-      "bl_min_price": 85.41,
+      "qty_sold_6m": 13,
+      "bl_min_price": 97.95,
       "bl_max_price": 127.64,
       "selling_on": "",
       "notes": "",
       "image_url": "images/40197.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:18:57.267411+00:00"
+      "last_updated": "2026-12-16T03:53:15.801274+00:00"
     },
     {
       "id": "40499-1_105",
@@ -2129,7 +2129,7 @@
       "notes": "",
       "image_url": "images/40499.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:00.610457+00:00"
+      "last_updated": "2026-12-16T03:53:18.988239+00:00"
     },
     {
       "id": "40573-1_106",
@@ -2138,18 +2138,18 @@
       "name": "Christmas Tree",
       "theme": "Holiday & Event",
       "cost": 62.14,
-      "current_value": 45.24,
-      "profit": -16.9,
-      "roi": -27.2,
+      "current_value": 45.35,
+      "profit": -16.79,
+      "roi": -27.01,
       "signal": "Hold",
-      "qty_sold_6m": 32,
+      "qty_sold_6m": 33,
       "bl_min_price": 30.0,
       "bl_max_price": 71.87,
       "selling_on": "",
       "notes": "",
       "image_url": "images/40573.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:03.960685+00:00"
+      "last_updated": "2026-12-16T03:53:22.271461+00:00"
     },
     {
       "id": "40573-1_107",
@@ -2158,18 +2158,18 @@
       "name": "Christmas Tree",
       "theme": "Holiday & Event",
       "cost": 62.14,
-      "current_value": 45.24,
-      "profit": -16.9,
-      "roi": -27.2,
+      "current_value": 45.35,
+      "profit": -16.79,
+      "roi": -27.01,
       "signal": "Hold",
-      "qty_sold_6m": 32,
+      "qty_sold_6m": 33,
       "bl_min_price": 30.0,
       "bl_max_price": 71.87,
       "selling_on": "",
       "notes": "",
       "image_url": "images/40573.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:06.738023+00:00"
+      "last_updated": "2026-12-16T03:53:25.024144+00:00"
     },
     {
       "id": "10308-1_108",
@@ -2189,7 +2189,7 @@
       "notes": "",
       "image_url": "images/10308.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:10.223724+00:00"
+      "last_updated": "2026-12-16T03:53:28.543633+00:00"
     },
     {
       "id": "21315-1_109",
@@ -2209,7 +2209,7 @@
       "notes": "",
       "image_url": "images/21315.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:13.589772+00:00"
+      "last_updated": "2026-12-16T03:53:31.909688+00:00"
     },
     {
       "id": "21329-1_110",
@@ -2218,18 +2218,18 @@
       "name": "Fender Stratocaster",
       "theme": "Ideas",
       "cost": 158.18,
-      "current_value": 222.07,
-      "profit": 63.89,
-      "roi": 40.39,
+      "current_value": 222.28,
+      "profit": 64.1,
+      "roi": 40.52,
       "signal": "Strong Sell",
-      "qty_sold_6m": 35,
+      "qty_sold_6m": 36,
       "bl_min_price": 162.0,
       "bl_max_price": 258.15,
       "selling_on": "BL, FB, Kijiji",
       "notes": "",
       "image_url": "images/21329.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:16.864315+00:00"
+      "last_updated": "2026-12-16T03:53:35.133858+00:00"
     },
     {
       "id": "21329-1_111",
@@ -2238,18 +2238,18 @@
       "name": "Fender Stratocaster",
       "theme": "Ideas",
       "cost": 158.18,
-      "current_value": 222.07,
-      "profit": 63.89,
-      "roi": 40.39,
+      "current_value": 222.28,
+      "profit": 64.1,
+      "roi": 40.52,
       "signal": "Strong Sell",
-      "qty_sold_6m": 35,
+      "qty_sold_6m": 36,
       "bl_min_price": 162.0,
       "bl_max_price": 258.15,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/21329.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:19.610753+00:00"
+      "last_updated": "2026-12-16T03:53:37.911295+00:00"
     },
     {
       "id": "21329-1_112",
@@ -2258,18 +2258,18 @@
       "name": "Fender Stratocaster",
       "theme": "Ideas",
       "cost": 79.1,
-      "current_value": 222.07,
-      "profit": 142.97,
-      "roi": 180.74,
+      "current_value": 222.28,
+      "profit": 143.18,
+      "roi": 181.01,
       "signal": "Strong Sell",
-      "qty_sold_6m": 35,
+      "qty_sold_6m": 36,
       "bl_min_price": 162.0,
       "bl_max_price": 258.15,
       "selling_on": "",
       "notes": "",
       "image_url": "images/21329.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:22.364658+00:00"
+      "last_updated": "2026-12-16T03:53:40.661621+00:00"
     },
     {
       "id": "21331-1_113",
@@ -2289,7 +2289,7 @@
       "notes": "",
       "image_url": "images/21331.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:25.776934+00:00"
+      "last_updated": "2026-12-16T03:53:43.932689+00:00"
     },
     {
       "id": "21331-1_114",
@@ -2309,7 +2309,7 @@
       "notes": "",
       "image_url": "images/21331.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:28.555311+00:00"
+      "last_updated": "2026-12-16T03:53:46.667346+00:00"
     },
     {
       "id": "21342-1_115",
@@ -2329,7 +2329,7 @@
       "notes": "",
       "image_url": "images/21342.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:31.988032+00:00"
+      "last_updated": "2026-12-16T03:53:49.939161+00:00"
     },
     {
       "id": "21342-1_116",
@@ -2349,7 +2349,7 @@
       "notes": "",
       "image_url": "images/21342.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:34.761653+00:00"
+      "last_updated": "2026-12-16T03:53:52.693766+00:00"
     },
     {
       "id": "21342-1_117",
@@ -2369,7 +2369,7 @@
       "notes": "",
       "image_url": "images/21342.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:37.526685+00:00"
+      "last_updated": "2026-12-16T03:53:55.453657+00:00"
     },
     {
       "id": "76942-1_118",
@@ -2389,7 +2389,7 @@
       "notes": "",
       "image_url": "images/76942.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:40.841236+00:00"
+      "last_updated": "2026-12-16T03:53:58.680391+00:00"
     },
     {
       "id": "76942-1_119",
@@ -2409,7 +2409,7 @@
       "notes": "",
       "image_url": "images/76942.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:43.613007+00:00"
+      "last_updated": "2026-12-16T03:54:01.441410+00:00"
     },
     {
       "id": "76956-1_120",
@@ -2429,7 +2429,7 @@
       "notes": "",
       "image_url": "images/76956.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:46.900447+00:00"
+      "last_updated": "2026-12-16T03:54:04.843327+00:00"
     },
     {
       "id": "76162-1_121",
@@ -2449,7 +2449,7 @@
       "notes": "",
       "image_url": "images/76162.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:50.173625+00:00"
+      "last_updated": "2026-12-16T03:54:08.162639+00:00"
     },
     {
       "id": "76185-1_122",
@@ -2469,7 +2469,7 @@
       "notes": "",
       "image_url": "images/76185.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:53.446489+00:00"
+      "last_updated": "2026-12-16T03:54:11.407892+00:00"
     },
     {
       "id": "40454-1_123",
@@ -2489,7 +2489,7 @@
       "notes": "",
       "image_url": "images/40454.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:56.709541+00:00"
+      "last_updated": "2026-12-16T03:54:14.632114+00:00"
     },
     {
       "id": "40454-1_124",
@@ -2509,7 +2509,7 @@
       "notes": "",
       "image_url": "images/40454.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:19:59.444386+00:00"
+      "last_updated": "2026-12-16T03:54:17.388273+00:00"
     },
     {
       "id": "40454-1_125",
@@ -2529,7 +2529,7 @@
       "notes": "",
       "image_url": "images/40454.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:20:02.231491+00:00"
+      "last_updated": "2026-12-16T03:54:20.149658+00:00"
     },
     {
       "id": "40454-1_126",
@@ -2549,7 +2549,7 @@
       "notes": "",
       "image_url": "images/40454.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:20:04.999165+00:00"
+      "last_updated": "2026-12-16T03:54:22.912786+00:00"
     },
     {
       "id": "40454-1_127",
@@ -2569,7 +2569,7 @@
       "notes": "",
       "image_url": "images/40454.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:20:07.781282+00:00"
+      "last_updated": "2026-12-16T03:54:25.688041+00:00"
     },
     {
       "id": "76205-1_128",
@@ -2578,18 +2578,18 @@
       "name": "Gargantos Showdown",
       "theme": "Marvel",
       "cost": 46.32,
-      "current_value": 38.09,
-      "profit": -8.23,
-      "roi": -17.76,
+      "current_value": 38.47,
+      "profit": -7.85,
+      "roi": -16.95,
       "signal": "Hold",
-      "qty_sold_6m": 28,
+      "qty_sold_6m": 27,
       "bl_min_price": 24.0,
       "bl_max_price": 57.35,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/76205.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:20:11.095428+00:00"
+      "last_updated": "2026-12-16T03:54:29.018099+00:00"
     },
     {
       "id": "76205-1_129",
@@ -2598,18 +2598,18 @@
       "name": "Gargantos Showdown",
       "theme": "Marvel",
       "cost": 46.32,
-      "current_value": 38.09,
-      "profit": -8.23,
-      "roi": -17.76,
+      "current_value": 38.47,
+      "profit": -7.85,
+      "roi": -16.95,
       "signal": "Hold",
-      "qty_sold_6m": 28,
+      "qty_sold_6m": 27,
       "bl_min_price": 24.0,
       "bl_max_price": 57.35,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/76205.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:20:13.866299+00:00"
+      "last_updated": "2026-12-16T03:54:31.752145+00:00"
     },
     {
       "id": "76156-1_130",
@@ -2629,7 +2629,7 @@
       "notes": "",
       "image_url": "images/76156.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:20:17.137834+00:00"
+      "last_updated": "2026-12-16T03:54:35.044908+00:00"
     },
     {
       "id": "66711-1_131",
@@ -2649,7 +2649,7 @@
       "notes": "",
       "image_url": "images/66711.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:20:20.577112+00:00"
+      "last_updated": "2026-12-16T03:54:38.361334+00:00"
     },
     {
       "id": "66711-1_132",
@@ -2669,7 +2669,7 @@
       "notes": "",
       "image_url": "images/66711.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:20:23.321032+00:00"
+      "last_updated": "2026-12-16T03:54:41.108130+00:00"
     },
     {
       "id": "30652-1_133",
@@ -2689,7 +2689,7 @@
       "notes": "",
       "image_url": "images/30652.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:20:26.693718+00:00"
+      "last_updated": "2026-12-16T03:54:44.487788+00:00"
     },
     {
       "id": "30652-1_134",
@@ -2709,7 +2709,7 @@
       "notes": "",
       "image_url": "images/30652.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:20:29.544429+00:00"
+      "last_updated": "2026-12-16T03:54:47.282859+00:00"
     },
     {
       "id": "30652-1_135",
@@ -2729,7 +2729,7 @@
       "notes": "",
       "image_url": "images/30652.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:20:32.349911+00:00"
+      "last_updated": "2026-12-16T03:54:50.085313+00:00"
     },
     {
       "id": "242104-1_136",
@@ -2749,7 +2749,7 @@
       "notes": "",
       "image_url": "images/242104.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:20:35.793018+00:00"
+      "last_updated": "2026-12-16T03:54:53.438930+00:00"
     },
     {
       "id": "30443-1_137",
@@ -2769,7 +2769,7 @@
       "notes": "",
       "image_url": "images/30443.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:20:39.120299+00:00"
+      "last_updated": "2026-12-16T03:54:56.663161+00:00"
     },
     {
       "id": "76244-1_138",
@@ -2778,18 +2778,18 @@
       "name": "Miles Morales vs. Morbius",
       "theme": "Marvel",
       "cost": 0.0,
-      "current_value": 29.39,
-      "profit": 29.39,
+      "current_value": 29.91,
+      "profit": 29.91,
       "roi": 0.0,
       "signal": "Hold",
-      "qty_sold_6m": 26,
+      "qty_sold_6m": 27,
       "bl_min_price": 20.0,
       "bl_max_price": 46.89,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/76244.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:20:42.454478+00:00"
+      "last_updated": "2026-12-16T03:55:00.022038+00:00"
     },
     {
       "id": "71374-1_139",
@@ -2798,18 +2798,18 @@
       "name": "Nintendo Entertainment System",
       "theme": "Nintendo",
       "cost": 339.0,
-      "current_value": 501.43,
-      "profit": 162.43,
-      "roi": 47.91,
+      "current_value": 500.09,
+      "profit": 161.09,
+      "roi": 47.52,
       "signal": "Strong Sell",
-      "qty_sold_6m": 23,
+      "qty_sold_6m": 22,
       "bl_min_price": 421.82,
       "bl_max_price": 554.94,
       "selling_on": "",
       "notes": "",
       "image_url": "images/71374.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:20:45.823942+00:00"
+      "last_updated": "2026-12-16T03:55:03.286902+00:00"
     },
     {
       "id": "71360-1_140",
@@ -2829,7 +2829,7 @@
       "notes": "",
       "image_url": "images/71360.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:20:49.189415+00:00"
+      "last_updated": "2026-12-16T03:55:06.641086+00:00"
     },
     {
       "id": "71360-1_141",
@@ -2849,7 +2849,7 @@
       "notes": "",
       "image_url": "images/71360.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:20:51.941504+00:00"
+      "last_updated": "2026-12-16T03:55:09.385600+00:00"
     },
     {
       "id": "5007029-1_142",
@@ -2869,7 +2869,7 @@
       "notes": "",
       "image_url": "https://img.bricklink.com/ItemImage/SN/0/5007029-1.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:20:54.822086+00:00"
+      "last_updated": "2026-12-16T03:55:12.035401+00:00"
     },
     {
       "id": "66648-1_143",
@@ -2878,18 +2878,18 @@
       "name": "Swing Ride",
       "theme": "Bricktober",
       "cost": 0.0,
-      "current_value": 77.39,
-      "profit": 77.39,
+      "current_value": 77.68,
+      "profit": 77.68,
       "roi": 0.0,
       "signal": "Hold",
       "qty_sold_6m": 0,
       "bl_min_price": 40.0,
-      "bl_max_price": 114.78,
+      "bl_max_price": 115.36,
       "selling_on": "BL, Kijiji",
       "notes": "",
       "image_url": "images/66648.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:20:58.462575+00:00"
+      "last_updated": "2026-12-16T03:55:15.678447+00:00"
     },
     {
       "id": "66650-1_144",
@@ -2909,7 +2909,7 @@
       "notes": "",
       "image_url": "images/66650.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:21:02.279415+00:00"
+      "last_updated": "2026-12-16T03:55:19.271147+00:00"
     },
     {
       "id": "5007840-1_145",
@@ -2929,7 +2929,7 @@
       "notes": "",
       "image_url": "images/5007840.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:21:05.885656+00:00"
+      "last_updated": "2026-12-16T03:55:22.854501+00:00"
     },
     {
       "id": "5007840-1_146",
@@ -2949,7 +2949,7 @@
       "notes": "",
       "image_url": "images/5007840.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:21:08.636016+00:00"
+      "last_updated": "2026-12-16T03:55:25.620142+00:00"
     },
     {
       "id": "5007403-1_147",
@@ -2969,7 +2969,7 @@
       "notes": "",
       "image_url": "images/5007403.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:21:12.171188+00:00"
+      "last_updated": "2026-12-16T03:55:29.226892+00:00"
     },
     {
       "id": "5007403-1_148",
@@ -2989,7 +2989,7 @@
       "notes": "",
       "image_url": "images/5007403.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:21:14.971230+00:00"
+      "last_updated": "2026-12-16T03:55:31.992802+00:00"
     },
     {
       "id": "5007403-1_149",
@@ -3009,7 +3009,7 @@
       "notes": "",
       "image_url": "images/5007403.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:21:17.715774+00:00"
+      "last_updated": "2026-12-16T03:55:34.764692+00:00"
     },
     {
       "id": "5007089-1_150",
@@ -3029,7 +3029,7 @@
       "notes": "",
       "image_url": "images/5007089.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:21:21.373108+00:00"
+      "last_updated": "2026-12-16T03:55:38.335891+00:00"
     },
     {
       "id": "40529-1_151",
@@ -3038,18 +3038,18 @@
       "name": "Children's Amusement Park",
       "theme": "Promo",
       "cost": 0.0,
-      "current_value": 13.67,
-      "profit": 13.67,
+      "current_value": 13.66,
+      "profit": 13.66,
       "roi": 0.0,
       "signal": "Hold",
-      "qty_sold_6m": 57,
+      "qty_sold_6m": 56,
       "bl_min_price": 7.49,
       "bl_max_price": 23.84,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/40529.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:21:24.682541+00:00"
+      "last_updated": "2026-12-16T03:55:41.614796+00:00"
     },
     {
       "id": "40417-1_152",
@@ -3069,7 +3069,7 @@
       "notes": "",
       "image_url": "images/40417.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:21:27.976781+00:00"
+      "last_updated": "2026-12-16T03:55:44.871422+00:00"
     },
     {
       "id": "5006746-1_153",
@@ -3089,7 +3089,7 @@
       "notes": "",
       "image_url": "images/5006746.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:21:31.277684+00:00"
+      "last_updated": "2026-12-16T03:55:48.111810+00:00"
     },
     {
       "id": "6346109-1_154",
@@ -3109,7 +3109,7 @@
       "notes": "",
       "image_url": "images/6346109.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:21:34.586755+00:00"
+      "last_updated": "2026-12-16T03:55:51.482228+00:00"
     },
     {
       "id": "6427896-1_155",
@@ -3129,7 +3129,7 @@
       "notes": "",
       "image_url": "images/6427896.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:21:37.873299+00:00"
+      "last_updated": "2026-12-16T03:55:54.804632+00:00"
     },
     {
       "id": "6427896-1_156",
@@ -3149,7 +3149,7 @@
       "notes": "",
       "image_url": "images/6427896.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:21:40.627456+00:00"
+      "last_updated": "2026-12-16T03:55:57.562505+00:00"
     },
     {
       "id": "6427896-1_157",
@@ -3169,7 +3169,7 @@
       "notes": "",
       "image_url": "images/6427896.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:21:43.411411+00:00"
+      "last_updated": "2026-12-16T03:56:00.316147+00:00"
     },
     {
       "id": "6427896-1_158",
@@ -3189,7 +3189,7 @@
       "notes": "",
       "image_url": "images/6427896.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:21:46.169448+00:00"
+      "last_updated": "2026-12-16T03:56:03.110502+00:00"
     },
     {
       "id": "40563-1_159",
@@ -3209,7 +3209,7 @@
       "notes": "",
       "image_url": "images/40563.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:21:54.071429+00:00"
+      "last_updated": "2026-12-16T03:56:06.477686+00:00"
     },
     {
       "id": "5007428-1_160",
@@ -3229,7 +3229,7 @@
       "notes": "",
       "image_url": "images/5007428.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:21:57.397777+00:00"
+      "last_updated": "2026-12-16T03:56:09.760297+00:00"
     },
     {
       "id": "5007427-1_161",
@@ -3249,7 +3249,7 @@
       "notes": "",
       "image_url": "images/5007427.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:22:00.628935+00:00"
+      "last_updated": "2026-12-16T03:56:12.955906+00:00"
     },
     {
       "id": "5006085-1_162",
@@ -3269,7 +3269,7 @@
       "notes": "",
       "image_url": "images/5006085.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:22:03.942297+00:00"
+      "last_updated": "2026-12-16T03:56:16.253228+00:00"
     },
     {
       "id": "6346101-1_163",
@@ -3289,7 +3289,7 @@
       "notes": "",
       "image_url": "images/6346101.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:22:07.287204+00:00"
+      "last_updated": "2026-12-16T03:56:19.621801+00:00"
     },
     {
       "id": "5007622-1_164",
@@ -3309,7 +3309,7 @@
       "notes": "",
       "image_url": "images/5007622.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:22:10.931249+00:00"
+      "last_updated": "2026-12-16T03:56:23.281060+00:00"
     },
     {
       "id": "40407-1_165",
@@ -3329,7 +3329,7 @@
       "notes": "",
       "image_url": "images/40407.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:22:14.309134+00:00"
+      "last_updated": "2026-12-16T03:56:26.633553+00:00"
     },
     {
       "id": "40407-1_166",
@@ -3349,7 +3349,7 @@
       "notes": "",
       "image_url": "images/40407.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:22:17.083620+00:00"
+      "last_updated": "2026-12-16T03:56:29.424463+00:00"
     },
     {
       "id": "40407-1_167",
@@ -3369,7 +3369,7 @@
       "notes": "",
       "image_url": "images/40407.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:22:19.824316+00:00"
+      "last_updated": "2026-12-16T03:56:32.201726+00:00"
     },
     {
       "id": "40600-1_168",
@@ -3389,7 +3389,7 @@
       "notes": "",
       "image_url": "images/40600.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:22:23.127984+00:00"
+      "last_updated": "2026-12-16T03:56:35.563458+00:00"
     },
     {
       "id": "40600-1_169",
@@ -3409,7 +3409,7 @@
       "notes": "",
       "image_url": "images/40600.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:22:25.891459+00:00"
+      "last_updated": "2026-12-16T03:56:38.369346+00:00"
     },
     {
       "id": "40600-1_170",
@@ -3429,7 +3429,7 @@
       "notes": "",
       "image_url": "images/40600.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:22:28.656242+00:00"
+      "last_updated": "2026-12-16T03:56:41.139212+00:00"
     },
     {
       "id": "40600-1_171",
@@ -3449,7 +3449,7 @@
       "notes": "",
       "image_url": "images/40600.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:22:31.425086+00:00"
+      "last_updated": "2026-12-16T03:56:43.916862+00:00"
     },
     {
       "id": "40600-1_172",
@@ -3469,7 +3469,7 @@
       "notes": "",
       "image_url": "images/40600.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:22:34.188984+00:00"
+      "last_updated": "2026-12-16T03:56:46.732708+00:00"
     },
     {
       "id": "6471612-1_173",
@@ -3489,7 +3489,7 @@
       "notes": "",
       "image_url": "images/6471612.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:22:37.488167+00:00"
+      "last_updated": "2026-12-16T03:56:50.044202+00:00"
     },
     {
       "id": "30668-1_174",
@@ -3509,7 +3509,7 @@
       "notes": "",
       "image_url": "images/30668.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:22:40.805690+00:00"
+      "last_updated": "2026-12-16T03:56:53.416923+00:00"
     },
     {
       "id": "40703-1_175",
@@ -3529,7 +3529,7 @@
       "notes": "",
       "image_url": "images/40703.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:22:44.209409+00:00"
+      "last_updated": "2026-12-16T03:56:56.918703+00:00"
     },
     {
       "id": "5009044-1_176",
@@ -3549,7 +3549,7 @@
       "notes": "",
       "image_url": "images/5009044.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:22:47.547024+00:00"
+      "last_updated": "2026-12-16T03:57:00.466725+00:00"
     },
     {
       "id": "76991-1_177",
@@ -3569,7 +3569,7 @@
       "notes": "",
       "image_url": "images/76991.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:22:50.895896+00:00"
+      "last_updated": "2026-12-16T03:57:03.902643+00:00"
     },
     {
       "id": "76990-1_178",
@@ -3589,7 +3589,7 @@
       "notes": "",
       "image_url": "images/76990.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:22:54.289901+00:00"
+      "last_updated": "2026-12-16T03:57:07.415941+00:00"
     },
     {
       "id": "75254-1_179",
@@ -3609,7 +3609,7 @@
       "notes": "",
       "image_url": "images/75254.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:22:57.713424+00:00"
+      "last_updated": "2026-12-16T03:57:10.793350+00:00"
     },
     {
       "id": "75267-1_180",
@@ -3618,18 +3618,18 @@
       "name": "Mandalorian Battle Pack (Open and in display)",
       "theme": "Star Wars",
       "cost": 21.5,
-      "current_value": 29.3,
-      "profit": 7.8,
-      "roi": 36.27,
+      "current_value": 29.15,
+      "profit": 7.65,
+      "roi": 35.59,
       "signal": "Consider",
-      "qty_sold_6m": 74,
+      "qty_sold_6m": 73,
       "bl_min_price": 18.67,
       "bl_max_price": 49.88,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75267.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:01.037430+00:00"
+      "last_updated": "2026-12-16T03:57:14.146311+00:00"
     },
     {
       "id": "75267-1_181",
@@ -3638,18 +3638,18 @@
       "name": "Mandalorian Battle Pack",
       "theme": "Star Wars",
       "cost": 22.5,
-      "current_value": 29.3,
-      "profit": 6.8,
-      "roi": 30.22,
+      "current_value": 29.15,
+      "profit": 6.65,
+      "roi": 29.56,
       "signal": "Consider",
-      "qty_sold_6m": 74,
+      "qty_sold_6m": 73,
       "bl_min_price": 18.67,
       "bl_max_price": 49.88,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/75267.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:03.820988+00:00"
+      "last_updated": "2026-12-16T03:57:16.913429+00:00"
     },
     {
       "id": "75267-1_182",
@@ -3658,18 +3658,18 @@
       "name": "Mandalorian Battle Pack",
       "theme": "Star Wars",
       "cost": 22.5,
-      "current_value": 29.3,
-      "profit": 6.8,
-      "roi": 30.22,
+      "current_value": 29.15,
+      "profit": 6.65,
+      "roi": 29.56,
       "signal": "Consider",
-      "qty_sold_6m": 74,
+      "qty_sold_6m": 73,
       "bl_min_price": 18.67,
       "bl_max_price": 49.88,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/75267.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:06.611860+00:00"
+      "last_updated": "2026-12-16T03:57:19.697257+00:00"
     },
     {
       "id": "75267-1_183",
@@ -3678,18 +3678,18 @@
       "name": "Mandalorian Battle Pack",
       "theme": "Star Wars",
       "cost": 22.5,
-      "current_value": 29.3,
-      "profit": 6.8,
-      "roi": 30.22,
+      "current_value": 29.15,
+      "profit": 6.65,
+      "roi": 29.56,
       "signal": "Consider",
-      "qty_sold_6m": 74,
+      "qty_sold_6m": 73,
       "bl_min_price": 18.67,
       "bl_max_price": 49.88,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/75267.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:09.377142+00:00"
+      "last_updated": "2026-12-16T03:57:22.549715+00:00"
     },
     {
       "id": "75267-1_184",
@@ -3698,18 +3698,18 @@
       "name": "Mandalorian Battle Pack",
       "theme": "Star Wars",
       "cost": 22.5,
-      "current_value": 29.3,
-      "profit": 6.8,
-      "roi": 30.22,
+      "current_value": 29.15,
+      "profit": 6.65,
+      "roi": 29.56,
       "signal": "Consider",
-      "qty_sold_6m": 74,
+      "qty_sold_6m": 73,
       "bl_min_price": 18.67,
       "bl_max_price": 49.88,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/75267.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:12.169144+00:00"
+      "last_updated": "2026-12-16T03:57:25.349477+00:00"
     },
     {
       "id": "75267-1_185",
@@ -3718,18 +3718,18 @@
       "name": "Mandalorian Battle Pack",
       "theme": "Star Wars",
       "cost": 22.5,
-      "current_value": 29.3,
-      "profit": 6.8,
-      "roi": 30.22,
+      "current_value": 29.15,
+      "profit": 6.65,
+      "roi": 29.56,
       "signal": "Consider",
-      "qty_sold_6m": 74,
+      "qty_sold_6m": 73,
       "bl_min_price": 18.67,
       "bl_max_price": 49.88,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/75267.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:14.964552+00:00"
+      "last_updated": "2026-12-16T03:57:28.190368+00:00"
     },
     {
       "id": "40407-1_186",
@@ -3749,7 +3749,7 @@
       "notes": "",
       "image_url": "images/40407.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:17.743208+00:00"
+      "last_updated": "2026-12-16T03:57:30.973544+00:00"
     },
     {
       "id": "40407-1_187",
@@ -3769,7 +3769,7 @@
       "notes": "",
       "image_url": "images/40407.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:20.498292+00:00"
+      "last_updated": "2026-12-16T03:57:33.816816+00:00"
     },
     {
       "id": "40407-1_188",
@@ -3789,7 +3789,7 @@
       "notes": "",
       "image_url": "images/40407.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:23.294233+00:00"
+      "last_updated": "2026-12-16T03:57:36.665618+00:00"
     },
     {
       "id": "75292-1_189",
@@ -3809,7 +3809,7 @@
       "notes": "",
       "image_url": "images/75292.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:26.689496+00:00"
+      "last_updated": "2026-12-16T03:57:40.119599+00:00"
     },
     {
       "id": "40391-1_190",
@@ -3829,7 +3829,7 @@
       "notes": "Built in nerd cave",
       "image_url": "images/40391.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:29.978034+00:00"
+      "last_updated": "2026-12-16T03:57:43.495534+00:00"
     },
     {
       "id": "40431-1_191",
@@ -3849,7 +3849,7 @@
       "notes": "Built in nerd cave",
       "image_url": "images/40431.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:33.317244+00:00"
+      "last_updated": "2026-12-16T03:57:46.864412+00:00"
     },
     {
       "id": "75299-1_192",
@@ -3869,7 +3869,7 @@
       "notes": "",
       "image_url": "images/75299.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:36.616561+00:00"
+      "last_updated": "2026-12-16T03:57:50.371558+00:00"
     },
     {
       "id": "75270-1_193",
@@ -3889,7 +3889,7 @@
       "notes": "",
       "image_url": "images/75270.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:39.937760+00:00"
+      "last_updated": "2026-12-16T03:57:53.686162+00:00"
     },
     {
       "id": "75270-1_194",
@@ -3909,7 +3909,7 @@
       "notes": "",
       "image_url": "images/75270.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:42.697805+00:00"
+      "last_updated": "2026-12-16T03:57:56.502740+00:00"
     },
     {
       "id": "75304-1_195",
@@ -3918,18 +3918,18 @@
       "name": "Darth Vader Helmet",
       "theme": "Star Wars",
       "cost": 112.99,
-      "current_value": 93.92,
-      "profit": -19.07,
-      "roi": -16.88,
+      "current_value": 93.51,
+      "profit": -19.48,
+      "roi": -17.24,
       "signal": "Hold",
-      "qty_sold_6m": 28,
+      "qty_sold_6m": 27,
       "bl_min_price": 80.38,
       "bl_max_price": 113.86,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75304.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:46.001984+00:00"
+      "last_updated": "2026-12-16T03:57:59.823464+00:00"
     },
     {
       "id": "75304-1_196",
@@ -3938,18 +3938,18 @@
       "name": "Darth Vader Helmet",
       "theme": "Star Wars",
       "cost": 45.2,
-      "current_value": 93.92,
-      "profit": 48.72,
-      "roi": 107.79,
+      "current_value": 93.51,
+      "profit": 48.31,
+      "roi": 106.89,
       "signal": "Strong Sell",
-      "qty_sold_6m": 28,
+      "qty_sold_6m": 27,
       "bl_min_price": 80.38,
       "bl_max_price": 113.86,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75304.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:48.821305+00:00"
+      "last_updated": "2026-12-16T03:58:02.654126+00:00"
     },
     {
       "id": "75266-1_197",
@@ -3958,18 +3958,18 @@
       "name": "Sith Trooper Battle Pack",
       "theme": "Star Wars",
       "cost": 22.59,
-      "current_value": 27.99,
-      "profit": 5.4,
-      "roi": 23.91,
+      "current_value": 27.89,
+      "profit": 5.3,
+      "roi": 23.46,
       "signal": "Consider",
-      "qty_sold_6m": 50,
+      "qty_sold_6m": 51,
       "bl_min_price": 20.5,
       "bl_max_price": 35.82,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75266.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:52.080789+00:00"
+      "last_updated": "2026-12-16T03:58:05.990508+00:00"
     },
     {
       "id": "30384-1_198",
@@ -3989,7 +3989,7 @@
       "notes": "",
       "image_url": "images/30384.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:55.451871+00:00"
+      "last_updated": "2026-12-16T03:58:09.459020+00:00"
     },
     {
       "id": "40539-1_199",
@@ -4009,7 +4009,7 @@
       "notes": "Retiring Soon",
       "image_url": "images/40539.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:23:58.745122+00:00"
+      "last_updated": "2026-12-16T03:58:12.892895+00:00"
     },
     {
       "id": "40539-1_200",
@@ -4029,7 +4029,7 @@
       "notes": "Retiring Soon",
       "image_url": "images/40539.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:01.516327+00:00"
+      "last_updated": "2026-12-16T03:58:15.819178+00:00"
     },
     {
       "id": "40539-1_201",
@@ -4049,7 +4049,7 @@
       "notes": "Retiring Soon",
       "image_url": "images/40539.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:04.269151+00:00"
+      "last_updated": "2026-12-16T03:58:18.742482+00:00"
     },
     {
       "id": "40539-1_202",
@@ -4069,7 +4069,7 @@
       "notes": "Retiring Soon",
       "image_url": "images/40539.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:07.044291+00:00"
+      "last_updated": "2026-12-16T03:58:21.562059+00:00"
     },
     {
       "id": "40539-1_203",
@@ -4089,7 +4089,7 @@
       "notes": "Retiring Soon",
       "image_url": "images/40539.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:09.825142+00:00"
+      "last_updated": "2026-12-16T03:58:24.396454+00:00"
     },
     {
       "id": "75320-1_204",
@@ -4098,18 +4098,18 @@
       "name": "Snowtrooper Battle Pack",
       "theme": "Star Wars",
       "cost": 28.24,
-      "current_value": 33.4,
-      "profit": 5.16,
-      "roi": 18.26,
+      "current_value": 33.51,
+      "profit": 5.27,
+      "roi": 18.65,
       "signal": "Hold",
-      "qty_sold_6m": 78,
+      "qty_sold_6m": 80,
       "bl_min_price": 20.0,
       "bl_max_price": 47.62,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/75320.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:13.151552+00:00"
+      "last_updated": "2026-12-16T03:58:27.730564+00:00"
     },
     {
       "id": "75320-1_205",
@@ -4118,18 +4118,18 @@
       "name": "Snowtrooper Battle Pack",
       "theme": "Star Wars",
       "cost": 28.24,
-      "current_value": 33.4,
-      "profit": 5.16,
-      "roi": 18.26,
+      "current_value": 33.51,
+      "profit": 5.27,
+      "roi": 18.65,
       "signal": "Hold",
-      "qty_sold_6m": 78,
+      "qty_sold_6m": 80,
       "bl_min_price": 20.0,
       "bl_max_price": 47.62,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/75320.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:15.914617+00:00"
+      "last_updated": "2026-12-16T03:58:30.508203+00:00"
     },
     {
       "id": "75321-1_206",
@@ -4149,7 +4149,7 @@
       "notes": "",
       "image_url": "images/75321.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:19.218219+00:00"
+      "last_updated": "2026-12-16T03:58:33.743960+00:00"
     },
     {
       "id": "75321-1_207",
@@ -4169,7 +4169,7 @@
       "notes": "",
       "image_url": "images/75321.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:22.003815+00:00"
+      "last_updated": "2026-12-16T03:58:36.557038+00:00"
     },
     {
       "id": "75324-1_208",
@@ -4189,7 +4189,7 @@
       "notes": "",
       "image_url": "images/75324.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:25.333106+00:00"
+      "last_updated": "2026-12-16T03:58:40.122574+00:00"
     },
     {
       "id": "75324-1_209",
@@ -4209,7 +4209,7 @@
       "notes": "",
       "image_url": "images/75324.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:28.107072+00:00"
+      "last_updated": "2026-12-16T03:58:42.936684+00:00"
     },
     {
       "id": "75324-1_210",
@@ -4229,7 +4229,7 @@
       "notes": "",
       "image_url": "images/75324.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:30.878664+00:00"
+      "last_updated": "2026-12-16T03:58:45.744216+00:00"
     },
     {
       "id": "75324-1_211",
@@ -4249,7 +4249,7 @@
       "notes": "",
       "image_url": "images/75324.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:33.635149+00:00"
+      "last_updated": "2026-12-16T03:58:48.628442+00:00"
     },
     {
       "id": "75324-1_212",
@@ -4269,7 +4269,7 @@
       "notes": "",
       "image_url": "images/75324.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:36.380073+00:00"
+      "last_updated": "2026-12-16T03:58:51.495176+00:00"
     },
     {
       "id": "75316-1_213",
@@ -4289,7 +4289,7 @@
       "notes": "",
       "image_url": "images/75316.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:39.714125+00:00"
+      "last_updated": "2026-12-16T03:58:54.878287+00:00"
     },
     {
       "id": "75302-1_214",
@@ -4309,7 +4309,7 @@
       "notes": "",
       "image_url": "images/75302.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:42.956878+00:00"
+      "last_updated": "2026-12-16T03:58:58.205425+00:00"
     },
     {
       "id": "75302-1_215",
@@ -4329,7 +4329,7 @@
       "notes": "",
       "image_url": "images/75302.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:45.724263+00:00"
+      "last_updated": "2026-12-16T03:59:01.065163+00:00"
     },
     {
       "id": "75302-1_216",
@@ -4349,7 +4349,7 @@
       "notes": "",
       "image_url": "images/75302.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:48.463247+00:00"
+      "last_updated": "2026-12-16T03:59:03.962517+00:00"
     },
     {
       "id": "75302-1_217",
@@ -4369,7 +4369,7 @@
       "notes": "",
       "image_url": "images/75302.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:51.260803+00:00"
+      "last_updated": "2026-12-16T03:59:06.787967+00:00"
     },
     {
       "id": "75312-1_218",
@@ -4389,7 +4389,7 @@
       "notes": "",
       "image_url": "images/75312.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:54.582261+00:00"
+      "last_updated": "2026-12-16T03:59:10.172602+00:00"
     },
     {
       "id": "75330-1_219",
@@ -4398,18 +4398,18 @@
       "name": "Dagobah Jedi Training Diorama",
       "theme": "Star Wars",
       "cost": 124.29,
-      "current_value": 104.0,
-      "profit": -20.29,
-      "roi": -16.33,
+      "current_value": 104.32,
+      "profit": -19.97,
+      "roi": -16.07,
       "signal": "Hold",
-      "qty_sold_6m": 23,
+      "qty_sold_6m": 24,
       "bl_min_price": 83.41,
       "bl_max_price": 139.95,
       "selling_on": "",
       "notes": "Lego.com",
       "image_url": "images/75330.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:24:58.002862+00:00"
+      "last_updated": "2026-12-16T03:59:13.639633+00:00"
     },
     {
       "id": "75330-1_220",
@@ -4418,18 +4418,18 @@
       "name": "Dagobah Jedi Training Diorama",
       "theme": "Star Wars",
       "cost": 124.29,
-      "current_value": 104.0,
-      "profit": -20.29,
-      "roi": -16.33,
+      "current_value": 104.32,
+      "profit": -19.97,
+      "roi": -16.07,
       "signal": "Hold",
-      "qty_sold_6m": 23,
+      "qty_sold_6m": 24,
       "bl_min_price": 83.41,
       "bl_max_price": 139.95,
       "selling_on": "",
       "notes": "Lego.com",
       "image_url": "images/75330.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:00.781056+00:00"
+      "last_updated": "2026-12-16T03:59:16.424589+00:00"
     },
     {
       "id": "75339-1_221",
@@ -4438,18 +4438,18 @@
       "name": "Death Star Trash Compactor Diorama",
       "theme": "Star Wars",
       "cost": 135.59,
-      "current_value": 112.38,
-      "profit": -23.21,
-      "roi": -17.12,
+      "current_value": 112.58,
+      "profit": -23.01,
+      "roi": -16.97,
       "signal": "Hold",
-      "qty_sold_6m": 21,
+      "qty_sold_6m": 22,
       "bl_min_price": 91.27,
       "bl_max_price": 168.33,
       "selling_on": "",
       "notes": "Lego.com",
       "image_url": "images/75339.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:04.176631+00:00"
+      "last_updated": "2026-12-16T03:59:19.914702+00:00"
     },
     {
       "id": "75339-1_222",
@@ -4458,18 +4458,18 @@
       "name": "Death Star Trash Compactor Diorama",
       "theme": "Star Wars",
       "cost": 135.59,
-      "current_value": 112.38,
-      "profit": -23.21,
-      "roi": -17.12,
+      "current_value": 112.58,
+      "profit": -23.01,
+      "roi": -16.97,
       "signal": "Hold",
-      "qty_sold_6m": 21,
+      "qty_sold_6m": 22,
       "bl_min_price": 91.27,
       "bl_max_price": 168.33,
       "selling_on": "",
       "notes": "Lego.com",
       "image_url": "images/75339.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:06.928730+00:00"
+      "last_updated": "2026-12-16T03:59:22.757792+00:00"
     },
     {
       "id": "75329-1_223",
@@ -4478,18 +4478,18 @@
       "name": "Death Star Trench Run Diorama",
       "theme": "Star Wars",
       "cost": 90.39,
-      "current_value": 78.76,
-      "profit": -11.63,
-      "roi": -12.86,
+      "current_value": 78.81,
+      "profit": -11.58,
+      "roi": -12.81,
       "signal": "Hold",
-      "qty_sold_6m": 37,
+      "qty_sold_6m": 38,
       "bl_min_price": 53.04,
       "bl_max_price": 113.99,
       "selling_on": "",
       "notes": "Lego.com",
       "image_url": "images/75329.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:10.366665+00:00"
+      "last_updated": "2026-12-16T03:59:26.231671+00:00"
     },
     {
       "id": "75329-1_224",
@@ -4498,18 +4498,18 @@
       "name": "Death Star Trench Run Diorama",
       "theme": "Star Wars",
       "cost": 90.39,
-      "current_value": 78.76,
-      "profit": -11.63,
-      "roi": -12.86,
+      "current_value": 78.81,
+      "profit": -11.58,
+      "roi": -12.81,
       "signal": "Hold",
-      "qty_sold_6m": 37,
+      "qty_sold_6m": 38,
       "bl_min_price": 53.04,
       "bl_max_price": 113.99,
       "selling_on": "",
       "notes": "Lego.com",
       "image_url": "images/75329.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:13.129196+00:00"
+      "last_updated": "2026-12-16T03:59:29.049948+00:00"
     },
     {
       "id": "75298-1_225",
@@ -4529,7 +4529,7 @@
       "notes": "Lego.com",
       "image_url": "images/75298.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:16.483509+00:00"
+      "last_updated": "2026-12-16T03:59:32.420262+00:00"
     },
     {
       "id": "75322-1_226",
@@ -4549,7 +4549,7 @@
       "notes": "",
       "image_url": "images/75322.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:19.722013+00:00"
+      "last_updated": "2026-12-16T03:59:35.647048+00:00"
     },
     {
       "id": "75294-1_227",
@@ -4569,7 +4569,7 @@
       "notes": "",
       "image_url": "images/75294.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:23.017266+00:00"
+      "last_updated": "2026-12-16T03:59:39.054694+00:00"
     },
     {
       "id": "75353-1_228",
@@ -4578,18 +4578,18 @@
       "name": "Endor Speeder Chase Diorama",
       "theme": "Star Wars",
       "cost": 112.99,
-      "current_value": 89.27,
-      "profit": -23.72,
-      "roi": -21.0,
+      "current_value": 89.33,
+      "profit": -23.66,
+      "roi": -20.94,
       "signal": "Hold",
-      "qty_sold_6m": 35,
+      "qty_sold_6m": 36,
       "bl_min_price": 68.45,
       "bl_max_price": 128.31,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75353.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:26.381628+00:00"
+      "last_updated": "2026-12-16T03:59:42.453679+00:00"
     },
     {
       "id": "75352-1_229",
@@ -4598,18 +4598,18 @@
       "name": "Emperor's Throne Room Diorama",
       "theme": "Star Wars",
       "cost": 146.89,
-      "current_value": 128.56,
-      "profit": -18.33,
-      "roi": -12.48,
+      "current_value": 128.75,
+      "profit": -18.14,
+      "roi": -12.35,
       "signal": "Hold",
-      "qty_sold_6m": 25,
+      "qty_sold_6m": 26,
       "bl_min_price": 71.84,
       "bl_max_price": 145.76,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75352.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:29.705944+00:00"
+      "last_updated": "2026-12-16T03:59:45.938066+00:00"
     },
     {
       "id": "75352-1_230",
@@ -4618,18 +4618,18 @@
       "name": "Emperor's Throne Room Diorama",
       "theme": "Star Wars",
       "cost": 146.89,
-      "current_value": 128.56,
-      "profit": -18.33,
-      "roi": -12.48,
+      "current_value": 128.75,
+      "profit": -18.14,
+      "roi": -12.35,
       "signal": "Hold",
-      "qty_sold_6m": 25,
+      "qty_sold_6m": 26,
       "bl_min_price": 71.84,
       "bl_max_price": 145.76,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75352.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:32.490934+00:00"
+      "last_updated": "2026-12-16T03:59:48.783084+00:00"
     },
     {
       "id": "30654-1_231",
@@ -4649,7 +4649,7 @@
       "notes": "",
       "image_url": "images/30654.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:35.871287+00:00"
+      "last_updated": "2026-12-16T03:59:52.123562+00:00"
     },
     {
       "id": "75323-1_232",
@@ -4669,7 +4669,7 @@
       "notes": "",
       "image_url": "images/75323.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:39.165954+00:00"
+      "last_updated": "2026-12-16T03:59:55.532515+00:00"
     },
     {
       "id": "75342-1_233",
@@ -4678,18 +4678,18 @@
       "name": "Republic Fighter Tank",
       "theme": "Star Wars",
       "cost": 56.49,
-      "current_value": 64.93,
-      "profit": 8.44,
-      "roi": 14.95,
+      "current_value": 64.89,
+      "profit": 8.4,
+      "roi": 14.88,
       "signal": "Hold",
-      "qty_sold_6m": 90,
+      "qty_sold_6m": 89,
       "bl_min_price": 40.49,
       "bl_max_price": 84.52,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75342.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:42.581385+00:00"
+      "last_updated": "2026-12-16T03:59:58.886614+00:00"
     },
     {
       "id": "40623-1_234",
@@ -4709,7 +4709,7 @@
       "notes": "",
       "image_url": "images/40623.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:45.358397+00:00"
+      "last_updated": "2026-12-16T04:00:01.663387+00:00"
     },
     {
       "id": "40623-1_235",
@@ -4729,7 +4729,7 @@
       "notes": "",
       "image_url": "images/40623.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:48.112017+00:00"
+      "last_updated": "2026-12-16T04:00:04.733455+00:00"
     },
     {
       "id": "75372-1_236",
@@ -4738,18 +4738,18 @@
       "name": "Clone Trooper & Battle Droid Battle Pack",
       "theme": "Star Wars",
       "cost": 45.19,
-      "current_value": 28.38,
-      "profit": -16.81,
-      "roi": -37.2,
+      "current_value": 28.39,
+      "profit": -16.8,
+      "roi": -37.17,
       "signal": "Hold",
-      "qty_sold_6m": 37,
+      "qty_sold_6m": 36,
       "bl_min_price": 21.49,
       "bl_max_price": 41.76,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75372.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:51.419350+00:00"
+      "last_updated": "2026-12-16T04:00:08.659635+00:00"
     },
     {
       "id": "75372-1_237",
@@ -4758,18 +4758,18 @@
       "name": "Clone Trooper & Battle Droid Battle Pack",
       "theme": "Star Wars",
       "cost": 45.19,
-      "current_value": 28.38,
-      "profit": -16.81,
-      "roi": -37.2,
+      "current_value": 28.39,
+      "profit": -16.8,
+      "roi": -37.17,
       "signal": "Hold",
-      "qty_sold_6m": 37,
+      "qty_sold_6m": 36,
       "bl_min_price": 21.49,
       "bl_max_price": 41.76,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75372.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:54.149510+00:00"
+      "last_updated": "2026-12-16T04:00:11.895853+00:00"
     },
     {
       "id": "75372-1_238",
@@ -4778,18 +4778,18 @@
       "name": "Clone Trooper & Battle Droid Battle Pack",
       "theme": "Star Wars",
       "cost": 45.19,
-      "current_value": 28.38,
-      "profit": -16.81,
-      "roi": -37.2,
+      "current_value": 28.39,
+      "profit": -16.8,
+      "roi": -37.17,
       "signal": "Hold",
-      "qty_sold_6m": 37,
+      "qty_sold_6m": 36,
       "bl_min_price": 21.49,
       "bl_max_price": 41.76,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75372.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:56.941384+00:00"
+      "last_updated": "2026-12-16T04:00:15.599726+00:00"
     },
     {
       "id": "75372-1_239",
@@ -4798,18 +4798,18 @@
       "name": "Clone Trooper & Battle Droid Battle Pack",
       "theme": "Star Wars",
       "cost": 45.19,
-      "current_value": 28.38,
-      "profit": -16.81,
-      "roi": -37.2,
+      "current_value": 28.39,
+      "profit": -16.8,
+      "roi": -37.17,
       "signal": "Hold",
-      "qty_sold_6m": 37,
+      "qty_sold_6m": 36,
       "bl_min_price": 21.49,
       "bl_max_price": 41.76,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75372.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:25:59.693967+00:00"
+      "last_updated": "2026-12-16T04:00:19.466489+00:00"
     },
     {
       "id": "75372-1_240",
@@ -4818,18 +4818,18 @@
       "name": "Clone Trooper & Battle Droid Battle Pack",
       "theme": "Star Wars",
       "cost": 45.19,
-      "current_value": 28.38,
-      "profit": -16.81,
-      "roi": -37.2,
+      "current_value": 28.39,
+      "profit": -16.8,
+      "roi": -37.17,
       "signal": "Hold",
-      "qty_sold_6m": 37,
+      "qty_sold_6m": 36,
       "bl_min_price": 21.49,
       "bl_max_price": 41.76,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75372.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:26:02.437333+00:00"
+      "last_updated": "2026-12-16T04:00:23.104466+00:00"
     },
     {
       "id": "75372-1_241",
@@ -4838,18 +4838,18 @@
       "name": "Clone Trooper & Battle Droid Battle Pack",
       "theme": "Star Wars",
       "cost": 20.0,
-      "current_value": 28.38,
-      "profit": 8.38,
-      "roi": 41.89,
+      "current_value": 28.39,
+      "profit": 8.39,
+      "roi": 41.96,
       "signal": "Consider",
-      "qty_sold_6m": 37,
+      "qty_sold_6m": 36,
       "bl_min_price": 21.49,
       "bl_max_price": 41.76,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75372.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:26:05.255193+00:00"
+      "last_updated": "2026-12-16T04:00:26.509876+00:00"
     },
     {
       "id": "75359-1_242",
@@ -4858,18 +4858,18 @@
       "name": "Ahsoka's Clone Trooper Battle Pack",
       "theme": "Star Wars",
       "cost": 10.0,
-      "current_value": 25.65,
-      "profit": 15.65,
-      "roi": 156.51,
-      "signal": "Consider",
-      "qty_sold_6m": 77,
-      "bl_min_price": 14.14,
-      "bl_max_price": 48.0,
+      "current_value": 0.0,
+      "profit": 0.0,
+      "roi": 0.0,
+      "signal": "No Data",
+      "qty_sold_6m": 0,
+      "bl_min_price": 0.0,
+      "bl_max_price": 0.0,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75359.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:26:08.578430+00:00"
+      "last_updated": "2026-12-16T04:00:43.502239+00:00"
     },
     {
       "id": "75347-1_243",
@@ -4889,7 +4889,7 @@
       "notes": "",
       "image_url": "images/75347.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:26:11.972898+00:00"
+      "last_updated": "2026-12-16T04:00:47.010320+00:00"
     },
     {
       "id": "75345-1_244",
@@ -4898,18 +4898,18 @@
       "name": "501st Clone Troopers Battle Pack",
       "theme": "Star Wars",
       "cost": 20.0,
-      "current_value": 21.55,
-      "profit": 1.55,
-      "roi": 7.76,
+      "current_value": 21.67,
+      "profit": 1.67,
+      "roi": 8.34,
       "signal": "Hold",
-      "qty_sold_6m": 133,
+      "qty_sold_6m": 134,
       "bl_min_price": 11.1,
       "bl_max_price": 34.35,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75345.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:26:15.436149+00:00"
+      "last_updated": "2026-12-16T04:00:50.681938+00:00"
     },
     {
       "id": "75345-1_245",
@@ -4918,18 +4918,18 @@
       "name": "501st Clone Troopers Battle Pack",
       "theme": "Star Wars",
       "cost": 20.0,
-      "current_value": 21.55,
-      "profit": 1.55,
-      "roi": 7.76,
+      "current_value": 21.67,
+      "profit": 1.67,
+      "roi": 8.34,
       "signal": "Hold",
-      "qty_sold_6m": 133,
+      "qty_sold_6m": 134,
       "bl_min_price": 11.1,
       "bl_max_price": 34.35,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75345.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:26:18.256972+00:00"
+      "last_updated": "2026-12-16T04:00:53.845224+00:00"
     },
     {
       "id": "75345-1_246",
@@ -4938,18 +4938,18 @@
       "name": "501st Clone Troopers Battle Pack",
       "theme": "Star Wars",
       "cost": 20.0,
-      "current_value": 21.55,
-      "profit": 1.55,
-      "roi": 7.76,
+      "current_value": 21.67,
+      "profit": 1.67,
+      "roi": 8.34,
       "signal": "Hold",
-      "qty_sold_6m": 133,
+      "qty_sold_6m": 134,
       "bl_min_price": 11.1,
       "bl_max_price": 34.35,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75345.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:26:21.066501+00:00"
+      "last_updated": "2026-12-16T04:00:56.843712+00:00"
     },
     {
       "id": "75345-1_247",
@@ -4958,18 +4958,18 @@
       "name": "501st Clone Troopers Battle Pack",
       "theme": "Star Wars",
       "cost": 20.0,
-      "current_value": 21.55,
-      "profit": 1.55,
-      "roi": 7.76,
+      "current_value": 21.67,
+      "profit": 1.67,
+      "roi": 8.34,
       "signal": "Hold",
-      "qty_sold_6m": 133,
+      "qty_sold_6m": 134,
       "bl_min_price": 11.1,
       "bl_max_price": 34.35,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75345.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:26:23.899530+00:00"
+      "last_updated": "2026-12-16T04:01:00.473870+00:00"
     },
     {
       "id": "75378-1_248",
@@ -4989,7 +4989,7 @@
       "notes": "",
       "image_url": "images/75378.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:26:27.217554+00:00"
+      "last_updated": "2026-12-16T04:01:04.491328+00:00"
     },
     {
       "id": "manual_30701_1_manual",
@@ -5012,7 +5012,7 @@
       "condition": "new",
       "image_url": "images/30701.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:26:30.422001+00:00",
+      "last_updated": "2026-12-16T04:01:08.416466+00:00",
       "isManual": true
     },
     {
@@ -5036,7 +5036,7 @@
       "condition": "new",
       "image_url": "images/30701.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:26:33.188700+00:00",
+      "last_updated": "2026-12-16T04:01:11.378256+00:00",
       "isManual": true
     },
     {
@@ -5048,11 +5048,11 @@
       "cost": 10.0,
       "unit_cost": 10.0,
       "qty_owned": 1,
-      "current_value": 33.28,
-      "profit": 23.28,
-      "roi": 232.75,
+      "current_value": 32.91,
+      "profit": 22.91,
+      "roi": 229.11,
       "signal": "Consider",
-      "qty_sold_6m": 8,
+      "qty_sold_6m": 9,
       "bl_min_price": 28.0,
       "bl_max_price": 41.38,
       "selling_on": "",
@@ -5060,7 +5060,7 @@
       "condition": "new",
       "image_url": "images/77256.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:26:36.461920+00:00",
+      "last_updated": "2026-12-16T04:01:14.758811+00:00",
       "isManual": true
     },
     {
@@ -5084,7 +5084,7 @@
       "condition": "new",
       "image_url": "images/30714.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:26:41.657187+00:00",
+      "last_updated": "2026-12-16T04:01:20.208411+00:00",
       "isManual": true
     },
     {
@@ -5108,7 +5108,7 @@
       "condition": "new",
       "image_url": "images/30714.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:26:46.501191+00:00",
+      "last_updated": "2026-12-16T04:01:25.136131+00:00",
       "isManual": true
     },
     {
@@ -5132,7 +5132,7 @@
       "condition": "new",
       "image_url": "images/30714.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:26:51.002715+00:00",
+      "last_updated": "2026-12-16T04:01:29.817395+00:00",
       "isManual": true
     },
     {
@@ -5156,7 +5156,7 @@
       "condition": "new",
       "image_url": "images/30714.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:26:55.476393+00:00",
+      "last_updated": "2026-12-16T04:01:34.319434+00:00",
       "isManual": true
     },
     {
@@ -5168,11 +5168,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.52,
-      "profit": 4.02,
-      "roi": 160.68,
+      "current_value": 6.53,
+      "profit": 4.03,
+      "roi": 161.1,
       "signal": "Consider",
-      "qty_sold_6m": 26,
+      "qty_sold_6m": 27,
       "bl_min_price": 4.1,
       "bl_max_price": 8.88,
       "selling_on": "",
@@ -5180,7 +5180,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:27:00.509828+00:00",
+      "last_updated": "2026-12-16T04:01:39.365454+00:00",
       "isManual": true
     },
     {
@@ -5192,11 +5192,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.52,
-      "profit": 4.02,
-      "roi": 160.68,
+      "current_value": 6.53,
+      "profit": 4.03,
+      "roi": 161.1,
       "signal": "Consider",
-      "qty_sold_6m": 26,
+      "qty_sold_6m": 27,
       "bl_min_price": 4.1,
       "bl_max_price": 8.88,
       "selling_on": "",
@@ -5204,7 +5204,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:27:05.260731+00:00",
+      "last_updated": "2026-12-16T04:01:44.274560+00:00",
       "isManual": true
     },
     {
@@ -5216,11 +5216,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.52,
-      "profit": 4.02,
-      "roi": 160.68,
+      "current_value": 6.53,
+      "profit": 4.03,
+      "roi": 161.1,
       "signal": "Consider",
-      "qty_sold_6m": 26,
+      "qty_sold_6m": 27,
       "bl_min_price": 4.1,
       "bl_max_price": 8.88,
       "selling_on": "",
@@ -5228,7 +5228,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:27:09.739395+00:00",
+      "last_updated": "2026-12-16T04:01:48.892134+00:00",
       "isManual": true
     },
     {
@@ -5240,11 +5240,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.52,
-      "profit": 4.02,
-      "roi": 160.68,
+      "current_value": 6.53,
+      "profit": 4.03,
+      "roi": 161.1,
       "signal": "Consider",
-      "qty_sold_6m": 26,
+      "qty_sold_6m": 27,
       "bl_min_price": 4.1,
       "bl_max_price": 8.88,
       "selling_on": "",
@@ -5252,7 +5252,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:27:14.150765+00:00",
+      "last_updated": "2026-12-16T04:01:53.354850+00:00",
       "isManual": true
     },
     {
@@ -5264,11 +5264,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.52,
-      "profit": 4.02,
-      "roi": 160.68,
+      "current_value": 6.53,
+      "profit": 4.03,
+      "roi": 161.1,
       "signal": "Consider",
-      "qty_sold_6m": 26,
+      "qty_sold_6m": 27,
       "bl_min_price": 4.1,
       "bl_max_price": 8.88,
       "selling_on": "",
@@ -5276,7 +5276,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:27:18.555264+00:00",
+      "last_updated": "2026-12-16T04:01:57.898413+00:00",
       "isManual": true
     },
     {
@@ -5288,11 +5288,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.52,
-      "profit": 4.02,
-      "roi": 160.68,
+      "current_value": 6.53,
+      "profit": 4.03,
+      "roi": 161.1,
       "signal": "Consider",
-      "qty_sold_6m": 26,
+      "qty_sold_6m": 27,
       "bl_min_price": 4.1,
       "bl_max_price": 8.88,
       "selling_on": "",
@@ -5300,7 +5300,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:27:23.108298+00:00",
+      "last_updated": "2026-12-16T04:02:02.496465+00:00",
       "isManual": true
     },
     {
@@ -5312,11 +5312,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.52,
-      "profit": 4.02,
-      "roi": 160.68,
+      "current_value": 6.53,
+      "profit": 4.03,
+      "roi": 161.1,
       "signal": "Consider",
-      "qty_sold_6m": 26,
+      "qty_sold_6m": 27,
       "bl_min_price": 4.1,
       "bl_max_price": 8.88,
       "selling_on": "",
@@ -5324,7 +5324,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:27:27.554834+00:00",
+      "last_updated": "2026-12-16T04:02:07.051488+00:00",
       "isManual": true
     },
     {
@@ -5336,11 +5336,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.52,
-      "profit": 4.02,
-      "roi": 160.68,
+      "current_value": 6.53,
+      "profit": 4.03,
+      "roi": 161.1,
       "signal": "Consider",
-      "qty_sold_6m": 26,
+      "qty_sold_6m": 27,
       "bl_min_price": 4.1,
       "bl_max_price": 8.88,
       "selling_on": "",
@@ -5348,7 +5348,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:27:32.012485+00:00",
+      "last_updated": "2026-12-16T04:02:11.537804+00:00",
       "isManual": true
     },
     {
@@ -5360,11 +5360,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.52,
-      "profit": 4.02,
-      "roi": 160.68,
+      "current_value": 6.53,
+      "profit": 4.03,
+      "roi": 161.1,
       "signal": "Consider",
-      "qty_sold_6m": 26,
+      "qty_sold_6m": 27,
       "bl_min_price": 4.1,
       "bl_max_price": 8.88,
       "selling_on": "",
@@ -5372,7 +5372,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:27:36.502437+00:00",
+      "last_updated": "2026-12-16T04:02:16.337564+00:00",
       "isManual": true
     },
     {
@@ -5384,11 +5384,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.52,
-      "profit": 4.02,
-      "roi": 160.68,
+      "current_value": 6.53,
+      "profit": 4.03,
+      "roi": 161.1,
       "signal": "Consider",
-      "qty_sold_6m": 26,
+      "qty_sold_6m": 27,
       "bl_min_price": 4.1,
       "bl_max_price": 8.88,
       "selling_on": "",
@@ -5396,7 +5396,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:27:40.894750+00:00",
+      "last_updated": "2026-12-16T04:02:20.786473+00:00",
       "isManual": true
     },
     {
@@ -5408,11 +5408,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.52,
-      "profit": 4.02,
-      "roi": 160.68,
+      "current_value": 6.53,
+      "profit": 4.03,
+      "roi": 161.1,
       "signal": "Consider",
-      "qty_sold_6m": 26,
+      "qty_sold_6m": 27,
       "bl_min_price": 4.1,
       "bl_max_price": 8.88,
       "selling_on": "",
@@ -5420,7 +5420,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:27:45.347244+00:00",
+      "last_updated": "2026-12-16T04:02:25.387708+00:00",
       "isManual": true
     },
     {
@@ -5432,11 +5432,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.52,
-      "profit": 4.02,
-      "roi": 160.68,
+      "current_value": 6.53,
+      "profit": 4.03,
+      "roi": 161.1,
       "signal": "Consider",
-      "qty_sold_6m": 26,
+      "qty_sold_6m": 27,
       "bl_min_price": 4.1,
       "bl_max_price": 8.88,
       "selling_on": "",
@@ -5444,7 +5444,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:27:49.812525+00:00",
+      "last_updated": "2026-12-16T04:02:30.001193+00:00",
       "isManual": true
     },
     {
@@ -5456,11 +5456,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 7.03,
-      "profit": 4.53,
-      "roi": 181.1,
+      "current_value": 7.1,
+      "profit": 4.6,
+      "roi": 183.85,
       "signal": "Consider",
-      "qty_sold_6m": 22,
+      "qty_sold_6m": 23,
       "bl_min_price": 3.0,
       "bl_max_price": 9.97,
       "selling_on": "",
@@ -5468,7 +5468,7 @@
       "condition": "new",
       "image_url": "images/30735.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:27:54.992659+00:00",
+      "last_updated": "2026-12-16T04:02:35.363803+00:00",
       "isManual": true
     },
     {
@@ -5480,11 +5480,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 7.03,
-      "profit": 4.53,
-      "roi": 181.1,
+      "current_value": 7.1,
+      "profit": 4.6,
+      "roi": 183.85,
       "signal": "Consider",
-      "qty_sold_6m": 22,
+      "qty_sold_6m": 23,
       "bl_min_price": 3.0,
       "bl_max_price": 9.97,
       "selling_on": "",
@@ -5492,7 +5492,7 @@
       "condition": "new",
       "image_url": "images/30735.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:27:59.866271+00:00",
+      "last_updated": "2026-12-16T04:02:40.281371+00:00",
       "isManual": true
     },
     {
@@ -5504,11 +5504,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 7.03,
-      "profit": 4.53,
-      "roi": 181.1,
+      "current_value": 7.1,
+      "profit": 4.6,
+      "roi": 183.85,
       "signal": "Consider",
-      "qty_sold_6m": 22,
+      "qty_sold_6m": 23,
       "bl_min_price": 3.0,
       "bl_max_price": 9.97,
       "selling_on": "",
@@ -5516,7 +5516,7 @@
       "condition": "new",
       "image_url": "images/30735.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:28:04.451096+00:00",
+      "last_updated": "2026-12-16T04:02:44.920076+00:00",
       "isManual": true
     },
     {
@@ -5528,11 +5528,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 7.03,
-      "profit": 4.53,
-      "roi": 181.1,
+      "current_value": 7.1,
+      "profit": 4.6,
+      "roi": 183.85,
       "signal": "Consider",
-      "qty_sold_6m": 22,
+      "qty_sold_6m": 23,
       "bl_min_price": 3.0,
       "bl_max_price": 9.97,
       "selling_on": "",
@@ -5540,7 +5540,7 @@
       "condition": "new",
       "image_url": "images/30735.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:28:08.941104+00:00",
+      "last_updated": "2026-12-16T04:02:49.461751+00:00",
       "isManual": true
     },
     {
@@ -5552,11 +5552,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 5.42,
-      "profit": 2.92,
-      "roi": 116.93,
+      "current_value": 5.34,
+      "profit": 2.84,
+      "roi": 113.76,
       "signal": "Consider",
-      "qty_sold_6m": 13,
+      "qty_sold_6m": 14,
       "bl_min_price": 4.16,
       "bl_max_price": 8.46,
       "selling_on": "",
@@ -5564,7 +5564,7 @@
       "condition": "new",
       "image_url": "images/30719.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:28:13.972132+00:00",
+      "last_updated": "2026-12-16T04:02:54.623963+00:00",
       "isManual": true
     },
     {
@@ -5576,11 +5576,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 5.42,
-      "profit": 2.92,
-      "roi": 116.93,
+      "current_value": 5.34,
+      "profit": 2.84,
+      "roi": 113.76,
       "signal": "Consider",
-      "qty_sold_6m": 13,
+      "qty_sold_6m": 14,
       "bl_min_price": 4.16,
       "bl_max_price": 8.46,
       "selling_on": "",
@@ -5588,7 +5588,7 @@
       "condition": "new",
       "image_url": "images/30719.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:28:18.724446+00:00",
+      "last_updated": "2026-12-16T04:02:59.525168+00:00",
       "isManual": true
     },
     {
@@ -5600,11 +5600,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 5.42,
-      "profit": 2.92,
-      "roi": 116.93,
+      "current_value": 5.34,
+      "profit": 2.84,
+      "roi": 113.76,
       "signal": "Consider",
-      "qty_sold_6m": 13,
+      "qty_sold_6m": 14,
       "bl_min_price": 4.16,
       "bl_max_price": 8.46,
       "selling_on": "",
@@ -5612,7 +5612,7 @@
       "condition": "new",
       "image_url": "images/30719.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:28:23.137276+00:00",
+      "last_updated": "2026-12-16T04:03:04.346854+00:00",
       "isManual": true
     },
     {
@@ -5624,11 +5624,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 5.42,
-      "profit": 2.92,
-      "roi": 116.93,
+      "current_value": 5.34,
+      "profit": 2.84,
+      "roi": 113.76,
       "signal": "Consider",
-      "qty_sold_6m": 13,
+      "qty_sold_6m": 14,
       "bl_min_price": 4.16,
       "bl_max_price": 8.46,
       "selling_on": "",
@@ -5636,7 +5636,7 @@
       "condition": "new",
       "image_url": "images/30719.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:28:27.645392+00:00",
+      "last_updated": "2026-12-16T04:03:08.855924+00:00",
       "isManual": true
     },
     {
@@ -5648,11 +5648,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 5.42,
-      "profit": 2.92,
-      "roi": 116.93,
+      "current_value": 5.34,
+      "profit": 2.84,
+      "roi": 113.76,
       "signal": "Consider",
-      "qty_sold_6m": 13,
+      "qty_sold_6m": 14,
       "bl_min_price": 4.16,
       "bl_max_price": 8.46,
       "selling_on": "",
@@ -5660,7 +5660,7 @@
       "condition": "new",
       "image_url": "images/30719.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:28:32.042962+00:00",
+      "last_updated": "2026-12-16T04:03:13.295848+00:00",
       "isManual": true
     },
     {
@@ -5684,7 +5684,7 @@
       "condition": "new",
       "image_url": "images/30691.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:28:37.172098+00:00",
+      "last_updated": "2026-12-16T04:03:18.516201+00:00",
       "isManual": true
     },
     {
@@ -5708,7 +5708,7 @@
       "condition": "new",
       "image_url": "images/30691.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:28:42.022109+00:00",
+      "last_updated": "2026-12-16T04:03:23.415634+00:00",
       "isManual": true
     },
     {
@@ -5732,7 +5732,7 @@
       "condition": "new",
       "image_url": "images/30691.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:28:46.650421+00:00",
+      "last_updated": "2026-12-16T04:03:27.972796+00:00",
       "isManual": true
     },
     {
@@ -5756,7 +5756,7 @@
       "condition": "new",
       "image_url": "images/30691.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:28:51.162543+00:00",
+      "last_updated": "2026-12-16T04:03:32.456543+00:00",
       "isManual": true
     },
     {
@@ -5780,7 +5780,7 @@
       "condition": "new",
       "image_url": "images/30691.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:28:55.575852+00:00",
+      "last_updated": "2026-12-16T04:03:36.942160+00:00",
       "isManual": true
     },
     {
@@ -5804,7 +5804,7 @@
       "condition": "new",
       "image_url": "images/30691.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:29:00.096794+00:00",
+      "last_updated": "2026-12-16T04:03:41.355579+00:00",
       "isManual": true
     },
     {
@@ -5828,7 +5828,7 @@
       "condition": "new",
       "image_url": "images/30697.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:29:05.069536+00:00",
+      "last_updated": "2026-12-16T04:03:46.387718+00:00",
       "isManual": true
     },
     {
@@ -5852,7 +5852,7 @@
       "condition": "new",
       "image_url": "images/30697.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:29:09.850486+00:00",
+      "last_updated": "2026-12-16T04:03:51.175261+00:00",
       "isManual": true
     },
     {
@@ -5876,7 +5876,7 @@
       "condition": "new",
       "image_url": "images/30697.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:29:14.355855+00:00",
+      "last_updated": "2026-12-16T04:03:55.706424+00:00",
       "isManual": true
     },
     {
@@ -5900,7 +5900,7 @@
       "condition": "new",
       "image_url": "images/30697.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:29:18.829522+00:00",
+      "last_updated": "2026-12-16T04:04:00.192241+00:00",
       "isManual": true
     },
     {
@@ -5924,7 +5924,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:29:23.799796+00:00",
+      "last_updated": "2026-12-16T04:04:05.315030+00:00",
       "isManual": true
     },
     {
@@ -5948,7 +5948,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:29:28.573888+00:00",
+      "last_updated": "2026-12-16T04:04:09.930617+00:00",
       "isManual": true
     },
     {
@@ -5972,7 +5972,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:29:33.054599+00:00",
+      "last_updated": "2026-12-16T04:04:14.349580+00:00",
       "isManual": true
     },
     {
@@ -5996,7 +5996,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:29:37.496242+00:00",
+      "last_updated": "2026-12-16T04:04:18.816947+00:00",
       "isManual": true
     },
     {
@@ -6020,7 +6020,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:29:41.866884+00:00",
+      "last_updated": "2026-12-16T04:04:23.247139+00:00",
       "isManual": true
     },
     {
@@ -6044,7 +6044,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:29:46.232293+00:00",
+      "last_updated": "2026-12-16T04:04:27.731246+00:00",
       "isManual": true
     },
     {
@@ -6068,7 +6068,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:29:50.656477+00:00",
+      "last_updated": "2026-12-16T04:04:32.130820+00:00",
       "isManual": true
     },
     {
@@ -6092,7 +6092,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:29:55.067032+00:00",
+      "last_updated": "2026-12-16T04:04:36.500698+00:00",
       "isManual": true
     },
     {
@@ -6116,7 +6116,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:29:59.489290+00:00",
+      "last_updated": "2026-12-16T04:04:40.988312+00:00",
       "isManual": true
     },
     {
@@ -6140,7 +6140,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:30:04.065236+00:00",
+      "last_updated": "2026-12-16T04:04:45.472144+00:00",
       "isManual": true
     },
     {
@@ -6164,7 +6164,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:30:08.471548+00:00",
+      "last_updated": "2026-12-16T04:04:49.929817+00:00",
       "isManual": true
     },
     {
@@ -6188,7 +6188,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:30:12.959436+00:00",
+      "last_updated": "2026-12-16T04:04:54.298677+00:00",
       "isManual": true
     },
     {
@@ -6212,7 +6212,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:30:17.385239+00:00",
+      "last_updated": "2026-12-16T04:04:58.697672+00:00",
       "isManual": true
     },
     {
@@ -6236,7 +6236,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:30:21.886299+00:00",
+      "last_updated": "2026-12-16T04:05:03.130660+00:00",
       "isManual": true
     },
     {
@@ -6260,7 +6260,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:30:27.304224+00:00",
+      "last_updated": "2026-12-16T04:05:08.209688+00:00",
       "isManual": true
     },
     {
@@ -6284,7 +6284,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:30:32.093606+00:00",
+      "last_updated": "2026-12-16T04:05:13.093738+00:00",
       "isManual": true
     },
     {
@@ -6308,7 +6308,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:30:36.630104+00:00",
+      "last_updated": "2026-12-16T04:05:17.504221+00:00",
       "isManual": true
     },
     {
@@ -6332,7 +6332,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:30:41.045074+00:00",
+      "last_updated": "2026-12-16T04:05:21.953800+00:00",
       "isManual": true
     },
     {
@@ -6356,7 +6356,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:30:45.475220+00:00",
+      "last_updated": "2026-12-16T04:05:26.514813+00:00",
       "isManual": true
     },
     {
@@ -6380,7 +6380,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:30:49.981159+00:00",
+      "last_updated": "2026-12-16T04:05:31.042559+00:00",
       "isManual": true
     },
     {
@@ -6404,7 +6404,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:30:54.357806+00:00",
+      "last_updated": "2026-12-16T04:05:35.717701+00:00",
       "isManual": true
     },
     {
@@ -6428,7 +6428,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:30:58.782368+00:00",
+      "last_updated": "2026-12-16T04:05:40.144772+00:00",
       "isManual": true
     },
     {
@@ -6452,7 +6452,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:31:03.489125+00:00",
+      "last_updated": "2026-12-16T04:05:44.907519+00:00",
       "isManual": true
     },
     {
@@ -6476,7 +6476,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:31:07.926631+00:00",
+      "last_updated": "2026-12-16T04:05:49.366395+00:00",
       "isManual": true
     },
     {
@@ -6500,7 +6500,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:31:12.298258+00:00",
+      "last_updated": "2026-12-16T04:05:53.800565+00:00",
       "isManual": true
     },
     {
@@ -6524,7 +6524,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:31:16.758107+00:00",
+      "last_updated": "2026-12-16T04:05:58.265321+00:00",
       "isManual": true
     },
     {
@@ -6548,7 +6548,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:31:21.243609+00:00",
+      "last_updated": "2026-12-16T04:06:02.690070+00:00",
       "isManual": true
     },
     {
@@ -6572,7 +6572,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:31:25.715415+00:00",
+      "last_updated": "2026-12-16T04:06:07.134233+00:00",
       "isManual": true
     },
     {
@@ -6596,7 +6596,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:31:30.181487+00:00",
+      "last_updated": "2026-12-16T04:06:11.495844+00:00",
       "isManual": true
     },
     {
@@ -6620,7 +6620,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:31:34.643063+00:00",
+      "last_updated": "2026-12-16T04:06:15.845180+00:00",
       "isManual": true
     },
     {
@@ -6632,9 +6632,9 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.75,
-      "profit": 4.25,
-      "roi": 169.96,
+      "current_value": 6.73,
+      "profit": 4.23,
+      "roi": 169.06,
       "signal": "Consider",
       "qty_sold_6m": 57,
       "bl_min_price": 2.0,
@@ -6644,7 +6644,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:31:39.719594+00:00",
+      "last_updated": "2026-12-16T04:06:20.971317+00:00",
       "isManual": true
     },
     {
@@ -6656,9 +6656,9 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.75,
-      "profit": 4.25,
-      "roi": 169.96,
+      "current_value": 6.73,
+      "profit": 4.23,
+      "roi": 169.06,
       "signal": "Consider",
       "qty_sold_6m": 57,
       "bl_min_price": 2.0,
@@ -6668,7 +6668,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:31:44.512166+00:00",
+      "last_updated": "2026-12-16T04:06:25.717698+00:00",
       "isManual": true
     },
     {
@@ -6680,9 +6680,9 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.75,
-      "profit": 4.25,
-      "roi": 169.96,
+      "current_value": 6.73,
+      "profit": 4.23,
+      "roi": 169.06,
       "signal": "Consider",
       "qty_sold_6m": 57,
       "bl_min_price": 2.0,
@@ -6692,7 +6692,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:31:49.003724+00:00",
+      "last_updated": "2026-12-16T04:06:30.176146+00:00",
       "isManual": true
     },
     {
@@ -6704,9 +6704,9 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.75,
-      "profit": 4.25,
-      "roi": 169.96,
+      "current_value": 6.73,
+      "profit": 4.23,
+      "roi": 169.06,
       "signal": "Consider",
       "qty_sold_6m": 57,
       "bl_min_price": 2.0,
@@ -6716,7 +6716,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:31:53.433190+00:00",
+      "last_updated": "2026-12-16T04:06:34.561412+00:00",
       "isManual": true
     },
     {
@@ -6728,9 +6728,9 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.75,
-      "profit": 4.25,
-      "roi": 169.96,
+      "current_value": 6.73,
+      "profit": 4.23,
+      "roi": 169.06,
       "signal": "Consider",
       "qty_sold_6m": 57,
       "bl_min_price": 2.0,
@@ -6740,7 +6740,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:31:57.821213+00:00",
+      "last_updated": "2026-12-16T04:06:38.907077+00:00",
       "isManual": true
     },
     {
@@ -6752,9 +6752,9 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.75,
-      "profit": 4.25,
-      "roi": 169.96,
+      "current_value": 6.73,
+      "profit": 4.23,
+      "roi": 169.06,
       "signal": "Consider",
       "qty_sold_6m": 57,
       "bl_min_price": 2.0,
@@ -6764,7 +6764,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:32:02.237509+00:00",
+      "last_updated": "2026-12-16T04:06:43.290440+00:00",
       "isManual": true
     },
     {
@@ -6776,9 +6776,9 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.75,
-      "profit": 4.25,
-      "roi": 169.96,
+      "current_value": 6.73,
+      "profit": 4.23,
+      "roi": 169.06,
       "signal": "Consider",
       "qty_sold_6m": 57,
       "bl_min_price": 2.0,
@@ -6788,7 +6788,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:32:06.667283+00:00",
+      "last_updated": "2026-12-16T04:06:47.756132+00:00",
       "isManual": true
     },
     {
@@ -6800,9 +6800,9 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.75,
-      "profit": 4.25,
-      "roi": 169.96,
+      "current_value": 6.73,
+      "profit": 4.23,
+      "roi": 169.06,
       "signal": "Consider",
       "qty_sold_6m": 57,
       "bl_min_price": 2.0,
@@ -6812,7 +6812,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:32:11.116090+00:00",
+      "last_updated": "2026-12-16T04:06:52.127419+00:00",
       "isManual": true
     },
     {
@@ -6824,9 +6824,9 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.75,
-      "profit": 4.25,
-      "roi": 169.96,
+      "current_value": 6.73,
+      "profit": 4.23,
+      "roi": 169.06,
       "signal": "Consider",
       "qty_sold_6m": 57,
       "bl_min_price": 2.0,
@@ -6836,7 +6836,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:32:15.712074+00:00",
+      "last_updated": "2026-12-16T04:06:56.485572+00:00",
       "isManual": true
     },
     {
@@ -6848,9 +6848,9 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 6.75,
-      "profit": 4.25,
-      "roi": 169.96,
+      "current_value": 6.73,
+      "profit": 4.23,
+      "roi": 169.06,
       "signal": "Consider",
       "qty_sold_6m": 57,
       "bl_min_price": 2.0,
@@ -6860,7 +6860,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:32:20.139784+00:00",
+      "last_updated": "2026-12-16T04:07:00.861092+00:00",
       "isManual": true
     },
     {
@@ -6884,7 +6884,7 @@
       "condition": "new",
       "image_url": "images/30723.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:32:25.602835+00:00",
+      "last_updated": "2026-12-16T04:07:05.971681+00:00",
       "isManual": true
     },
     {
@@ -6908,7 +6908,7 @@
       "condition": "new",
       "image_url": "images/30723.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:32:30.485149+00:00",
+      "last_updated": "2026-12-16T04:07:10.789562+00:00",
       "isManual": true
     },
     {
@@ -6932,7 +6932,7 @@
       "condition": "new",
       "image_url": "images/30659.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:32:35.733767+00:00",
+      "last_updated": "2026-12-16T04:07:15.833651+00:00",
       "isManual": true
     },
     {
@@ -6956,7 +6956,7 @@
       "condition": "new",
       "image_url": "images/30659.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:32:40.486717+00:00",
+      "last_updated": "2026-12-16T04:07:20.745608+00:00",
       "isManual": true
     },
     {
@@ -6980,7 +6980,7 @@
       "condition": "new",
       "image_url": "images/30659.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:32:44.960862+00:00",
+      "last_updated": "2026-12-16T04:07:25.185215+00:00",
       "isManual": true
     },
     {
@@ -7004,7 +7004,7 @@
       "condition": "new",
       "image_url": "images/30659.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:32:49.397987+00:00",
+      "last_updated": "2026-12-16T04:07:29.581599+00:00",
       "isManual": true
     },
     {
@@ -7028,7 +7028,7 @@
       "condition": "new",
       "image_url": "images/30733.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:32:54.932407+00:00",
+      "last_updated": "2026-12-16T04:07:34.628073+00:00",
       "isManual": true
     },
     {
@@ -7052,7 +7052,7 @@
       "condition": "new",
       "image_url": "images/30733.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:32:59.929017+00:00",
+      "last_updated": "2026-12-16T04:07:39.514070+00:00",
       "isManual": true
     },
     {
@@ -7076,7 +7076,7 @@
       "condition": "new",
       "image_url": "images/30699.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:33:04.997866+00:00",
+      "last_updated": "2026-12-16T04:07:44.460045+00:00",
       "isManual": true
     },
     {
@@ -7100,7 +7100,7 @@
       "condition": "new",
       "image_url": "images/30699.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:33:09.877434+00:00",
+      "last_updated": "2026-12-16T04:07:49.318220+00:00",
       "isManual": true
     },
     {
@@ -7124,7 +7124,7 @@
       "condition": "new",
       "image_url": "images/30699.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:33:14.494406+00:00",
+      "last_updated": "2026-12-16T04:07:53.725118+00:00",
       "isManual": true
     },
     {
@@ -7148,7 +7148,7 @@
       "condition": "new",
       "image_url": "images/30699.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:33:18.993891+00:00",
+      "last_updated": "2026-12-16T04:07:58.171843+00:00",
       "isManual": true
     },
     {
@@ -7172,7 +7172,7 @@
       "condition": "new",
       "image_url": "images/30699.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:33:23.611953+00:00",
+      "last_updated": "2026-12-16T04:08:02.598876+00:00",
       "isManual": true
     },
     {
@@ -7196,7 +7196,7 @@
       "condition": "new",
       "image_url": "images/30699.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:33:27.991177+00:00",
+      "last_updated": "2026-12-16T04:08:07.000808+00:00",
       "isManual": true
     },
     {
@@ -7220,7 +7220,7 @@
       "condition": "new",
       "image_url": "images/30699.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:33:32.446938+00:00",
+      "last_updated": "2026-12-16T04:08:11.402340+00:00",
       "isManual": true
     },
     {
@@ -7244,7 +7244,7 @@
       "condition": "new",
       "image_url": "images/30699.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:33:36.847392+00:00",
+      "last_updated": "2026-12-16T04:08:15.807951+00:00",
       "isManual": true
     },
     {
@@ -7256,11 +7256,11 @@
       "cost": 2.5,
       "unit_cost": 2.5,
       "qty_owned": 1,
-      "current_value": 8.22,
-      "profit": 5.72,
-      "roi": 228.77,
+      "current_value": 8.23,
+      "profit": 5.73,
+      "roi": 229.2,
       "signal": "Consider",
-      "qty_sold_6m": 39,
+      "qty_sold_6m": 40,
       "bl_min_price": 4.0,
       "bl_max_price": 21.61,
       "selling_on": "",
@@ -7268,7 +7268,7 @@
       "condition": "new",
       "image_url": "images/30700.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:33:42.354147+00:00",
+      "last_updated": "2026-12-16T04:08:20.827045+00:00",
       "isManual": true
     },
     {
@@ -7292,7 +7292,7 @@
       "condition": "new",
       "image_url": "images/30692.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:33:47.940560+00:00",
+      "last_updated": "2026-12-16T04:08:25.813733+00:00",
       "isManual": true
     },
     {
@@ -7316,7 +7316,7 @@
       "condition": "new",
       "image_url": "images/30692.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:33:52.693009+00:00",
+      "last_updated": "2026-12-16T04:08:30.679398+00:00",
       "isManual": true
     },
     {
@@ -7340,7 +7340,7 @@
       "condition": "new",
       "image_url": "images/30692.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:33:57.124439+00:00",
+      "last_updated": "2026-12-16T04:08:35.144480+00:00",
       "isManual": true
     },
     {
@@ -7364,7 +7364,7 @@
       "condition": "new",
       "image_url": "images/30675.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:34:03.110637+00:00",
+      "last_updated": "2026-12-16T04:08:40.169907+00:00",
       "isManual": true
     },
     {
@@ -7388,7 +7388,7 @@
       "condition": "new",
       "image_url": "images/30675.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:34:08.003485+00:00",
+      "last_updated": "2026-12-16T04:08:44.978007+00:00",
       "isManual": true
     },
     {
@@ -7412,7 +7412,7 @@
       "condition": "new",
       "image_url": "images/30675.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:34:12.549711+00:00",
+      "last_updated": "2026-12-16T04:08:49.397782+00:00",
       "isManual": true
     },
     {
@@ -7436,7 +7436,7 @@
       "condition": "used",
       "image_url": "images/71395.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:34:18.056253+00:00",
+      "last_updated": "2026-12-16T04:08:54.331361+00:00",
       "isManual": true
     },
     {
@@ -7460,7 +7460,7 @@
       "condition": "new",
       "image_url": "images/77248.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:34:23.452599+00:00",
+      "last_updated": "2026-12-16T04:08:59.332539+00:00",
       "isManual": true
     },
     {
@@ -7484,7 +7484,7 @@
       "condition": "new",
       "image_url": "images/75384.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:34:29.007932+00:00",
+      "last_updated": "2026-12-16T04:09:04.475417+00:00",
       "isManual": true
     },
     {
@@ -7508,7 +7508,7 @@
       "condition": "new",
       "image_url": "images/77057.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:34:34.618162+00:00",
+      "last_updated": "2026-12-16T04:09:09.515816+00:00",
       "isManual": true
     },
     {
@@ -7532,7 +7532,7 @@
       "condition": "new",
       "image_url": "images/77057.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:34:39.613726+00:00",
+      "last_updated": "2026-12-16T04:09:14.355858+00:00",
       "isManual": true
     },
     {
@@ -7556,7 +7556,7 @@
       "condition": "new",
       "image_url": "images/77057.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:34:43.995795+00:00",
+      "last_updated": "2026-12-16T04:09:18.711752+00:00",
       "isManual": true
     },
     {
@@ -7580,7 +7580,7 @@
       "condition": "new",
       "image_url": "images/77077.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:34:49.122816+00:00",
+      "last_updated": "2026-12-16T04:09:23.747797+00:00",
       "isManual": true
     },
     {
@@ -7604,7 +7604,7 @@
       "condition": "new",
       "image_url": "images/76785.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:34:54.218947+00:00",
+      "last_updated": "2026-12-16T04:09:28.768496+00:00",
       "isManual": true
     },
     {
@@ -7628,7 +7628,7 @@
       "condition": "new",
       "image_url": "images/76785.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:34:59.087573+00:00",
+      "last_updated": "2026-12-16T04:09:33.583092+00:00",
       "isManual": true
     },
     {
@@ -7652,7 +7652,7 @@
       "condition": "new",
       "image_url": "images/76785.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:35:03.612647+00:00",
+      "last_updated": "2026-12-16T04:09:37.988607+00:00",
       "isManual": true
     },
     {
@@ -7676,7 +7676,7 @@
       "condition": "new",
       "image_url": "images/77056.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:35:08.930653+00:00",
+      "last_updated": "2026-12-16T04:09:43.011531+00:00",
       "isManual": true
     },
     {
@@ -7700,7 +7700,7 @@
       "condition": "new",
       "image_url": "images/77056.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:35:13.791772+00:00",
+      "last_updated": "2026-12-16T04:09:47.729511+00:00",
       "isManual": true
     },
     {
@@ -7724,7 +7724,7 @@
       "condition": "new",
       "image_url": "images/77057.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:35:18.286763+00:00",
+      "last_updated": "2026-12-16T04:09:52.134899+00:00",
       "isManual": true
     },
     {
@@ -7748,7 +7748,7 @@
       "condition": "new",
       "image_url": "images/77057.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:35:22.750987+00:00",
+      "last_updated": "2026-12-16T04:09:56.473514+00:00",
       "isManual": true
     },
     {
@@ -7772,7 +7772,7 @@
       "condition": "new",
       "image_url": "images/75685.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:35:27.911601+00:00",
+      "last_updated": "2026-12-16T04:10:01.518245+00:00",
       "isManual": true
     },
     {
@@ -7796,7 +7796,7 @@
       "condition": "new",
       "image_url": "images/42169.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:35:33.298917+00:00",
+      "last_updated": "2026-12-16T04:10:06.674446+00:00",
       "isManual": true
     },
     {
@@ -7820,7 +7820,7 @@
       "condition": "new",
       "image_url": "images/42169.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:35:38.122402+00:00",
+      "last_updated": "2026-12-16T04:10:11.644007+00:00",
       "isManual": true
     },
     {
@@ -7844,7 +7844,7 @@
       "condition": "new",
       "image_url": "images/42169.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:35:42.540439+00:00",
+      "last_updated": "2026-12-16T04:10:16.080131+00:00",
       "isManual": true
     },
     {
@@ -7868,7 +7868,7 @@
       "condition": "new",
       "image_url": "images/72038.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:35:47.958022+00:00",
+      "last_updated": "2026-12-16T04:10:21.042764+00:00",
       "isManual": true
     },
     {
@@ -7892,7 +7892,7 @@
       "condition": "new",
       "image_url": "images/72038.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:35:52.822302+00:00",
+      "last_updated": "2026-12-16T04:10:25.942817+00:00",
       "isManual": true
     },
     {
@@ -7916,7 +7916,7 @@
       "condition": "new",
       "image_url": "images/76786.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:35:58.247502+00:00",
+      "last_updated": "2026-12-16T04:10:30.895656+00:00",
       "isManual": true
     },
     {
@@ -7940,7 +7940,7 @@
       "condition": "new",
       "image_url": "images/76786.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:36:03.069446+00:00",
+      "last_updated": "2026-12-16T04:10:35.645808+00:00",
       "isManual": true
     },
     {
@@ -7952,11 +7952,11 @@
       "cost": 54.93,
       "unit_cost": 54.93,
       "qty_owned": 1,
-      "current_value": 55.87,
-      "profit": 0.94,
-      "roi": 1.72,
+      "current_value": 56.74,
+      "profit": 1.81,
+      "roi": 3.29,
       "signal": "Hold",
-      "qty_sold_6m": 9,
+      "qty_sold_6m": 10,
       "bl_min_price": 52.0,
       "bl_max_price": 65.98,
       "selling_on": "",
@@ -7964,7 +7964,7 @@
       "condition": "new",
       "image_url": "images/76327.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:36:08.704395+00:00",
+      "last_updated": "2026-12-16T04:10:40.643406+00:00",
       "isManual": true
     },
     {
@@ -7976,11 +7976,11 @@
       "cost": 54.93,
       "unit_cost": 54.93,
       "qty_owned": 1,
-      "current_value": 55.87,
-      "profit": 0.94,
-      "roi": 1.72,
+      "current_value": 56.74,
+      "profit": 1.81,
+      "roi": 3.29,
       "signal": "Hold",
-      "qty_sold_6m": 9,
+      "qty_sold_6m": 10,
       "bl_min_price": 52.0,
       "bl_max_price": 65.98,
       "selling_on": "",
@@ -7988,7 +7988,7 @@
       "condition": "new",
       "image_url": "images/76327.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:36:13.713350+00:00",
+      "last_updated": "2026-12-16T04:10:45.561716+00:00",
       "isManual": true
     },
     {
@@ -8012,7 +8012,7 @@
       "condition": "new",
       "image_url": "images/75414.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:36:18.929935+00:00",
+      "last_updated": "2026-12-16T04:10:50.786562+00:00",
       "isManual": true
     },
     {
@@ -8036,7 +8036,7 @@
       "condition": "used",
       "image_url": "images/60117.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:36:25.587341+00:00",
+      "last_updated": "2026-12-16T04:10:55.779609+00:00",
       "isManual": true
     },
     {
@@ -8060,7 +8060,7 @@
       "condition": "used",
       "image_url": "images/70101.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:36:30.926112+00:00",
+      "last_updated": "2026-12-16T04:11:00.664590+00:00",
       "isManual": true
     },
     {
@@ -8084,7 +8084,7 @@
       "condition": "used",
       "image_url": "images/71202.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:36:36.372718+00:00",
+      "last_updated": "2026-12-16T04:11:05.556389+00:00",
       "isManual": true
     },
     {
@@ -8108,7 +8108,7 @@
       "condition": "used",
       "image_url": "images/71205.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:36:41.626438+00:00",
+      "last_updated": "2026-12-16T04:11:10.481590+00:00",
       "isManual": true
     },
     {
@@ -8132,7 +8132,7 @@
       "condition": "used",
       "image_url": "images/71206.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:36:47.018612+00:00",
+      "last_updated": "2026-12-16T04:11:15.463947+00:00",
       "isManual": true
     },
     {
@@ -8156,7 +8156,7 @@
       "condition": "used",
       "image_url": "images/71212.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:36:52.175138+00:00",
+      "last_updated": "2026-12-16T04:11:20.467218+00:00",
       "isManual": true
     },
     {
@@ -8180,7 +8180,7 @@
       "condition": "used",
       "image_url": "images/71221.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:36:58.885046+00:00",
+      "last_updated": "2026-12-16T04:11:25.485799+00:00",
       "isManual": true
     },
     {
@@ -8204,7 +8204,7 @@
       "condition": "used",
       "image_url": "images/71231.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:37:04.174419+00:00",
+      "last_updated": "2026-12-16T04:11:30.616082+00:00",
       "isManual": true
     },
     {
@@ -8228,7 +8228,7 @@
       "condition": "used",
       "image_url": "images/75036.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:37:09.629978+00:00",
+      "last_updated": "2026-12-16T04:11:35.513323+00:00",
       "isManual": true
     },
     {
@@ -8252,7 +8252,7 @@
       "condition": "used",
       "image_url": "images/75208.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:37:15.092217+00:00",
+      "last_updated": "2026-12-16T04:11:40.499645+00:00",
       "isManual": true
     },
     {
@@ -8276,7 +8276,7 @@
       "condition": "used",
       "image_url": "images/75321.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:37:17.896959+00:00",
+      "last_updated": "2026-12-16T04:11:43.217435+00:00",
       "isManual": true
     },
     {
@@ -8300,7 +8300,7 @@
       "condition": "used",
       "image_url": "images/76141.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:37:24.001314+00:00",
+      "last_updated": "2026-12-16T04:11:48.424854+00:00",
       "isManual": true
     },
     {
@@ -8324,7 +8324,7 @@
       "condition": "used",
       "image_url": "images/76382.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:37:26.786210+00:00",
+      "last_updated": "2026-12-16T04:11:51.169113+00:00",
       "isManual": true
     },
     {
@@ -8348,7 +8348,7 @@
       "condition": "used",
       "image_url": "images/76908.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:37:32.539788+00:00",
+      "last_updated": "2026-12-16T04:11:56.047211+00:00",
       "isManual": true
     },
     {
@@ -8372,7 +8372,7 @@
       "condition": "used",
       "image_url": "images/30343.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:37:38.117124+00:00",
+      "last_updated": "2026-12-16T04:12:01.057824+00:00",
       "isManual": true
     },
     {
@@ -8396,7 +8396,7 @@
       "condition": "used",
       "image_url": "images/40468.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:37:43.631846+00:00",
+      "last_updated": "2026-12-16T04:12:06.072968+00:00",
       "isManual": true
     },
     {
@@ -8408,19 +8408,19 @@
       "cost": 0.0,
       "unit_cost": 0.0,
       "qty_owned": 1,
-      "current_value": 15.91,
-      "profit": 15.91,
+      "current_value": 15.97,
+      "profit": 15.97,
       "roi": 0.0,
       "signal": "Hold",
       "qty_sold_6m": 0,
-      "bl_min_price": 9.68,
-      "bl_max_price": 32.64,
+      "bl_min_price": 9.73,
+      "bl_max_price": 32.8,
       "selling_on": "",
       "notes": "",
       "condition": "used",
       "image_url": "images/41060.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:37:49.892212+00:00",
+      "last_updated": "2026-12-16T04:12:11.278624+00:00",
       "isManual": true
     },
     {
@@ -8444,7 +8444,7 @@
       "condition": "used",
       "image_url": "https://img.bricklink.com/ItemImage/SN/0/71069-1.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:37:54.203431+00:00",
+      "last_updated": "2026-12-16T04:12:15.649746+00:00",
       "isManual": true
     },
     {
@@ -8468,7 +8468,7 @@
       "condition": "used",
       "image_url": "images/42117.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:37:59.411136+00:00",
+      "last_updated": "2026-12-16T04:12:20.657377+00:00",
       "isManual": true
     },
     {
@@ -8492,7 +8492,7 @@
       "condition": "used",
       "image_url": "images/42132.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:38:05.011178+00:00",
+      "last_updated": "2026-12-16T04:12:25.700617+00:00",
       "isManual": true
     },
     {
@@ -8504,19 +8504,19 @@
       "cost": 0.0,
       "unit_cost": 0.0,
       "qty_owned": 1,
-      "current_value": 17.38,
-      "profit": 17.38,
+      "current_value": 17.46,
+      "profit": 17.46,
       "roi": 0.0,
       "signal": "Hold",
       "qty_sold_6m": 0,
-      "bl_min_price": 12.9,
-      "bl_max_price": 28.7,
+      "bl_min_price": 12.96,
+      "bl_max_price": 28.84,
       "selling_on": "",
       "notes": "",
       "condition": "used",
       "image_url": "images/43200.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:38:11.002148+00:00",
+      "last_updated": "2026-12-16T04:12:30.949876+00:00",
       "isManual": true
     },
     {
@@ -8540,7 +8540,7 @@
       "condition": "used",
       "image_url": "images/60283.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:38:16.627451+00:00",
+      "last_updated": "2026-12-16T04:12:35.998705+00:00",
       "isManual": true
     },
     {
@@ -8564,7 +8564,7 @@
       "condition": "used",
       "image_url": "images/60285.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:38:21.977047+00:00",
+      "last_updated": "2026-12-16T04:12:41.030511+00:00",
       "isManual": true
     },
     {
@@ -8588,7 +8588,7 @@
       "condition": "used",
       "image_url": "images/60312.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:38:27.552321+00:00",
+      "last_updated": "2026-12-16T04:12:46.167329+00:00",
       "isManual": true
     },
     {
@@ -8612,7 +8612,7 @@
       "condition": "used",
       "image_url": "images/6493.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:38:33.119605+00:00",
+      "last_updated": "2026-12-16T04:12:51.035666+00:00",
       "isManual": true
     },
     {
@@ -8636,7 +8636,7 @@
       "condition": "used",
       "image_url": "images/7931.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:38:38.256345+00:00",
+      "last_updated": "2026-12-16T04:12:55.890489+00:00",
       "isManual": true
     },
     {
@@ -8660,7 +8660,7 @@
       "condition": "used",
       "image_url": "images/10669.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:38:43.972435+00:00",
+      "last_updated": "2026-12-16T04:13:00.968165+00:00",
       "isManual": true
     },
     {
@@ -8684,7 +8684,7 @@
       "condition": "used",
       "image_url": "images/10675.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:38:49.298614+00:00",
+      "last_updated": "2026-12-16T04:13:05.901301+00:00",
       "isManual": true
     },
     {
@@ -8708,7 +8708,7 @@
       "condition": "used",
       "image_url": "images/10687.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:38:54.827928+00:00",
+      "last_updated": "2026-12-16T04:13:10.847139+00:00",
       "isManual": true
     },
     {
@@ -8732,7 +8732,7 @@
       "condition": "used",
       "image_url": "images/31066.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:38:59.996794+00:00",
+      "last_updated": "2026-12-16T04:13:15.755541+00:00",
       "isManual": true
     },
     {
@@ -8756,7 +8756,7 @@
       "condition": "used",
       "image_url": "images/60121.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:39:05.766463+00:00",
+      "last_updated": "2026-12-16T04:13:20.718603+00:00",
       "isManual": true
     },
     {
@@ -8780,7 +8780,7 @@
       "condition": "used",
       "image_url": "images/70007.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:39:11.021553+00:00",
+      "last_updated": "2026-12-16T04:13:25.700653+00:00",
       "isManual": true
     },
     {
@@ -8792,11 +8792,11 @@
       "cost": 0.0,
       "unit_cost": 0.0,
       "qty_owned": 1,
-      "current_value": 124.62,
-      "profit": 124.62,
+      "current_value": 126.43,
+      "profit": 126.43,
       "roi": 0.0,
       "signal": "Hold",
-      "qty_sold_6m": 8,
+      "qty_sold_6m": 7,
       "bl_min_price": 94.88,
       "bl_max_price": 170.03,
       "selling_on": "",
@@ -8804,7 +8804,7 @@
       "condition": "used",
       "image_url": "images/75103.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:39:16.168401+00:00",
+      "last_updated": "2026-12-16T04:13:30.603528+00:00",
       "isManual": true
     },
     {
@@ -8828,7 +8828,7 @@
       "condition": "used",
       "image_url": "images/75235.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:39:21.390862+00:00",
+      "last_updated": "2026-12-16T04:13:35.654717+00:00",
       "isManual": true
     },
     {
@@ -8852,7 +8852,7 @@
       "condition": "used",
       "image_url": "images/76014.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:39:26.802146+00:00",
+      "last_updated": "2026-12-16T04:13:40.637152+00:00",
       "isManual": true
     },
     {
@@ -8876,7 +8876,7 @@
       "condition": "used",
       "image_url": "images/76100.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:39:32.403285+00:00",
+      "last_updated": "2026-12-16T04:13:45.533619+00:00",
       "isManual": true
     },
     {
@@ -8900,7 +8900,7 @@
       "condition": "used",
       "image_url": "images/76146.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:39:38.169723+00:00",
+      "last_updated": "2026-12-16T04:13:50.962322+00:00",
       "isManual": true
     },
     {
@@ -8912,11 +8912,11 @@
       "cost": 75.0,
       "unit_cost": 75.0,
       "qty_owned": 1,
-      "current_value": 108.86,
-      "profit": 33.86,
-      "roi": 45.14,
+      "current_value": 108.64,
+      "profit": 33.64,
+      "roi": 44.85,
       "signal": "Strong Sell",
-      "qty_sold_6m": 15,
+      "qty_sold_6m": 14,
       "bl_min_price": 88.87,
       "bl_max_price": 127.29,
       "selling_on": "",
@@ -8924,7 +8924,7 @@
       "condition": "used",
       "image_url": "images/75336.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:39:43.398260+00:00",
+      "last_updated": "2026-12-16T04:13:55.890202+00:00",
       "isManual": true
     },
     {
@@ -8948,7 +8948,7 @@
       "condition": "used",
       "image_url": "images/6210.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:39:48.706116+00:00",
+      "last_updated": "2026-12-16T04:14:00.921148+00:00",
       "isManual": true
     },
     {
@@ -8972,7 +8972,7 @@
       "condition": "used",
       "image_url": "images/7630.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:39:53.790186+00:00",
+      "last_updated": "2026-12-16T04:14:05.919933+00:00",
       "isManual": true
     },
     {
@@ -8996,7 +8996,7 @@
       "condition": "used",
       "image_url": "images/41062.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:39:59.002053+00:00",
+      "last_updated": "2026-12-16T04:14:11.256905+00:00",
       "isManual": true
     },
     {
@@ -9020,7 +9020,7 @@
       "condition": "used",
       "image_url": "https://img.bricklink.com/ItemImage/SN/0/41776-1.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:40:03.334558+00:00",
+      "last_updated": "2026-12-16T04:14:15.284808+00:00",
       "isManual": true
     },
     {
@@ -9044,7 +9044,7 @@
       "condition": "used",
       "image_url": "images/42027.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:40:09.288413+00:00",
+      "last_updated": "2026-12-16T04:14:20.313452+00:00",
       "isManual": true
     },
     {
@@ -9068,7 +9068,7 @@
       "condition": "used",
       "image_url": "images/60027.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:40:14.573989+00:00",
+      "last_updated": "2026-12-16T04:14:25.208622+00:00",
       "isManual": true
     },
     {
@@ -9092,7 +9092,7 @@
       "condition": "used",
       "image_url": "images/60093.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:40:19.688866+00:00",
+      "last_updated": "2026-12-16T04:14:30.183238+00:00",
       "isManual": true
     },
     {
@@ -9116,7 +9116,7 @@
       "condition": "used",
       "image_url": "images/70114.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:40:24.750341+00:00",
+      "last_updated": "2026-12-16T04:14:35.015654+00:00",
       "isManual": true
     },
     {
@@ -9140,7 +9140,7 @@
       "condition": "used",
       "image_url": "images/70500.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:40:29.846745+00:00",
+      "last_updated": "2026-12-16T04:14:39.897391+00:00",
       "isManual": true
     },
     {
@@ -9164,7 +9164,7 @@
       "condition": "used",
       "image_url": "images/70801.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:40:35.176595+00:00",
+      "last_updated": "2026-12-16T04:14:45.201877+00:00",
       "isManual": true
     },
     {
@@ -9188,7 +9188,7 @@
       "condition": "used",
       "image_url": "images/71228.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:40:40.737327+00:00",
+      "last_updated": "2026-12-16T04:14:51.247854+00:00",
       "isManual": true
     },
     {
@@ -9212,7 +9212,7 @@
       "condition": "used",
       "image_url": "images/75877.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:40:46.002560+00:00",
+      "last_updated": "2026-12-16T04:14:56.121391+00:00",
       "isManual": true
     },
     {
@@ -9236,7 +9236,7 @@
       "condition": "used",
       "image_url": "images/75881.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:40:51.192633+00:00",
+      "last_updated": "2026-12-16T04:15:01.070246+00:00",
       "isManual": true
     },
     {
@@ -9260,7 +9260,7 @@
       "condition": "used",
       "image_url": "images/75888.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:40:56.305514+00:00",
+      "last_updated": "2026-12-16T04:15:06.073036+00:00",
       "isManual": true
     },
     {
@@ -9272,11 +9272,11 @@
       "cost": 0.0,
       "unit_cost": 0.0,
       "qty_owned": 1,
-      "current_value": 177.19,
-      "profit": 177.19,
+      "current_value": 172.54,
+      "profit": 172.54,
       "roi": 0.0,
       "signal": "Hold",
-      "qty_sold_6m": 7,
+      "qty_sold_6m": 8,
       "bl_min_price": 140.0,
       "bl_max_price": 214.03,
       "selling_on": "",
@@ -9284,7 +9284,7 @@
       "condition": "used",
       "image_url": "images/41176.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:41:01.424817+00:00",
+      "last_updated": "2026-12-16T04:15:11.001368+00:00",
       "isManual": true
     },
     {
@@ -9296,11 +9296,11 @@
       "cost": 5.5,
       "unit_cost": 5.5,
       "qty_owned": 1,
-      "current_value": 8.48,
-      "profit": 2.98,
-      "roi": 54.27,
+      "current_value": 8.49,
+      "profit": 2.99,
+      "roi": 54.29,
       "signal": "Consider",
-      "qty_sold_6m": 102,
+      "qty_sold_6m": 101,
       "bl_min_price": 5.44,
       "bl_max_price": 14.46,
       "selling_on": "",
@@ -9308,7 +9308,7 @@
       "condition": "new",
       "image_url": "images/30726.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:41:06.798771+00:00",
+      "last_updated": "2026-12-16T04:15:16.143918+00:00",
       "isManual": true
     },
     {
@@ -9320,11 +9320,11 @@
       "cost": 5.5,
       "unit_cost": 5.5,
       "qty_owned": 1,
-      "current_value": 8.48,
-      "profit": 2.98,
-      "roi": 54.27,
+      "current_value": 8.49,
+      "profit": 2.99,
+      "roi": 54.29,
       "signal": "Consider",
-      "qty_sold_6m": 102,
+      "qty_sold_6m": 101,
       "bl_min_price": 5.44,
       "bl_max_price": 14.46,
       "selling_on": "",
@@ -9332,7 +9332,7 @@
       "condition": "new",
       "image_url": "images/30726.png",
       "ad_copy": "",
-      "last_updated": "2026-12-15T05:41:11.696803+00:00",
+      "last_updated": "2026-12-16T04:15:21.006583+00:00",
       "isManual": true
     }
   ]
