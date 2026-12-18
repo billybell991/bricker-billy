@@ -31,12 +31,80 @@ const COLOR_GROUPS = {
   Greens: shades(/green|lime|olive/i),
   "Black/White/Lt Grey/Clear": (n) => n === "Trans-Clear" || shades(/^(black|white)$|^light .*gr[ae]y/i)(n),
   "Yellow/Red/Orange": shades(new RegExp(`${YELLOW.source}|${RED.source}|${ORANGE.source}`, "i")),
+  "Red/Blue": shades(new RegExp(`${RED.source}|blue|azure`, "i")),
+  "Black/White/Greys": shades(/^(white|black)$|gr[ae]y/i),
+  "White/Black/Greys": shades(/^(white|black)$|gr[ae]y/i),
+  "Greys/White/Black/Tans": shades(new RegExp(`^(white|black)$|gr[ae]y|(^|\\s)tan$`, "i")),
+  "Yellow/Misc.": shades(YELLOW),
+  Red: shades(RED),
+  Black: shades(/^black$/i),
 };
 
 // A drawer: the part numbers it holds, and (for color-sorted parts) its sticker. A "Misc." sticker takes any color
 // the part's other drawers don't.
 const colored = (parts, stickers, cabinet = CABINET_TL) => ({ parts, stickers, cabinet });
 const single = (parts, label, cabinet = CABINET_TL) => ({ parts, label, cabinet });
+
+const CABINET_BL = "Parts cabinet (bottom left)";
+
+function bottomLeft() {
+  const c = (parts, stickers) => colored(parts, stickers, CABINET_BL);
+  const s = (parts, label) => single(parts, label, CABINET_BL);
+  return [
+    c(["3010"], ["Greens", "Red/Blue", "Black/White/Greys", "Yellow/Misc."]),
+    c(["3009"], ["Red/Blue", "Misc."]),
+    c(["2357"], ["White/Black/Greys", "Misc."]),
+    c(["3623"], ["Black/White/Greys", "Misc."]),
+    c(["4477"], ["Black/White/Greys", "Misc."]),
+    c(["3034"], ["Greys/White/Black/Tans", "Red", "Misc."]),
+    c(["6157", "11002"], ["Black", "Misc."]),
+    s(["30137"], "Brick 1x4 log (palisade)"),
+    s(["3008"], "Brick 1x8"),
+    s(["3007"], "Brick 2x8"),
+    s(["3006"], "Brick 2x10"),
+    s(["3245"], "Brick 1x2x2"),
+    s(["6111"], "Brick 1x10"),
+    s(["6112"], "Brick 1x12"),
+    s(["2465"], "Brick 1x16"),
+    s(["2453"], "Brick 1x1x5"),
+    s(["2454"], "Brick 1x2x5"),
+    s(["30145"], "Brick 2x2x3"),
+    s(["85984"], "Cheese slope 30° 1x2"),
+    s(["32028"], "Door rail plate 1x2"),
+    s(["15573", "3794"], "Jumper 1x2"),
+    s(["61409"], "Cheese grater slope 18° 2x1"),
+    s(["92593", "41740"], "Plate 1x4 with 2 studs"),
+    s(["3460"], "Plate 1x8"),
+    s(["60479"], "Plate 1x12"),
+    s(["87580"], "Jumper 2x2"),
+    s(["3176"], "Plate 3x2 round with hole"),
+    s(["3832"], "Plate 2x10"),
+    s(["2445"], "Plate 2x12"),
+    s(["91988"], "Plate 2x14"),
+    s(["2420"], "Corner plate 2x2"),
+    s(["2639"], "Corner plate 4x4"),
+    s(["32123", "4265c"], "Bush 1/2 smooth"),
+    s(["3713", "6590"], "Bush"),
+    s(["18654", "62462", "75535", "59443", "6538"], "Pin / axle connectors"),
+    s(["6536", "42003"], "Axle & pin, 2L / 3L"),
+    s(["60483", "32184"], "Liftarm 1x2 with axle / 3L axle & center pin"),
+    s(["32056", "32249", "32250"], "Thin liftarm 3x3 L / D, 3x5 D"),
+    s(["69819", "41678", "62907", "93571", "32174"], "Split axle / socket"),
+    s(["32015", "32014", "10288"], "Angled connectors #5, #6, triple"),
+    s(["32140", "32526"], "L-shape liftarm 2x4, 3x5"),
+    s(["3647", "32270", "6589"], "Gears 8t, 12t"),
+    s(["41677", "6632", "32449"], "Thin liftarm 1x2, 1x3, 1x4"),
+    s(["43857", "32523", "32316"], "Liftarm 1x2, 1x3, 1x5"),
+    s(["4488", "10313", "4600"], "Plate 2x2 with small pins"),
+    s(["32530"], "Plate 1x2, 2 hole top"),
+    s(["32039", "42135", "6553"], "Axle connector / pole reverser handle"),
+    s(["32524"], "Liftarm 1x7"),
+    s(["40490"], "Liftarm 1x9"),
+    s(["2926", "30157"], "Plate with small pins 1x4, 2x4"),
+    s(["32013", "32034", "32016", "32192"], "Angled connectors #1-#4"),
+    s(["32525", "41239", "32278"], "Liftarm 1x11, 1x13, 1x15"),
+  ];
+}
 
 const DRAWERS = [
   colored(["4073"], ["Metallic", "White/Greys/Black", "Red/Clear", "Misc. Clear", "Misc."]),
@@ -80,6 +148,9 @@ const DRAWERS = [
   single(["4162"], "Tile 1x8", CABINET_TR),
   single(["3068"], "Tile 2x2", CABINET_TR),
   single(["11203"], "Tile 2x2 inverted", CABINET_TR),
+
+  // Parts cabinet (bottom left): bricks, plates and Technic, read from close-up photos.
+  ...bottomLeft(),
 ];
 
 const BIG_BIN_PARTS = ["3001", "3002", "3003", "3004", "3020", "3021", "3022", "3710", "3795"];
@@ -99,6 +170,6 @@ export function drawerFor(itemNo, color) {
   const partNo = drawer.parts[0];
   if (drawer.label) return { zone: "cabinets", spot: `${drawer.cabinet} · ${partNo} ${drawer.label}` };
   const name = String(color || "");
-  const sticker = drawer.stickers.find((s) => COLOR_GROUPS[s]?.(name)) || (drawer.stickers.includes("Misc.") ? "Misc." : null);
+  const sticker = drawer.stickers.find((s) => COLOR_GROUPS[s]?.(name)) || drawer.stickers.find((s) => s === "Misc.") || drawer.stickers.find((s) => /misc/i.test(s) && !/clear/i.test(s)) || null;
   return { zone: "cabinets", spot: `${drawer.cabinet} · ${partNo}${sticker ? ` ${sticker}` : ""}` };
 }
