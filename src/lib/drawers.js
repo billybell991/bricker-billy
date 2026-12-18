@@ -57,6 +57,11 @@ function bottomRight() {
   const s = (parts, label) => single(parts, label, CABINET_BR);
   return [
     c(["3941"], ["White/Brown", "Misc."]),
+    c(["4032"], ["White/Black/Greys", "Misc."]),
+    s(["4740"], "Dish 2x2"),
+    s(["92947"], "Round 2x2 with grille"),
+    s(["553", "30367"], "Dome 2x2"),
+    s(["3942"], "Cone 2x2x2"),
     c(["3039"], ["White/Black", "Greys", "Blues", "Misc."]),
     c(["3298"], ["White/Greys/Black", "Red", "Misc."]),
     c(["3037"], ["Black", "Misc."]),
