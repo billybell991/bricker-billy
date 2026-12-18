@@ -51,6 +51,42 @@ const single = (parts, label, cabinet = CABINET_TL) => ({ parts, label, cabinet 
 
 const CABINET_BL = "Parts cabinet (bottom left)";
 const CABINET_BR = "Parts cabinet (bottom right)";
+const CABINET_BLUE = "Blue cabinet (on the white shelf)";
+
+function blueCabinet() {
+  const s = (parts, label) => single(parts, label, CABINET_BLUE);
+  return [
+    s(["64567", "577"], "Lightsaber handle"),
+    s(["48729"], "Bar with clip"),
+    s(["4599"], "Tap 1x1"),
+    s(["93609", "93061"], "Skeleton arm, bent"),
+    s(["59230"], "Droid arm, straight"),
+    s(["30377"], "Droid arm, bent"),
+    s(["30153"], "Diamond with stick"),
+    s(["92691", "93160"], "Bone"),
+    s(["57899"], "Blaster, long"),
+    s(["92738"], "Blaster, small"),
+    s(["58247"], "Blaster, short"),
+    s(["13564"], "Horn, cattle"),
+    s(["11089"], "Large claw, flexible 4L"),
+    s(["87747"], "Barb, medium"),
+    s(["53451"], "Barb, small"),
+    s(["11212"], "Wedge plate 3x3 corner"),
+    s(["88646", "17836"], "Plate 3x4 with studs center"),
+    s(["30357"], "Corner plate 3x3"),
+    s(["51739"], "Wedge plate 2x4"),
+    s(["26601", "2450", "30503"], "Corner plates 2x2, 3x3, 4x4"),
+    s(["48183", "4859", "43719"], "Wedges 72° 3x4 / 76° 4x4"),
+    s(["30565"], "Corner plate 4x4"),
+    s(["43723", "43722"], "Wedge plates 3x2 L/R (bin)"),
+    s(["41770", "41769"], "Wedge plates 4x2 L/R (bin)"),
+    s(["2419", "32059"], "Wedge plates 3x6 / 4x6 (bin)"),
+    s(["6179", "6180"], "Plates with studs edge 4x4 / 4x6 (bin)"),
+    s(["3032"], "Plate 4x6 (bin)"),
+    s(["54384", "54383"], "Wedge plates 6x3 L/R (bin)"),
+    s(["3031"], "Plate 4x4 (bin)"),
+  ];
+}
 
 function bottomRight() {
   const c = (parts, stickers) => colored(parts, stickers, CABINET_BR);
@@ -215,6 +251,9 @@ const DRAWERS = [
 
   // Parts cabinet (bottom right): slopes, curves, wedges, cones and dishes.
   ...bottomRight(),
+
+  // Blue Mastercraft cabinet: specialty parts, wedges and corner plates.
+  ...blueCabinet(),
 ];
 
 const BIG_BIN_PARTS = ["3001", "3002", "3003", "3004", "3020", "3021", "3022", "3710", "3795"];
