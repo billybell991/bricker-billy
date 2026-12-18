@@ -36,6 +36,9 @@ const COLOR_GROUPS = {
   "White/Black/Greys": shades(/^(white|black)$|gr[ae]y/i),
   "Greys/White/Black/Tans": shades(new RegExp(`^(white|black)$|gr[ae]y|(^|\\s)tan$`, "i")),
   "Yellow/Misc.": shades(YELLOW),
+  "White/Brown": shades(/^white$|brown|(^|\s)tan$|nougat/i),
+  "White/Black": shades(/^(white|black)$/i),
+  "Black/Greys": shades(/^black$|gr[ae]y/i),
   Red: shades(RED),
   Greys: shades(/gr[ae]y/i),
   Black: shades(/^black$/i),
@@ -47,6 +50,58 @@ const colored = (parts, stickers, cabinet = CABINET_TL) => ({ parts, stickers, c
 const single = (parts, label, cabinet = CABINET_TL) => ({ parts, label, cabinet });
 
 const CABINET_BL = "Parts cabinet (bottom left)";
+const CABINET_BR = "Parts cabinet (bottom right)";
+
+function bottomRight() {
+  const c = (parts, stickers) => colored(parts, stickers, CABINET_BR);
+  const s = (parts, label) => single(parts, label, CABINET_BR);
+  return [
+    c(["3941"], ["White/Brown", "Misc."]),
+    c(["3039"], ["White/Black", "Greys", "Blues", "Misc."]),
+    c(["3298"], ["White/Greys/Black", "Red", "Misc."]),
+    c(["3037"], ["Black", "Misc."]),
+    c(["3040"], ["Black/Greys", "Misc."]),
+    c(["3747"], ["Black", "Misc."]),
+    s(["2654"], "Round 2x2 (boat stud)"),
+    s(["4150", "14769"], "Round tile 2x2"),
+    s(["43898"], "Dish 3x3"),
+    s(["3960"], "Dish 4x4"),
+    s(["44375"], "Dish 6x6 (light grey)"),
+    s(["4285"], "Dish 6x6 radar"),
+    s(["4286", "60477"], "Slope 33° 3x1 / 18° 4x1"),
+    s(["4445"], "Slope 45° 2x8"),
+    s(["15535"], "Round 2x2 with hole"),
+    s(["6233", "3943", "4742"], "Cones 3x3x2, 4x4x2, hollow"),
+    s(["60474"], "Round 4x4"),
+    s(["87081", "6222"], "Round 4x4 with hole / pins"),
+    s(["3038"], "Slope 45° 2x3"),
+    s(["30363"], "Slope 18° 4x2"),
+    s(["11477"], "Curved 2x1"),
+    s(["6081"], "Curved 4x2x1 1/3"),
+    s(["3665"], "Inverted slope 45° 2x1"),
+    s(["15571", "3048"], "Triple slope 45° 2x1"),
+    s(["3300", "3299", "3041"], "Double slopes 33° / 45°"),
+    s(["47457"], "Curved end 2x2x2/3"),
+    s(["30602", "44675"], "Curved 2x2 lip / sides recessed"),
+    s(["15068"], "Curved 2x2"),
+    s(["93606"], "Curved 4x2"),
+    s(["4287"], "Inverted slope 33° 3x1"),
+    s(["3676"], "Inverted slope corner 45° 2x2"),
+    s(["6215", "44126"], "Curved 2x3 / 6x2"),
+    s(["92946", "30165"], "Cutout 45° 2x1 / curved 2x2"),
+    s(["6005"], "Curved 1x3x2"),
+    s(["50950"], "Curved 3x1"),
+    s(["61678"], "Curved 4x1"),
+    s(["60481", "4460", "2449"], "Slopes 65° 2x1x2, 75° 2x1x3, inverted 75°"),
+    s(["3678"], "Slope 65° 2x2x2"),
+    s(["6091"], "Curved 1x2x1 1/3"),
+    s(["93273"], "Curved 4x1 double"),
+    s(["42023"], "Curved inverted 6x1"),
+    s(["43713"], "Wedge curve inverted 6x4"),
+    s(["3684"], "Slope 75° 2x2x3"),
+    s(["6565", "6564", "41768", "41767"], "Wedges 3x2 and 4x2, left / right"),
+  ];
+}
 
 function bottomLeft() {
   const c = (parts, stickers) => colored(parts, stickers, CABINET_BL);
@@ -152,6 +207,9 @@ const DRAWERS = [
 
   // Parts cabinet (bottom left): bricks, plates and Technic, read from close-up photos.
   ...bottomLeft(),
+
+  // Parts cabinet (bottom right): slopes, curves, wedges, cones and dishes.
+  ...bottomRight(),
 ];
 
 const BIG_BIN_PARTS = ["3001", "3002", "3003", "3004", "3020", "3021", "3022", "3710", "3795"];

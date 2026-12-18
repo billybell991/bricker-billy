@@ -66,6 +66,13 @@ describe("where an item is kept", () => {
     expect(at("3832", "Red")).toBe("Parts cabinet (bottom left) · 3832 Misc.");
     expect(at("4265c", "Light Gray")).toBe("Parts cabinet (bottom left) · 32123 Bush 1/2 smooth");
     expect(at("61409", "Yellow")).toBe("Parts cabinet (bottom left) · 61409 Cheese grater slope 18° 2x1");
+    expect(at("3039", "Light Bluish Gray")).toBe("Parts cabinet (bottom right) · 3039 Greys");
+    expect(at("3039", "Dark Blue")).toBe("Parts cabinet (bottom right) · 3039 Blues");
+    expect(at("3039", "Yellow")).toBe("Parts cabinet (bottom right) · 3039 Misc.");
+    expect(at("3298", "Red")).toBe("Parts cabinet (bottom right) · 3298 Red");
+    expect(at("3941", "Tan")).toBe("Parts cabinet (bottom right) · 3941 White/Brown");
+    expect(at("6565", "Black")).toBe("Parts cabinet (bottom right) · 6565 Wedges 3x2 and 4x2, left / right");
+    expect(at("11477", "Black")).toBe("Parts cabinet (bottom right) · 11477 Curved 2x1");
     expect(locate(part({ item_no: "3004pr0001" })).source).toBe("unmapped");
     expect(locate(part({ item_no: "3005", remarks: "Weapons" })).zone).toBe("craft");
   });
