@@ -14,7 +14,7 @@ export const ZONES = [
   { id: "setparts", name: "Desk · lower drawers (set-parts bags)" },
   { id: "cabinets", name: "Part bins & drawer cabinets" },
   { id: "craft", name: "Craft-box shelf" },
-  { id: "cart", name: "Roller cart" },
+  { id: "cart", name: "White wheelie shelf" },
   { id: "sealed", name: "Sealed sets (bookcases)" },
   { id: "usedsets", name: "Used sets (black fabric bins)" },
   { id: "other", name: "Other (see note)" },
@@ -78,6 +78,11 @@ const BOOKCASES = [
 
 export const setBase = (itemNo) => String(itemNo || "").replace(/-\d+$/, "");
 
+// White wheelie shelf: drawer 1 holds complete collectible minifigs for sale, drawer 2 incomplete ones to finish, drawers 3-5
+// sealed polybags in set-number order. Drawer 3 is up to 30691, drawer 4 is 30692-30726, drawer 5 is 30727 and up.
+const CMF_FOR_SALE = "drawer 1 (complete CMFs)";
+const polybagDrawer = (n) => (n <= 30691 ? "drawer 3 (polybags up to 30691)" : n <= 30726 ? "drawer 4 (polybags 30692-30726)" : "drawer 5 (polybags 30727+)");
+
 const unmapped = (zone, spot, note) => ({ zone, spot, source: "unmapped", ...(note ? { note } : {}) });
 
 function setLocation(item, ctx, remark) {
@@ -86,7 +91,7 @@ function setLocation(item, ctx, remark) {
     if (/^hp minifigs$/i.test(remark)) return { zone: "minifigs", spot: "HP", source: "remark" };
     return { zone: "usedsets", spot: `bag ${base}`, source: "rule" };
   }
-  if (/^30\d{3}$/.test(base)) return { zone: "cart", spot: "drawers C/D (polybags)", source: "rule" };
+  if (/^30\d{3}$/.test(base)) return { zone: "cart", spot: polybagDrawer(Number(base)), source: "rule" };
   const theme = ctx?.themes?.[base] || "";
   const case_ = BOOKCASES.find(([re]) => re.test(theme));
   return { zone: "sealed", spot: case_ ? `${case_[1]} · ${theme}` : theme || "theme unknown", source: "rule" };
@@ -97,14 +102,14 @@ export function locate(item, ctx = {}) {
   const key = remark.toLowerCase();
 
   if (item.type === "SET") {
-    if (/^col/i.test(item.item_no)) return { zone: "cart", spot: "drawer B (collectible minifigs)", source: "rule" };
+    if (/^col/i.test(item.item_no)) return { zone: "cart", spot: CMF_FOR_SALE, source: "rule" };
     if (remark && !/^(new sets|sets for sale|hp minifigs)$/i.test(remark)) return { zone: "other", spot: remark, source: "remark", note: remark };
     return setLocation(item, ctx, remark);
   }
 
   if (item.type === "MINIFIG") {
     const prefix = (String(item.item_no).match(/^[a-z]+/i)?.[0] || "").toLowerCase();
-    if (prefix.startsWith("col")) return { zone: "cart", spot: "drawer B (collectible minifigs)", source: "rule" };
+    if (prefix.startsWith("col")) return { zone: "cart", spot: CMF_FOR_SALE, source: "rule" };
     return { zone: "minifigs", spot: prefix.toUpperCase(), source: remark ? "remark" : "rule" };
   }
 

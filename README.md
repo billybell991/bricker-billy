@@ -213,7 +213,7 @@ The **Orders** button (header) lists your unshipped BrickLink orders, Pending th
 cached two minutes; the buyer's email and address are never sent to the browser). Two views:
 
 - **Picklist**: every item on the chosen orders, totalled across orders, grouped by place in the lego room in the order you walk
-  it (desk, bins/cabinets, craft boxes, roller cart, sealed bookcases, used-set bins). Tap a row to tick it off; ticks are kept
+  it (desk, bins/cabinets, craft boxes, white wheelie shelf, sealed bookcases, used-set bins). Tap a row to tick it off; ticks are kept
   in that browser. Each row also shows what your BrickLink store holds now (orders already take stock out of the store, so this
   is what's left after the order). Packed orders are left out unless you tick *Include orders that are already packed*.
 - **Orders**: one card per order with its items, each with its location.
@@ -221,8 +221,8 @@ cached two minutes; the buyer's email and address are never sent to the browser)
 Locations come from `src/lib/locations.js`, which is the one place the rules live. The BrickLink lot **remark** (your bin tag) always
 wins: a craft-box name (Weapons, Headgear, Torsos 2...) or cabinet drawer (Animals, Misc. Slopes...) names the spot, and
 `Set#NNNN (...)`, `NNNN - ...` or `From Set NNNN ...` means a bag in the lower desk drawers. With no tag, the item's type decides:
-minifigs go to the upper desk drawers (collectible ones to the roller cart), used sets to the black fabric bins, sealed sets to a
-bookcase by sheet theme (Star Wars 1, Harry Potter 2, Disney 3), `30xxx` polybags to the roller cart. Untagged parts are looked up
+minifigs go to the upper desk drawers (collectible ones to drawer 1 of the white wheelie shelf), used sets to the black fabric bins, sealed sets to a
+bookcase by sheet theme (Star Wars 1, Harry Potter 2, Disney 3), `30xxx` polybags to wheelie-shelf drawers 3-5 by set number (up to 30691, 30692-30726, 30727+). Untagged parts are looked up
 in `src/lib/drawers.js`: the nine big bins (3001-3004, 3020-3022, 3710, 3795; all colors mixed) and the labelled drawers of the
 top-left parts cabinet, using the drawer's color sticker where it has one (e.g. 3005 Blues, 4073 Metallic; a "Misc." drawer takes
 any color the part's other drawers don't). Anything else shows "find by part number" until its cabinet is mapped. Add the next
