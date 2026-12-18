@@ -4,6 +4,7 @@
 // drawerFor(item_no, colorName) → { zone: "cabinets", spot } or null when the part isn't in a mapped drawer.
 
 export const CABINET_TL = "Parts cabinet (top left)";
+export const CABINET_TR = "Parts cabinet (top right)";
 export const BIG_BINS = "Big bins";
 
 const has = (re) => (name) => re.test(name);
@@ -34,8 +35,8 @@ const COLOR_GROUPS = {
 
 // A drawer: the part numbers it holds, and (for color-sorted parts) its sticker. A "Misc." sticker takes any color
 // the part's other drawers don't.
-const colored = (parts, stickers) => ({ parts, stickers });
-const single = (parts, label) => ({ parts, label });
+const colored = (parts, stickers, cabinet = CABINET_TL) => ({ parts, stickers, cabinet });
+const single = (parts, label, cabinet = CABINET_TL) => ({ parts, label, cabinet });
 
 const DRAWERS = [
   colored(["4073"], ["Metallic", "White/Greys/Black", "Red/Clear", "Misc. Clear", "Misc."]),
@@ -71,6 +72,14 @@ const DRAWERS = [
   single(["3023"], "Plate 1x2"),
   single(["2412b"], "Grille tile 1x2"),
   single(["4282"], "Plate 2x16"),
+
+  // Parts cabinet (top right): only drawers read in more than one photo so far.
+  single(["63864"], "Tile 1x3", CABINET_TR),
+  single(["2431"], "Tile 1x4", CABINET_TR),
+  single(["6636"], "Tile 1x6", CABINET_TR),
+  single(["4162"], "Tile 1x8", CABINET_TR),
+  single(["3068"], "Tile 2x2", CABINET_TR),
+  single(["11203"], "Tile 2x2 inverted", CABINET_TR),
 ];
 
 const BIG_BIN_PARTS = ["3001", "3002", "3003", "3004", "3020", "3021", "3022", "3710", "3795"];
@@ -88,8 +97,8 @@ export function drawerFor(itemNo, color) {
   const drawer = DRAWERS.find((d) => d.parts.some((p) => matches(itemNo, p)));
   if (!drawer) return null;
   const partNo = drawer.parts[0];
-  if (drawer.label) return { zone: "cabinets", spot: `${CABINET_TL} · ${partNo} ${drawer.label}` };
+  if (drawer.label) return { zone: "cabinets", spot: `${drawer.cabinet} · ${partNo} ${drawer.label}` };
   const name = String(color || "");
   const sticker = drawer.stickers.find((s) => COLOR_GROUPS[s]?.(name)) || (drawer.stickers.includes("Misc.") ? "Misc." : null);
-  return { zone: "cabinets", spot: `${CABINET_TL} · ${partNo}${sticker ? ` ${sticker}` : ""}` };
+  return { zone: "cabinets", spot: `${drawer.cabinet} · ${partNo}${sticker ? ` ${sticker}` : ""}` };
 }

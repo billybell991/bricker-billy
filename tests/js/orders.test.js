@@ -55,6 +55,7 @@ describe("where an item is kept", () => {
     expect(at("3622", "Dark Bluish Gray")).toBe("Parts cabinet (top left) · 3622 Misc.");
     expect(at("3070b", "Red")).toBe("Parts cabinet (top left) · 3070 Tile 1x1");
     expect(at("43093", "Blue")).toBe("Parts cabinet (top left) · 3749 Pin axle");
+    expect(at("2431", "Black")).toBe("Parts cabinet (top right) · 2431 Tile 1x4");
     expect(locate(part({ item_no: "3004pr0001" })).source).toBe("unmapped");
     expect(locate(part({ item_no: "3005", remarks: "Weapons" })).zone).toBe("craft");
   });
