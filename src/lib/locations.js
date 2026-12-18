@@ -77,6 +77,7 @@ const BOOKCASES = [
   [/star wars/i, "Bookcase 1"],
   [/harry potter/i, "Bookcase 2"],
   [/disney/i, "Bookcase 3"],
+  [/^(city|ninjago|chima|the batman|batman)$/i, "Corner cube shelf"],
 ];
 
 export const setBase = (itemNo) => String(itemNo || "").replace(/-\d+$/, "");
