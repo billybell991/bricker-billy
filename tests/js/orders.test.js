@@ -40,6 +40,14 @@ describe("where an item is kept", () => {
     expect(at("3005", "Blue")).toBe("Parts cabinet (top left) · 3005 Blues");
     expect(at("3005", "Lime")).toBe("Parts cabinet (top left) · 3005 Greens");
     expect(at("3005", "Dark Bluish Gray")).toBe("Parts cabinet (top left) · 3005");
+    expect(at("3005", "Light Bluish Gray")).toBe("Parts cabinet (top left) · 3005 Black/White/Lt Grey/Clear");
+    expect(at("3005", "Dark Azure")).toBe("Parts cabinet (top left) · 3005 Blues");
+    expect(at("3005", "Reddish Brown")).toBe("Parts cabinet (top left) · 3005 Red/Brown/Tan");
+    expect(at("3005", "Dark Tan")).toBe("Parts cabinet (top left) · 3005 Red/Brown/Tan");
+    expect(at("3005", "Yellowish Green")).toBe("Parts cabinet (top left) · 3005 Greens");
+    expect(at("3005", "Bright Light Orange")).toBe("Parts cabinet (top left) · 3005 Yellow/Orange");
+    expect(at("4073", "Dark Bluish Gray")).toBe("Parts cabinet (top left) · 4073 White/Greys/Black");
+    expect(at("4073", "Dark Red")).toBe("Parts cabinet (top left) · 4073 Red/Clear");
     expect(at("4073", "Trans-Clear")).toBe("Parts cabinet (top left) · 4073 Red/Clear");
     expect(at("4073", "Trans-Green")).toBe("Parts cabinet (top left) · 4073 Misc. Clear");
     expect(at("4073", "Pearl Gold")).toBe("Parts cabinet (top left) · 4073 Metallic");

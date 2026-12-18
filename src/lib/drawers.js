@@ -8,19 +8,28 @@ export const BIG_BINS = "Big bins";
 
 const has = (re) => (name) => re.test(name);
 const TRANS = /^(trans|glitter trans|satin trans)/i;
+const METAL = /^(metallic|pearl|flat silver|chrome)/i;
+
+// A color word on a sticker means every shade of it (grey = light, dark, bluish...), but not the trans or metallic versions.
+const shades = (re) => (n) => !TRANS.test(n) && !METAL.test(n) && re.test(n);
+const GREY = /gr[ae]y/i;
+const RED = /(^|\s)red$/i; // Red, Dark Red (not Reddish Brown)
+const BROWN = /brown|(^|\s)tan$|nougat/i;
+const YELLOW = /^(?!yellowish green).*yellow/i;
+const ORANGE = /orange/i;
 
 // Color stickers. Names are BrickLink color names.
 const COLOR_GROUPS = {
-  "White/Greys/Black": has(/^(white|black|(light|dark)( bluish)? gr[ae]y)$/i),
-  Metallic: has(/^(metallic|pearl|flat silver|chrome)/i),
-  "Red/Clear": has(/^(red|dark red|trans-clear)$/i),
+  "White/Greys/Black": shades(/^(white|black)$|gr[ae]y/i),
+  Metallic: has(METAL),
+  "Red/Clear": (n) => n === "Trans-Clear" || shades(RED)(n),
   "Misc. Clear": (n) => TRANS.test(n),
-  "Yellow/Orange": has(/^(yellow|orange|dark orange|bright light (yellow|orange)|medium orange|light orange)$/i),
-  Blues: has(/^((dark|medium|light|bright light|sand) )?(blue|azure)$/i),
-  "Red/Brown/Tan": has(/^(red|dark red|(reddish |dark )?brown|(dark )?tan)$/i),
-  Greens: (n) => !TRANS.test(n) && /(green|lime|olive)/i.test(n),
-  "Black/White/Lt Grey/Clear": has(/^(black|white|light (bluish )?gr[ae]y|trans-clear)$/i),
-  "Yellow/Red/Orange": has(/^(yellow|red|dark red|orange|dark orange)$/i),
+  "Yellow/Orange": shades(new RegExp(`${YELLOW.source}|${ORANGE.source}`, "i")),
+  Blues: shades(/blue|azure/i),
+  "Red/Brown/Tan": shades(new RegExp(`${RED.source}|${BROWN.source}`, "i")),
+  Greens: shades(/green|lime|olive/i),
+  "Black/White/Lt Grey/Clear": (n) => n === "Trans-Clear" || shades(/^(black|white)$|^light .*gr[ae]y/i)(n),
+  "Yellow/Red/Orange": shades(new RegExp(`${YELLOW.source}|${RED.source}|${ORANGE.source}`, "i")),
 };
 
 // A drawer: the part numbers it holds, and (for color-sorted parts) its sticker. A "Misc." sticker takes any color
