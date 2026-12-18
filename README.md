@@ -231,6 +231,10 @@ cabinet as another table in that file. Nothing is written back to BrickLink.
 
 `/api/admin/bl-lots` (admins) exports every store lot with its remarks as JSON; it was used to check the tags against these rules.
 
+The same locations appear elsewhere: under the "In your store" count in Loose Parts, the Wanted parts picker and photo ID; on each
+set card; and in **Find** (header), where you type a part, minifigure or set number to see where it's kept and how many your
+store holds, plus every drawer a part can go in when its color is unknown.
+
 ---
 
 ## 7. Business Rules

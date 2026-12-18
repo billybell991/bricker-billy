@@ -1,6 +1,8 @@
 // How many of a part you already have listed in your BrickLink store (any status, including stockrooms).
 
 import { useCallback, useEffect, useState } from "react";
+import { LocationTag } from "../components/LocationTag.jsx";
+import { colorName } from "./usedParts.js";
 import { inventoryLotUrl } from "./blListing.js";
 
 let shared = null; // one request per page load, shared by every screen
@@ -55,7 +57,8 @@ export function StoreCount({ item, store, className = "" }) {
   if (store.loading && !store.inventory) return <span className={`text-[11px] text-slate-500 ${className}`}>Checking your store…</span>;
   if (!store.inventory) return null;
   const have = store.inventory.items?.[stockKey(item)];
-  if (!have) return <span className={`text-[11px] text-slate-500 ${className}`}>Not in your store</span>;
+  const where = <LocationTag item={{ ...item, remarks: have?.remarks, color_name: item.color_name || colorName(item.color_id) }} className="block" />;
+  if (!have) return <><span className={`text-[11px] text-slate-500 ${className}`}>Not in your store</span>{where}</>;
   const links = [["U", "used"], ["N", "new"]].filter(([c]) => have[c]);
   const lotLink = (cond, label, children) =>
     have.lot?.[cond] ? (
@@ -67,6 +70,7 @@ export function StoreCount({ item, store, className = "" }) {
       children
     );
   return (
+    <>
     <span className={`text-[11px] font-bold text-sky-300 ${className}`} title={`${have.lots} lot${have.lots === 1 ? "" : "s"} in your BrickLink store, this color`}>
       {links.length === 1
         ? lotLink(links[0][0], links[0][1], `In your store: ${have[links[0][0]]} ${links[0][1]}`)
@@ -84,5 +88,7 @@ export function StoreCount({ item, store, className = "" }) {
         )
         : "In your store: 0"}
     </span>
+    {where}
+    </>
   );
 }

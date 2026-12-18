@@ -16,6 +16,7 @@ import { LoosePartsModal } from "./components/LoosePartsModal.jsx";
 import { HeaderMenu } from "./components/HeaderMenu.jsx";
 import { EstimatorModal } from "./components/EstimatorModal.jsx";
 import { OrdersModal } from "./components/OrdersModal.jsx";
+import { FindModal } from "./components/FindModal.jsx";
 import { useAuth } from "./lib/auth.jsx";
 import { useLooseParts } from "./lib/useLooseParts.js";
 import { useUsedParts } from "./lib/useUsedParts.js";
@@ -911,6 +912,7 @@ export default function App() {
   const [showShippingLabels, setShowShippingLabels] = useState(false);
   const [showEstimator, setShowEstimator] = useState(false);
   const [showOrders, setShowOrders] = useState(false);
+  const [showFind, setShowFind] = useState(false);
 
   const fetchData = useCallback((isRefresh = false) => {
     if (isRefresh) setSyncing(true);
@@ -1695,6 +1697,14 @@ export default function App() {
               <ClipboardList size={14} />
               Orders
             </button>
+            <button
+              onClick={() => setShowFind(true)}
+              title="Where is it, and how many do I have?"
+              className="flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors"
+            >
+              <Search size={14} />
+              Find
+            </button>
             <HeaderMenu
               label="Sets"
               icon="📦"
@@ -2117,6 +2127,7 @@ export default function App() {
       {/* ── Estimator Modal ── */}
       {showEstimator && <EstimatorModal onClose={() => setShowEstimator(false)} />}
       {showOrders && <OrdersModal onClose={() => setShowOrders(false)} themes={themeBySetNumber} />}
+      {showFind && <FindModal onClose={() => setShowFind(false)} themes={themeBySetNumber} />}
 
       {/* ── GitHub Token Modal ── */}
       {showTokenModal && (

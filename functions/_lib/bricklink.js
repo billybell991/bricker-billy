@@ -270,6 +270,7 @@ export function summarizeInventory(lots) {
     entry.lots += 1;
     if (type === "S" && lot.inventory_id && (entry.ids ??= []).length < MAX_IDS) entry.ids.push(lot.inventory_id);
     const cond = lot.new_or_used === "N" ? "N" : "U";
+    if (lot.remarks && !entry.remarks) entry.remarks = String(lot.remarks).slice(0, 120);
     if (lot.inventory_id && !entry.lot?.[cond]) entry.lot = { ...entry.lot, [cond]: lot.inventory_id };
   }
   return items;

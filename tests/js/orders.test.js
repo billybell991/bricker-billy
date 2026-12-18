@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { openOrders, slimOrder } from "../../functions/_lib/bricklink.js";
+import { openOrders, slimOrder, summarizeInventory } from "../../functions/_lib/bricklink.js";
+import { drawersForPart } from "../../src/lib/drawers.js";
 import { onRequestGet as ordersApi } from "../../functions/api/orders.js";
 import { cleanRemark, locate } from "../../src/lib/locations.js";
 import { buildPicklist, pruneDone, storeKeyFor } from "../../src/lib/orders.js";
@@ -108,6 +109,26 @@ describe("where an item is kept", () => {
     expect(locate({ type: "SET", item_no: "30700-1", condition: "N" }).spot).toBe("drawer 4 (polybags 30692-30726)");
     expect(locate({ type: "SET", item_no: "30735-1", condition: "N" }).spot).toBe("drawer 5 (polybags 30727+)");
     expect(locate({ type: "MINIFIG", item_no: "coldis2-13", condition: "N" }).spot).toBe("drawer 1 (complete CMFs)");
+  });
+});
+
+describe("find and store summary", () => {
+  it("keeps the first lot remark with each store item", () => {
+    const items = summarizeInventory([
+      { inventory_id: 1, item: { no: "3001", type: "PART" }, color_id: 5, quantity: 2, new_or_used: "U", remarks: "" },
+      { inventory_id: 2, item: { no: "3001", type: "PART" }, color_id: 5, quantity: 1, new_or_used: "N", remarks: "Weapons" },
+    ]);
+    expect(items["P|3001|5"].remarks).toBe("Weapons");
+  });
+
+  it("lists every drawer a part can go in", () => {
+    expect(drawersForPart("3034")).toEqual([
+      "Parts cabinet (bottom left) · 3034 Greys/White/Black/Tans",
+      "Parts cabinet (bottom left) · 3034 Red",
+      "Parts cabinet (bottom left) · 3034 Misc.",
+    ]);
+    expect(drawersForPart("3001")).toEqual(["Big bins"]);
+    expect(drawersForPart("99999")).toEqual([]);
   });
 });
 

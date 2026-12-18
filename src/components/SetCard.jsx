@@ -4,6 +4,7 @@ import { SignalBadge } from "./Badges.jsx";
 import { HoverTrigger } from "./SetHoverCard.jsx";
 import { LIST_PRICE_PCT, listPrice } from "../lib/pricing.js";
 import { setCatalogUrl } from "../lib/usedParts.js";
+import { LocationTag } from "./LocationTag.jsx";
 
 const LISTING_OPTIONS = ["LB", "FB", "Both"];
 
@@ -115,6 +116,11 @@ export function SetCard({ set, onAdClick, onBrickLinkClick, onListingChange, onM
             </a>
             <p className="text-xs text-slate-400 mt-0.5">Set #{set.set_number}</p>
           </HoverTrigger>
+          <LocationTag
+            item={{ type: "SET", item_no: set.set_id || set.set_number, condition: condition === "used" ? "U" : "N" }}
+            themes={{ [String(set.set_number).replace(/-\d+$/, "")]: set.theme }}
+            className="mt-1"
+          />
         </div>
 
         {/* Price grid */}

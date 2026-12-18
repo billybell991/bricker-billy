@@ -276,3 +276,13 @@ export function drawerFor(itemNo, color) {
   const sticker = drawer.stickers.find((s) => COLOR_GROUPS[s]?.(name)) || drawer.stickers.find((s) => s === "Misc.") || drawer.stickers.find((s) => /misc/i.test(s) && !/clear/i.test(s)) || null;
   return { zone: "cabinets", spot: `${drawer.cabinet} · ${partNo}${sticker ? ` ${sticker}` : ""}` };
 }
+
+/** Every drawer (and sticker) that takes this part, for "where does this go?" when its color isn't known. */
+export function drawersForPart(itemNo) {
+  if (BIG_BIN_PARTS.some((p) => matches(itemNo, p))) return [BIG_BINS];
+  const drawers = DRAWERS.filter((d) => d.parts.some((p) => matches(itemNo, p)));
+  return drawers.flatMap((d) => {
+    const partNo = d.parts[0];
+    return d.label ? [`${d.cabinet} · ${partNo} ${d.label}`] : d.stickers.map((s) => `${d.cabinet} · ${partNo} ${s}`);
+  });
+}
