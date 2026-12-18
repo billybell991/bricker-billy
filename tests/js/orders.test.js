@@ -90,6 +90,7 @@ describe("where an item is kept", () => {
     expect(locate({ type: "SET", item_no: "75300-1", condition: "N" }, { themes })).toMatchObject({ zone: "sealed", spot: "Bookcase 1 · Star Wars" });
     expect(locate({ type: "SET", item_no: "21045-1", condition: "N" }, { themes })).toMatchObject({ zone: "sealed", spot: "Architecture" });
     expect(locate({ type: "SET", item_no: "76100-1", condition: "U" })).toMatchObject({ zone: "usedsets", spot: "bag 76100" });
+    expect(locate({ type: "SET", item_no: "60117-1", condition: "U" })).toMatchObject({ zone: "smalltub", spot: "bag 60117" });
     expect(locate({ type: "SET", item_no: "30637-1", condition: "N" })).toMatchObject({ zone: "cart", spot: "drawer 3 (polybags up to 30691)" });
     expect(locate({ type: "SET", item_no: "30700-1", condition: "N" }).spot).toBe("drawer 4 (polybags 30692-30726)");
     expect(locate({ type: "SET", item_no: "30735-1", condition: "N" }).spot).toBe("drawer 5 (polybags 30727+)");

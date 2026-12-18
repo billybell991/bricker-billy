@@ -15,6 +15,7 @@ export const ZONES = [
   { id: "cabinets", name: "Part bins & drawer cabinets" },
   { id: "craft", name: "Craft-box shelf" },
   { id: "cart", name: "White wheelie shelf" },
+  { id: "smalltub", name: "Small used sets tub" },
   { id: "sealed", name: "Sealed sets (bookcases)" },
   { id: "usedsets", name: "Used sets (black fabric bins)" },
   { id: "other", name: "Other (see note)" },
@@ -85,10 +86,15 @@ const polybagDrawer = (n) => (n <= 30691 ? "drawer 3 (polybags up to 30691)" : n
 
 const unmapped = (zone, spot, note) => ({ zone, spot, source: "unmapped", ...(note ? { note } : {}) });
 
+// Complete small used sets in the tub left of the wooden bookshelf (bags marked with the set number, no order). Only sets
+// read from photos are listed; any other used set is assumed to be in the black fabric bins.
+const SMALL_TUB_SETS = new Set(["30343", "40468", "41060", "42117", "42132", "60117", "71201", "71202", "71205", "71206", "71221", "75036", "75321", "76141", "76908"]);
+
 function setLocation(item, ctx, remark) {
   const base = setBase(item.item_no);
   if (item.condition === "U") {
     if (/^hp minifigs$/i.test(remark)) return { zone: "minifigs", spot: "HP", source: "remark" };
+    if (SMALL_TUB_SETS.has(base)) return { zone: "smalltub", spot: `bag ${base}`, source: "rule" };
     return { zone: "usedsets", spot: `bag ${base}`, source: "rule" };
   }
   if (/^30\d{3}$/.test(base)) return { zone: "cart", spot: polybagDrawer(Number(base)), source: "rule" };
