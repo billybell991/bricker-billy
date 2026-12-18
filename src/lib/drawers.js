@@ -37,6 +37,7 @@ const COLOR_GROUPS = {
   "Greys/White/Black/Tans": shades(new RegExp(`^(white|black)$|gr[ae]y|(^|\\s)tan$`, "i")),
   "Yellow/Misc.": shades(YELLOW),
   Red: shades(RED),
+  Greys: shades(/gr[ae]y/i),
   Black: shades(/^black$/i),
 };
 
@@ -78,7 +79,7 @@ function bottomLeft() {
     s(["60479"], "Plate 1x12"),
     s(["87580"], "Jumper 2x2"),
     s(["3176"], "Plate 3x2 round with hole"),
-    s(["3832"], "Plate 2x10"),
+    c(["3832"], ["Greys", "Misc."]),
     s(["2445"], "Plate 2x12"),
     s(["91988"], "Plate 2x14"),
     s(["2420"], "Corner plate 2x2"),

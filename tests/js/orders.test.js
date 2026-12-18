@@ -62,6 +62,8 @@ describe("where an item is kept", () => {
     expect(at("3623", "Light Bluish Gray")).toBe("Parts cabinet (bottom left) · 3623 Black/White/Greys");
     expect(at("3623", "Bright Pink")).toBe("Parts cabinet (bottom left) · 3623 Misc.");
     expect(at("3034", "Tan")).toBe("Parts cabinet (bottom left) · 3034 Greys/White/Black/Tans");
+    expect(at("3832", "Dark Bluish Gray")).toBe("Parts cabinet (bottom left) · 3832 Greys");
+    expect(at("3832", "Red")).toBe("Parts cabinet (bottom left) · 3832 Misc.");
     expect(at("4265c", "Light Gray")).toBe("Parts cabinet (bottom left) · 32123 Bush 1/2 smooth");
     expect(at("61409", "Yellow")).toBe("Parts cabinet (bottom left) · 61409 Cheese grater slope 18° 2x1");
     expect(locate(part({ item_no: "3004pr0001" })).source).toBe("unmapped");
