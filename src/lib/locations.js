@@ -13,6 +13,7 @@ export const ZONES = [
   { id: "minifigs", name: "Desk · upper drawers (minifigs)" },
   { id: "setparts", name: "Desk · lower drawers (set-parts bags)" },
   { id: "cabinets", name: "Part bins & drawer cabinets" },
+  { id: "partedout", name: "Parted-out sets bin (purple, under the cabinets)" },
   { id: "cart", name: "White wheelie shelf" },
   { id: "smalltub", name: "Small used sets tub" },
   { id: "craft", name: "Wooden bookshelf · top shelf (craft boxes)" },
@@ -83,6 +84,14 @@ export const setBase = (itemNo) => String(itemNo || "").replace(/-\d+$/, "");
 // Part-out sets kept in a box on the wooden bookshelf's middle shelf rather than in a desk-drawer bag.
 const PART_OUT_ON_BOOKSHELF = new Set(["3409"]);
 
+// Bigger parted-out sets live in the purple bin under the cabinets; the rest are bags in the lower desk drawers, split by
+// set number: drawer 3 is 2254-9491, drawer 4 is 31005-79007.
+const PARTED_OUT_BIN = new Set(["4433", "6867", "6979", "7264", "7317", "7327", "7641", "9446", "9467", "9490", "9496", "60316", "70012", "70909", "70226", "70724", "75174", "75917", "76000", "76001", "76004", "76034", "76037", "76047", "76055"]);
+const deskDrawer = (no) => {
+  const n = parseInt(no, 10);
+  return n >= 2254 && n <= 9491 ? "drawer 3" : n >= 31005 && n <= 79007 ? "drawer 4" : "drawer 3 or 4";
+};
+
 // Bigger plates for sale, in the black tray on the bookshelf's bottom shelf (4x8 and up; 4x6 and smaller live in the cabinets).
 const BIG_PLATES = ["3035", "3030", "3029", "3958", "3036", "3033", "3028", "3027", "41539", "92438", "91405"];
 const matchesPart = (itemNo, listed) => String(itemNo).toLowerCase() === listed;
@@ -133,7 +142,8 @@ export function locate(item, ctx = {}) {
   if (remark && !SPARE.test(remark) && SET_SOURCE.test(remark)) {
     const no = remark.match(SET_NO)?.[1];
     if (no && PART_OUT_ON_BOOKSHELF.has(no)) return { zone: "bookshelf", spot: `middle shelf · set ${no} part-out`, source: "remark", note: remark };
-    return { zone: "setparts", spot: no ? `bag ${no}` : remark, source: "remark", note: remark };
+    if (no && PARTED_OUT_BIN.has(no)) return { zone: "partedout", spot: `bag ${no}`, source: "remark", note: remark };
+    return { zone: "setparts", spot: no ? `${deskDrawer(no)} · bag ${no}` : remark, source: "remark", note: remark };
   }
   if (remark && !SPARE.test(remark)) return { zone: "other", spot: remark, source: "remark", note: remark };
   // No tag: bricks, plates and the like live in the bins and cabinets, found by part number and color sticker.

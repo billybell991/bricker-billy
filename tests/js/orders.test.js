@@ -22,10 +22,14 @@ describe("where an item is kept", () => {
     expect(locate(part({ remarks: "Head Gear" }))).toMatchObject({ zone: "craft", spot: "Headgear", source: "remark" });
     expect(locate(part({ remarks: "Torsos 2" }))).toMatchObject({ zone: "craft", spot: "Torsos 2" });
     expect(locate(part({ remarks: "Misc. Slopes" }))).toMatchObject({ zone: "cabinets", spot: "Parts cabinet (top left) · Misc. Slopes" });
-    for (const remarks of ["Set#60316 &#40;Police Station&#41;", "76231 - Marvel 2022 Advent Calendar", "From Set 70818 (2) Double-Decker Couch", "Doc Ock&#39;s Fusion Lab &#40;4857&#41;"]) {
+    for (const remarks of ["Set#7050 &#40;Alien Defender&#41;", "76231 - Marvel 2022 Advent Calendar", "From Set 70818 (2) Double-Decker Couch", "Doc Ock&#39;s Fusion Lab &#40;4857&#41;"]) {
       expect(locate(part({ remarks }))).toMatchObject({ zone: "setparts", source: "remark" });
     }
-    expect(locate(part({ remarks: "From Set 70818 (2) Double-Decker Couch" })).spot).toBe("bag 70818");
+    expect(locate(part({ remarks: "From Set 70818 (2) Double-Decker Couch" })).spot).toBe("drawer 4 · bag 70818");
+    expect(locate(part({ remarks: "From set 7050 Alien Defender" })).spot).toBe("drawer 3 · bag 7050");
+    expect(locate(part({ remarks: "Set#12345 (Something)" })).spot).toBe("drawer 3 or 4 · bag 12345");
+    expect(locate(part({ remarks: "Set#60316 &#40;Police Station&#41;" }))).toMatchObject({ zone: "partedout", spot: "bag 60316" });
+    expect(locate(part({ remarks: "Set#7264 (Imperial Inspection)" }))).toMatchObject({ zone: "partedout", spot: "bag 7264" });
     expect(locate(part({ remarks: "Set#3409 &#40;Championship Challenge&#41;" }))).toMatchObject({ zone: "bookshelf", spot: "middle shelf · set 3409 part-out" });
     expect(locate(part({ item_no: "3033" }))).toMatchObject({ zone: "bookshelf", spot: "bottom shelf · big plates (black tray)" });
   });
