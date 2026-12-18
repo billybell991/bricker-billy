@@ -13,9 +13,10 @@ export const ZONES = [
   { id: "minifigs", name: "Desk · upper drawers (minifigs)" },
   { id: "setparts", name: "Desk · lower drawers (set-parts bags)" },
   { id: "cabinets", name: "Part bins & drawer cabinets" },
-  { id: "craft", name: "Craft-box shelf" },
   { id: "cart", name: "White wheelie shelf" },
   { id: "smalltub", name: "Small used sets tub" },
+  { id: "craft", name: "Wooden bookshelf · top shelf (craft boxes)" },
+  { id: "bookshelf", name: "Wooden bookshelf · middle & bottom shelves" },
   { id: "sealed", name: "Sealed sets (bookcases)" },
   { id: "usedsets", name: "Used sets (black fabric bins)" },
   { id: "other", name: "Other (see note)" },
@@ -79,6 +80,13 @@ const BOOKCASES = [
 
 export const setBase = (itemNo) => String(itemNo || "").replace(/-\d+$/, "");
 
+// Part-out sets kept in a box on the wooden bookshelf's middle shelf rather than in a desk-drawer bag.
+const PART_OUT_ON_BOOKSHELF = new Set(["3409"]);
+
+// Bigger plates for sale, in the black tray on the bookshelf's bottom shelf (4x8 and up; 4x6 and smaller live in the cabinets).
+const BIG_PLATES = ["3035", "3030", "3029", "3958", "3036", "3033", "3028", "3027", "41539", "92438", "91405"];
+const matchesPart = (itemNo, listed) => String(itemNo).toLowerCase() === listed;
+
 // White wheelie shelf: drawer 1 holds complete collectible minifigs for sale, drawer 2 incomplete ones to finish, drawers 3-5
 // sealed polybags in set-number order. Drawer 3 is up to 30691, drawer 4 is 30692-30726, drawer 5 is 30727 and up.
 const CMF_FOR_SALE = "drawer 1 (complete CMFs)";
@@ -124,12 +132,14 @@ export function locate(item, ctx = {}) {
   if (/^minifigures$/i.test(remark)) return { zone: "minifigs", spot: "", source: "remark" };
   if (remark && !SPARE.test(remark) && SET_SOURCE.test(remark)) {
     const no = remark.match(SET_NO)?.[1];
+    if (no && PART_OUT_ON_BOOKSHELF.has(no)) return { zone: "bookshelf", spot: `middle shelf · set ${no} part-out`, source: "remark", note: remark };
     return { zone: "setparts", spot: no ? `bag ${no}` : remark, source: "remark", note: remark };
   }
   if (remark && !SPARE.test(remark)) return { zone: "other", spot: remark, source: "remark", note: remark };
   // No tag: bricks, plates and the like live in the bins and cabinets, found by part number and color sticker.
   const drawer = drawerFor(item.item_no, item.color_name || colorName(item.color_id));
   if (drawer) return { ...drawer, source: "rule" };
+  if (BIG_PLATES.some((p) => matchesPart(item.item_no, p))) return { zone: "bookshelf", spot: "bottom shelf · big plates (black tray)", source: "rule" };
   return unmapped("cabinets", "", "find by part number");
 }
 

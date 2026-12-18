@@ -26,6 +26,8 @@ describe("where an item is kept", () => {
       expect(locate(part({ remarks }))).toMatchObject({ zone: "setparts", source: "remark" });
     }
     expect(locate(part({ remarks: "From Set 70818 (2) Double-Decker Couch" })).spot).toBe("bag 70818");
+    expect(locate(part({ remarks: "Set#3409 &#40;Championship Challenge&#41;" }))).toMatchObject({ zone: "bookshelf", spot: "middle shelf · set 3409 part-out" });
+    expect(locate(part({ item_no: "3033" }))).toMatchObject({ zone: "bookshelf", spot: "bottom shelf · big plates (black tray)" });
   });
 
   it("says so when a part has no tag, and shows free-text notes as they are", () => {
