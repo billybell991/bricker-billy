@@ -223,7 +223,7 @@ wins: a craft-box name (Weapons, Headgear, Torsos 2...) or cabinet drawer (Anima
 `Set#NNNN (...)`, `NNNN - ...` or `From Set NNNN ...` means a bag in the lower desk drawers. With no tag, the item's type decides:
 minifigs go to the upper desk drawers (collectible ones to drawer 1 of the white wheelie shelf), used sets to the small-sets tub (the
 sets listed in `SMALL_TUB_SETS`) or else the black fabric bins, sealed sets to a
-bookcase by sheet theme (Star Wars 1, Harry Potter 2, Disney 3), `30xxx` polybags to wheelie-shelf drawers 3-5 by set number (up to 30691, 30692-30726, 30727+). Untagged parts are looked up
+shelf column by sheet theme (see `BOOKCASES` in locations.js), `30xxx` polybags to wheelie-shelf drawers 3-5 by set number (up to 30691, 30692-30726, 30727+). Untagged parts are looked up
 in `src/lib/drawers.js`: the nine big bins (3001-3004, 3020-3022, 3710, 3795; all colors mixed) and the labelled drawers of the
 top-left parts cabinet, using the drawer's color sticker where it has one (e.g. 3005 Blues, 4073 Metallic; a "Misc." drawer takes
 any color the part's other drawers don't). Anything else shows "find by part number" until its cabinet is mapped. Add the next

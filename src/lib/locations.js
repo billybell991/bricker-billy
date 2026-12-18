@@ -18,8 +18,8 @@ export const ZONES = [
   { id: "smalltub", name: "Small used sets tub" },
   { id: "craft", name: "Wooden bookshelf · top shelf (craft boxes)" },
   { id: "bookshelf", name: "Wooden bookshelf · middle & bottom shelves" },
-  { id: "sealed", name: "Sealed sets (bookcases)" },
-  { id: "usedsets", name: "Used sets (black fabric bins)" },
+  { id: "sealed", name: "Sealed sets (shelving, columns 1-8)" },
+  { id: "usedsets", name: "Used sets (black pull-out drawers, columns 7-8)" },
   { id: "other", name: "Other (see note)" },
 ];
 export const zoneName = (id) => ZONES.find((z) => z.id === id)?.name || id;
@@ -72,12 +72,20 @@ const SPARE = /^spare parts$/i;
 const SET_NO = /\b(\d{4,7})[A-Za-z]?\b/;
 const SET_SOURCE = /^(?:from\s+set\s*#?\s*|set\s*#?\s*)\d|^\d{4,7}[A-Za-z]?\s*[-(\s]|\(\d{4,7}[A-Za-z]?\)/i;
 
-/** Sealed-set bookcase by sheet theme. Themes not listed here are shown by theme name only. */
+/**
+ * Where sealed sets sit, by sheet theme, as columns 1-8 left to right across the shelving (rows are top to bottom).
+ * Themes not listed here are shown by theme name only.
+ */
 const BOOKCASES = [
-  [/star wars/i, "Bookcase 1"],
-  [/harry potter/i, "Bookcase 2"],
-  [/disney/i, "Bookcase 3"],
-  [/^(city|ninjago|chima|the batman|batman)$/i, "Corner cube shelf"],
+  [/star wars/i, "columns 1-2, top rows"],
+  [/^architecture$/i, "column 2, bottom slot"],
+  [/harry potter/i, "columns 3-4, top"],
+  [/marvel|super ?heroes|^dc\b|batman/i, "columns 3-4, bottom (Marvel/DC)"],
+  [/disney/i, "columns 5-6, top"],
+  [/animal crossing|mario|nintendo|sonic|fortnite/i, "columns 5-6, middle (video games)"],
+  [/speed champions/i, "columns 5-6, lower"],
+  [/^(vip|gwp)$/i, "column 7, top slot (VIP/GWP)"],
+  [/^(creator|city)$/i, "column 7, second slot (Creator/City)"],
 ];
 
 export const setBase = (itemNo) => String(itemNo || "").replace(/-\d+$/, "");
@@ -118,7 +126,7 @@ function setLocation(item, ctx, remark) {
   if (/^30\d{3}$/.test(base)) return { zone: "cart", spot: polybagDrawer(Number(base)), source: "rule" };
   const theme = ctx?.themes?.[base] || "";
   const case_ = BOOKCASES.find(([re]) => re.test(theme));
-  return { zone: "sealed", spot: case_ ? `${case_[1]} · ${theme}` : theme || "theme unknown", source: "rule" };
+  return { zone: "sealed", spot: case_ ? `${case_[1]} · ${theme}` : theme ? `${theme} (location not set)` : "theme unknown", source: "rule" };
 }
 
 export function locate(item, ctx = {}) {

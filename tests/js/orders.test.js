@@ -93,9 +93,15 @@ describe("where an item is kept", () => {
     expect(locate({ type: "MINIFIG", item_no: "coldis2-13", condition: "N" })).toMatchObject({ zone: "cart" });
     expect(locate({ type: "SET", item_no: "col15-14", condition: "N", remarks: "Minifigures" })).toMatchObject({ zone: "cart" });
     const themes = { 75300: "Star Wars", 71043: "Harry Potter", 21045: "Architecture" };
-    expect(locate({ type: "SET", item_no: "75300-1", condition: "N" }, { themes })).toMatchObject({ zone: "sealed", spot: "Bookcase 1 · Star Wars" });
-    expect(locate({ type: "SET", item_no: "21045-1", condition: "N" }, { themes })).toMatchObject({ zone: "sealed", spot: "Architecture" });
-    expect(locate({ type: "SET", item_no: "60400-1", condition: "N" }, { themes: { 60400: "City" } }).spot).toBe("Corner cube shelf · City");
+    expect(locate({ type: "SET", item_no: "75300-1", condition: "N" }, { themes })).toMatchObject({ zone: "sealed", spot: "columns 1-2, top rows · Star Wars" });
+    expect(locate({ type: "SET", item_no: "21045-1", condition: "N" }, { themes })).toMatchObject({ zone: "sealed", spot: "column 2, bottom slot · Architecture" });
+    const at2 = (theme) => locate({ type: "SET", item_no: "1-1", condition: "N" }, { themes: { 1: theme } }).spot;
+    expect(at2("City")).toBe("column 7, second slot (Creator/City) · City");
+    expect(at2("The Batman")).toBe("columns 3-4, bottom (Marvel/DC) · The Batman");
+    expect(at2("Super Mario")).toBe("columns 5-6, middle (video games) · Super Mario");
+    expect(at2("Speed Champions")).toBe("columns 5-6, lower · Speed Champions");
+    expect(at2("GWP")).toBe("column 7, top slot (VIP/GWP) · GWP");
+    expect(at2("Technic")).toBe("Technic (location not set)");
     expect(locate({ type: "SET", item_no: "76100-1", condition: "U" })).toMatchObject({ zone: "usedsets", spot: "bag 76100" });
     expect(locate({ type: "SET", item_no: "60117-1", condition: "U" })).toMatchObject({ zone: "smalltub", spot: "bag 60117" });
     expect(locate({ type: "SET", item_no: "30637-1", condition: "N" })).toMatchObject({ zone: "cart", spot: "drawer 3 (polybags up to 30691)" });
