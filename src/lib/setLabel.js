@@ -1,7 +1,6 @@
 // What goes on a set's bag label, worked out from the dashboard's own data. Nothing is guessed: a fact that isn't known
 // (pieces not looked up yet, no parts list for the set) is left off the label instead of filled in.
 
-import { describeLocation, locate, zoneName } from "./locations.js";
 import { bareSetNo } from "./usedParts.js";
 
 /** The Used Parts entry for a set, if its parts list has been started. */
@@ -29,10 +28,6 @@ export function buildSetLabel({ set, entry = null, info = {}, edit = {} }) {
   const number = String(set.set_number || set.set_id || "").replace(/-\d+$/, "");
   const typed = (v) => (v === undefined || v === null || String(v).trim() === "" ? null : positive(v));
   const text = (v) => String(v ?? "").trim();
-  const loc = locate(
-    { type: "SET", item_no: set.set_id || set.set_number, condition: set.condition === "used" ? "U" : "N" },
-    { themes: { [number]: set.theme } }
-  );
   // Sets added by number alone are saved as "Set 41776" until a real name is known.
   const placeholderName = !set.name || /^Set\s+\S+$/i.test(set.name);
   return {
@@ -46,8 +41,6 @@ export function buildSetLabel({ set, entry = null, info = {}, edit = {} }) {
     box: !!entry?.box,
     instructions: !!entry?.instructions,
     status: completeness(entry),
-    location: loc.source === "unmapped" && !loc.spot ? "" : describeLocation(loc),
-    zone: zoneName(loc.zone),
     note: text(edit.note),
   };
 }

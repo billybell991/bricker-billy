@@ -3,7 +3,81 @@ import { createPortal } from "react-dom";
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
 import { FileUp, Printer, RotateCw, X } from "lucide-react";
 import logoUrl from "../assets/bricker-billy-logo.png";
-import { BorderPicker, LabelBorder, useLabelBorder } from "./labelParts.jsx";
+import { BorderPicker, LabelBorder, PrintAlignment, nudgeCss, useLabelBorder, useLabelNudge } from "./labelParts.jsx";
+import { hardenCanvas } from "../lib/thermalImage.js";
+
+const QUALITY_KEY = "label_shipping_quality";
+const DEFAULT_QUALITY = { sharpen: true, threshold: 180, dpi: 203 };
+
+/** How a carrier's label PDF is made ready for a thermal printer, remembered on this device. */
+function useShippingQuality() {
+  const [quality, setQuality] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(QUALITY_KEY)) || {};
+      return {
+        sharpen: saved.sharpen !== false,
+        threshold: Math.min(230, Math.max(130, Number(saved.threshold) || DEFAULT_QUALITY.threshold)),
+        dpi: saved.dpi === 300 ? 300 : 203,
+      };
+    } catch {
+      return DEFAULT_QUALITY;
+    }
+  });
+  const change = (next) => {
+    const value = { ...quality, ...next };
+    setQuality(value);
+    try {
+      localStorage.setItem(QUALITY_KEY, JSON.stringify(value));
+    } catch {
+      // not remembered; the choice still applies until the window closes
+    }
+  };
+  return [quality, change];
+}
+
+function PrintQuality({ quality, onChange }) {
+  return (
+    <fieldset className="shipping-label-controls">
+      <legend className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Print quality</legend>
+      <label className="flex items-start gap-2 text-sm text-slate-200 cursor-pointer">
+        <input type="checkbox" className="mt-1" checked={quality.sharpen} onChange={(event) => onChange({ sharpen: event.target.checked })} />
+        <span>
+          Make barcodes and text solid black
+          <span className="block text-[11px] text-slate-500">Fixes dim, grey-looking barcodes on a thermal label printer.</span>
+        </span>
+      </label>
+      {quality.sharpen && (
+        <div className="mt-2 space-y-2">
+          <label className="flex items-center gap-3 text-xs text-slate-400">
+            Darkness
+            <input
+              type="range"
+              min="130"
+              max="230"
+              step="5"
+              value={quality.threshold}
+              onChange={(event) => onChange({ threshold: Number(event.target.value) })}
+              className="flex-1"
+              aria-label="Darkness"
+            />
+            <span className="w-8 tabular-nums text-right">{quality.threshold}</span>
+          </label>
+          <label className="flex items-center gap-3 text-xs text-slate-400">
+            Printer resolution
+            <select
+              value={quality.dpi}
+              onChange={(event) => onChange({ dpi: Number(event.target.value) })}
+              className="bg-lego-accent/30 border border-white/10 text-white text-xs rounded-lg px-2 py-1"
+            >
+              <option value={203}>203 dpi (most label printers)</option>
+              <option value={300}>300 dpi</option>
+            </select>
+          </label>
+        </div>
+      )}
+    </fieldset>
+  );
+}
 
 GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
@@ -109,6 +183,8 @@ function cropFromDrag(start, current, pageSize) {
 export function ShippingLabelsModal({ onClose, initialTab = "address" }) {
   const [activeTab, setActiveTab] = useState(initialTab);
   const [border, setBorder] = useLabelBorder();
+  const [nudge, setNudge] = useLabelNudge();
+  const [quality, setQuality] = useShippingQuality();
   const [address, setAddress] = useState("");
   const [orderNumber, setOrderNumber] = useState("");
   const [pdfPage, setPdfPage] = useState(null);
@@ -288,8 +364,9 @@ export function ShippingLabelsModal({ onClose, initialTab = "address" }) {
     setError("");
     try {
       const canvas = printCanvasRef.current;
-      canvas.width = 1200;
-      canvas.height = 1800;
+      // One canvas pixel per printer dot (100 × 150 mm), so the printer doesn't have to resample the barcodes.
+      canvas.width = Math.round((quality.dpi * 100) / 25.4);
+      canvas.height = Math.round((quality.dpi * 150) / 25.4);
       // Scale so the crop box (in PDF points) exactly fills the label canvas, whatever its size.
       const outputScale = canvas.width / (crop.width / pageSize.scale);
       const viewport = pdfPage.getViewport({ scale: outputScale, rotation: pageSize.rotation });
@@ -306,6 +383,7 @@ export function ShippingLabelsModal({ onClose, initialTab = "address" }) {
         ],
       });
       await task.promise;
+      if (quality.sharpen) hardenCanvas(canvas, quality.threshold);
       window.print();
     } catch (printError) {
       setError(`Could not prepare the cropped label for printing: ${printError.message}`);
@@ -320,11 +398,15 @@ export function ShippingLabelsModal({ onClose, initialTab = "address" }) {
   // Printing happens from a sibling of the app root so the dashboard can be removed from the print layout entirely.
   const printRoot = createPortal(
     <div className="shipping-label-print-root" aria-hidden="true">
-      <style>{`@page { size: ${activeTab === "address" ? "150mm 100mm" : "100mm 150mm"}; margin: 0; }`}</style>
+      <style>{`@page { size: ${activeTab === "address" ? "150mm 100mm" : "100mm 150mm"}; margin: 0; } ${nudgeCss(nudge)}`}</style>
       {activeTab === "address" ? (
         addressLabel
       ) : (
-        <canvas ref={printCanvasRef} className="shipping-label-pdf-print" />
+        <canvas
+          ref={printCanvasRef}
+          className="shipping-label-pdf-print"
+          style={{ imageRendering: quality.sharpen ? "pixelated" : "auto" }}
+        />
       )}
     </div>,
     document.body
@@ -407,6 +489,9 @@ export function ShippingLabelsModal({ onClose, initialTab = "address" }) {
                 Print address label
               </button>
               <div className="w-full">
+                <PrintAlignment nudge={nudge} onChange={setNudge} />
+              </div>
+              <div className="w-full">
                 <BorderPicker value={border} onChange={setBorder} columns="grid-cols-5" />
               </div>
             </div>
@@ -451,6 +536,10 @@ export function ShippingLabelsModal({ onClose, initialTab = "address" }) {
             <p className="shipping-label-controls text-xs text-slate-500 mb-4">
               Drag the crop box to move it; drag a corner to resize. Rotate the page if needed. The selection is fitted to 100 × 150 mm when printed.
             </p>
+            <div className="mb-4 max-w-sm space-y-4">
+              <PrintQuality quality={quality} onChange={setQuality} />
+              <PrintAlignment nudge={nudge} onChange={setNudge} />
+            </div>
             {loading && <p className="text-sm text-slate-400 py-8 text-center">Opening PDF…</p>}
             {!loading && !pdfPage && !error && (
               <div className="border border-dashed border-white/15 rounded-xl py-12 text-center text-sm text-slate-500">
