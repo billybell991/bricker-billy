@@ -295,14 +295,6 @@
     height: 99.5mm;
   }
 
-  .shipping-label-print-root .set-label {
-    break-after: page;
-  }
-
-  .shipping-label-print-root .set-label:last-child {
-    break-after: auto;
-  }
-
   .shipping-label-pdf-print {
     display: block;
     width: 100mm;

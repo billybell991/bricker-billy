@@ -21,12 +21,14 @@ export function completeness(entry) {
 const positive = (n) => (Number.isFinite(Number(n)) && Number(n) > 0 ? Number(n) : null);
 
 /**
- * set: a dashboard set. entry: its Used Parts entry or null. info: { pieces, year, minifigs } looked up online or {}.
- * edit: hand-typed overrides { pieces, minifigs, note } (empty string = not overridden).
+ * set: { set_id, set_number, name, theme, condition } (a dashboard set, or just the number typed in). entry: its Used Parts
+ * entry or null. info: { name, theme, year, pieces, minifigs } looked up online or {}.
+ * edit: hand-typed overrides { name, theme, year, pieces, minifigs, note } (empty string = not overridden).
  */
 export function buildSetLabel({ set, entry = null, info = {}, edit = {} }) {
   const number = String(set.set_number || set.set_id || "").replace(/-\d+$/, "");
   const typed = (v) => (v === undefined || v === null || String(v).trim() === "" ? null : positive(v));
+  const text = (v) => String(v ?? "").trim();
   const loc = locate(
     { type: "SET", item_no: set.set_id || set.set_number, condition: set.condition === "used" ? "U" : "N" },
     { themes: { [number]: set.theme } }
@@ -35,9 +37,9 @@ export function buildSetLabel({ set, entry = null, info = {}, edit = {} }) {
   const placeholderName = !set.name || /^Set\s+\S+$/i.test(set.name);
   return {
     number,
-    name: placeholderName ? info.name || set.name || "" : set.name,
-    theme: set.theme || "",
-    year: positive(info.year),
+    name: text(edit.name) || (placeholderName ? info.name || set.name || "" : set.name),
+    theme: text(edit.theme) || set.theme || info.theme || "",
+    year: typed(edit.year) ?? positive(info.year),
     pieces: typed(edit.pieces) ?? positive(info.pieces),
     minifigs: typed(edit.minifigs) ?? positive(info.minifigs),
     used: set.condition === "used",
@@ -46,6 +48,6 @@ export function buildSetLabel({ set, entry = null, info = {}, edit = {} }) {
     status: completeness(entry),
     location: loc.source === "unmapped" && !loc.spot ? "" : describeLocation(loc),
     zone: zoneName(loc.zone),
-    note: String(edit.note || "").trim(),
+    note: text(edit.note),
   };
 }

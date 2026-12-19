@@ -228,14 +228,32 @@ async function loadSetInventory(setId) {
   };
 }
 
-/** What a set's bag label needs beyond what the dashboard already holds: { name, pieces, year, minifigs } (empty/null when unknown). */
+/** What a set's bag label needs beyond what the dashboard already holds: { name, theme, year, pieces, minifigs, image } (empty/null when unknown). */
 export async function fetchSetLabelInfo(setId) {
   const info = await rbGet(`/sets/${encodeURIComponent(setId)}/`);
+  const theme = await fetchRootTheme(info?.theme_id);
   const figs = await fetchBrickLinkMinifigs(setId);
   return {
     name: info?.name || "",
+    theme,
     pieces: Number(info?.num_parts) || null,
     year: Number(info?.year) || null,
     minifigs: figs.reduce((n, f) => n + f.qty, 0) || null,
+    image: info?.set_img_url || "",
   };
+}
+
+// A theme's top-level name ("Star Wars", "City"), which is what the sets are filed under. Left blank if it can't be found.
+async function fetchRootTheme(themeId) {
+  let name = "";
+  try {
+    for (let id = themeId, hops = 0; id && hops < 4; hops++) {
+      const theme = await rbGet(`/themes/${encodeURIComponent(id)}/`);
+      name = theme?.name || name;
+      id = theme?.parent_id;
+    }
+  } catch {
+    // the label is still useful without a theme
+  }
+  return name;
 }

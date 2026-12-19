@@ -30,12 +30,14 @@ describe("buildSetLabel", () => {
     expect(label).toMatchObject({ number: "71395", pieces: null, year: null, minifigs: null, status: null, box: false });
   });
 
-  it("uses looked-up info, and typed values win over it", () => {
-    const info = { pieces: 1000, year: 2021, minifigs: 2 };
-    expect(buildSetLabel({ set, info })).toMatchObject({ pieces: 1000, year: 2021, minifigs: 2 });
-    expect(buildSetLabel({ set, info, edit: { pieces: "250", minifigs: "", note: " missing lid " } })).toMatchObject({
+  it("typed values win over looked-up ones", () => {
+    const info = { pieces: 1000, year: 2021, minifigs: 2, theme: "Super Mario" };
+    expect(buildSetLabel({ set: { ...set, theme: "" }, info })).toMatchObject({ pieces: 1000, year: 2021, minifigs: 2, theme: "Super Mario" });
+    expect(buildSetLabel({ set, info, edit: { pieces: "250", minifigs: "", name: " Mine ", theme: "Custom", note: " missing lid " } })).toMatchObject({
       pieces: 250,
       minifigs: 2,
+      name: "Mine",
+      theme: "Custom",
       note: "missing lid",
     });
   });
