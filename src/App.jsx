@@ -29,6 +29,11 @@ const ShippingLabelsModal = lazy(() =>
     default: module.ShippingLabelsModal,
   }))
 );
+const SetLabelsModal = lazy(() =>
+  import("./components/SetLabelsModal.jsx").then((module) => ({
+    default: module.SetLabelsModal,
+  }))
+);
 
 const GH_TOKEN_KEY = "gh_access_token";
 
@@ -909,7 +914,7 @@ export default function App() {
     }
   });
   const [sellTarget, setSellTarget] = useState(null); // set being logged as sold
-  const [showShippingLabels, setShowShippingLabels] = useState(false);
+  const [labelsView, setLabelsView] = useState(null); // null | "sets" | "address" | "pdf"
   const [showEstimator, setShowEstimator] = useState(false);
   const [showOrders, setShowOrders] = useState(false);
   const [showFind, setShowFind] = useState(false);
@@ -1712,8 +1717,17 @@ export default function App() {
               items={[
                 { label: "Add Set", icon: <Plus size={14} />, hint: "Add a set to your inventory", onClick: () => setShowManualModal(true) },
                 { label: "Estimator", icon: <ScanBarcode size={14} />, hint: "What is a set worth? Type a number or scan the box", onClick: () => setShowEstimator(true) },
+              ]}
+            />
+            <HeaderMenu
+              label="Labels"
+              icon={<Printer size={14} />}
+              align="left"
+              items={[
+                { label: "Set labels", icon: "🏷️", hint: "Bag labels with the set number, photo and piece count", onClick: () => setLabelsView("sets") },
                 { divider: true },
-                { label: "Shipping labels", icon: <Printer size={14} />, hint: "Print address labels", onClick: () => setShowShippingLabels(true) },
+                { label: "Address label", icon: <Printer size={14} />, hint: "Print a shipping address label", onClick: () => setLabelsView("address") },
+                { label: "Crop shipping PDF", icon: <Printer size={14} />, hint: "Fit a carrier's label PDF to 4 × 6", onClick: () => setLabelsView("pdf") },
               ]}
             />
             <HeaderMenu
@@ -2137,9 +2151,13 @@ export default function App() {
         />
       )}
 
-      {showShippingLabels && (
+      {labelsView && (
         <Suspense fallback={<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 text-white">Loading label tools…</div>}>
-          <ShippingLabelsModal onClose={() => setShowShippingLabels(false)} />
+          {labelsView === "sets" ? (
+            <SetLabelsModal onClose={() => setLabelsView(null)} sets={sets} usedSets={usedParts.sets} />
+          ) : (
+            <ShippingLabelsModal key={labelsView} initialTab={labelsView} onClose={() => setLabelsView(null)} />
+          )}
         </Suspense>
       )}
     </div>

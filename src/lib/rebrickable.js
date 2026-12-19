@@ -227,3 +227,15 @@ async function loadSetInventory(setId) {
     minifigNotes: minifigs.notes,
   };
 }
+
+/** What a set's bag label needs beyond what the dashboard already holds: { name, pieces, year, minifigs } (empty/null when unknown). */
+export async function fetchSetLabelInfo(setId) {
+  const info = await rbGet(`/sets/${encodeURIComponent(setId)}/`);
+  const figs = await fetchBrickLinkMinifigs(setId);
+  return {
+    name: info?.name || "",
+    pieces: Number(info?.num_parts) || null,
+    year: Number(info?.year) || null,
+    minifigs: figs.reduce((n, f) => n + f.qty, 0) || null,
+  };
+}
