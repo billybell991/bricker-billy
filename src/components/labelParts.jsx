@@ -355,6 +355,18 @@ export function useLabelNudge() {
 export const nudgeCss = ({ x, y }) =>
   `@media print { .shipping-label-print-root { overflow: hidden; } .shipping-label-print-root .shipping-label, .shipping-label-print-root .shipping-label-pdf-print { transform: translate(${x}mm, ${y}mm); } }`;
 
+/** Collapsed by default: the settings that are fine out of the box and only need touching if a print comes out wrong. */
+export function FineTuning({ children }) {
+  return (
+    <details className="shipping-label-controls rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+      <summary className="cursor-pointer text-xs font-semibold text-slate-400 uppercase tracking-wider">
+        Printer fine-tuning <span className="normal-case tracking-normal font-normal text-slate-500">(only if a print looks off)</span>
+      </summary>
+      <div className="mt-3 space-y-4">{children}</div>
+    </details>
+  );
+}
+
 /** Arrow buttons that move the printed label in 0.5 mm steps. */
 export function PrintAlignment({ nudge, onChange }) {
   const move = (dx, dy) => onChange({ x: nudge.x + dx, y: nudge.y + dy });

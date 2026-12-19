@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Printer, Search, X } from "lucide-react";
-import { BorderPicker, LabelBorder, PrintAlignment, nudgeCss, useLabelBorder, useLabelNudge } from "./labelParts.jsx";
+import { BorderPicker, FineTuning, LabelBorder, PrintAlignment, nudgeCss, useLabelBorder, useLabelNudge } from "./labelParts.jsx";
 import { fetchSetLabelInfo } from "../lib/rebrickable.js";
 import { buildSetLabel, usedEntryFor } from "../lib/setLabel.js";
 import { canShow, thermalPhoto } from "../lib/thermalImage.js";
@@ -19,97 +19,30 @@ const readInfoCache = () => {
   }
 };
 
-const PHOTO_KEY = "label_photo";
-const PHOTO_MODES = [
-  { id: "bw", name: "Crisp B&W", hint: "Pure black dots, best for label printers" },
-  { id: "gray", name: "Gray boost", hint: "Greyscale with extra contrast" },
-  { id: "original", name: "Original", hint: "Left to the printer driver" },
-];
+const PHOTO_CONTRAST = 1.6;
 
-/** How the set photo is prepared for printing, remembered on this device. */
-function useLabelPhoto() {
-  const [photo, setPhoto] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(PHOTO_KEY)) || {};
-      return {
-        mode: PHOTO_MODES.some((m) => m.id === saved.mode) ? saved.mode : "bw",
-        contrast: Math.min(2.5, Math.max(1, Number(saved.contrast) || 1.6)),
-      };
-    } catch {
-      return { mode: "bw", contrast: 1.6 };
-    }
-  });
-  const change = (next) => {
-    const value = { ...photo, ...next };
-    setPhoto(value);
-    try {
-      localStorage.setItem(PHOTO_KEY, JSON.stringify(value));
-    } catch {
-      // not remembered; the choice still applies until the window closes
-    }
-  };
-  return [photo, change];
-}
-
-function PhotoControls({ photo, onChange }) {
-  return (
-    <fieldset className="shipping-label-controls">
-      <legend className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Set photo</legend>
-      <div className="grid grid-cols-3 gap-1.5">
-        {PHOTO_MODES.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            onClick={() => onChange({ mode: m.id })}
-            aria-pressed={photo.mode === m.id}
-            title={m.hint}
-            className={`rounded-lg px-2 py-2 text-xs font-bold border ${photo.mode === m.id ? "border-lego-yellow bg-lego-blue/25 text-white" : "border-white/10 bg-white/5 hover:bg-white/10 text-slate-300"}`}
-          >
-            {m.name}
-          </button>
-        ))}
-      </div>
-      {photo.mode === "bw" && (
-        <label className="flex items-center gap-3 mt-2 text-xs text-slate-400">
-          Punch
-          <input
-            type="range"
-            min="1"
-            max="2.5"
-            step="0.1"
-            value={photo.contrast}
-            onChange={(event) => onChange({ contrast: Number(event.target.value) })}
-            className="flex-1"
-            aria-label="Photo contrast"
-          />
-          <span className="w-8 tabular-nums text-right">{photo.contrast.toFixed(1)}</span>
-        </label>
-      )}
-    </fieldset>
-  );
-}
-
-function SetPhoto({ sources, mode, contrast }) {
-  // Crisp B&W needs the browser to be allowed to read the picture's pixels; where it isn't (BrickLink's pictures), the
-  // greyscale-boost version of the same picture is used instead. Nothing at all beats a broken-image icon on a label.
+function SetPhoto({ sources }) {
+  // Pure black-and-white dots are what a thermal printer prints best, but the browser may only read the pixels of a
+  // picture whose server allows it (BrickLink's does, Rebrickable's doesn't), so each is tried in turn. If none can be
+  // converted, the first that loads is shown as boosted greyscale. Nothing at all beats a broken-image icon on a label.
   const [shown, setShown] = useState(null);
-  const key = `${sources.join("|")}|${mode}|${contrast}`;
+  const key = sources.join("|");
   useEffect(() => {
     let cancelled = false;
     setShown(null);
     (async () => {
       for (const src of sources) {
-        if (mode === "bw") {
-          try {
-            const url = await thermalPhoto(src, { contrast });
-            if (!cancelled) setShown({ src: url, className: "set-photo-bw" });
-            return;
-          } catch {
-            // fall through to the plain picture
-          }
+        try {
+          const url = await thermalPhoto(src, { contrast: PHOTO_CONTRAST });
+          if (!cancelled) setShown({ src: url, className: "set-photo-bw" });
+          return;
+        } catch {
+          // this picture can't be read; try the next
         }
+      }
+      for (const src of sources) {
         if (await canShow(src)) {
-          if (!cancelled) setShown({ src, className: mode === "original" ? "" : "set-photo-gray" });
+          if (!cancelled) setShown({ src, className: "set-photo-gray" });
           return;
         }
       }
@@ -117,7 +50,7 @@ function SetPhoto({ sources, mode, contrast }) {
     return () => {
       cancelled = true;
     };
-    // key covers sources, mode and contrast
+    // key covers sources
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   if (!shown) return null;
@@ -125,7 +58,7 @@ function SetPhoto({ sources, mode, contrast }) {
 }
 
 /** A 150 × 100 mm bag label. The set number is the biggest thing on it and shrinks only as far as it must to fit. */
-function SetLabel({ label, photos, border, photo }) {
+function SetLabel({ label, photos, border }) {
   const bandRef = useRef(null);
   const numberRef = useRef(null);
 
@@ -152,7 +85,7 @@ function SetLabel({ label, photos, border, photo }) {
         </div>
         <div className="set-label-row">
           <div className="set-label-photo">
-            <SetPhoto sources={photos} mode={photo.mode} contrast={photo.contrast} />
+            <SetPhoto sources={photos} />
           </div>
           <div className="set-label-info">
             <p className="set-label-name">{label.name}</p>
@@ -199,7 +132,6 @@ export function SetLabelsModal({ onClose, sets, usedSets }) {
   const [edits, setEdits] = useState({});
   const [border, setBorder] = useLabelBorder();
   const [nudge, setNudge] = useLabelNudge();
-  const [photo, setPhoto] = useLabelPhoto();
   const alive = useRef(true);
   useEffect(() => () => { alive.current = false; }, []);
 
@@ -250,7 +182,7 @@ export function SetLabelsModal({ onClose, sets, usedSets }) {
   const entry = set ? usedEntryFor(usedSets, set) : null;
   const prefill = set ? buildSetLabel({ set, entry, info }) : null;
   const label = set ? buildSetLabel({ set, entry, info, edit }) : null;
-  const photos = set ? [owned?.image_url, info.image, setImageUrl(setId)].filter(Boolean) : [];
+  const photos = set ? [owned?.image_url, setImageUrl(setId), info.image].filter(Boolean) : [];
 
   const looking = Boolean(setId) && !infos[setId] && !errors[setId];
   const setEdit = (field, value) => setEdits((all) => ({ ...all, [setId]: { ...all[setId], [field]: value } }));
@@ -258,7 +190,7 @@ export function SetLabelsModal({ onClose, sets, usedSets }) {
   const printRoot = createPortal(
     <div className="shipping-label-print-root" aria-hidden="true">
       <style>{`@page { size: 150mm 100mm; margin: 0; } ${nudgeCss(nudge)}`}</style>
-      {label && <SetLabel label={label} photos={photos} border={border} photo={photo} />}
+      {label && <SetLabel label={label} photos={photos} border={border} />}
     </div>,
     document.body
   );
@@ -346,7 +278,7 @@ export function SetLabelsModal({ onClose, sets, usedSets }) {
               {label ? (
                 <>
                   <div className="set-label-preview shadow-xl" aria-label={`Label preview for set ${label.number}`}>
-                    <SetLabel label={label} photos={photos} border={border} photo={photo} />
+                    <SetLabel label={label} photos={photos} border={border} />
                   </div>
                   <button
                     onClick={() => window.print()}
@@ -362,10 +294,9 @@ export function SetLabelsModal({ onClose, sets, usedSets }) {
                 <p className="text-sm text-slate-500 py-24 text-center">Enter a set number to see its label.</p>
               )}
               <div className="w-full max-w-[560px]">
-                <PhotoControls photo={photo} onChange={setPhoto} />
-              </div>
-              <div className="w-full max-w-[560px]">
-                <PrintAlignment nudge={nudge} onChange={setNudge} />
+                <FineTuning>
+                  <PrintAlignment nudge={nudge} onChange={setNudge} />
+                </FineTuning>
               </div>
               <div className="w-full max-w-[560px]">
                 <BorderPicker value={border} onChange={setBorder} columns="grid-cols-5" />

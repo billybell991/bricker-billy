@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
 import { FileUp, Printer, RotateCw, X } from "lucide-react";
 import logoUrl from "../assets/bricker-billy-logo.png";
-import { BorderPicker, LabelBorder, PrintAlignment, nudgeCss, useLabelBorder, useLabelNudge } from "./labelParts.jsx";
+import { BorderPicker, FineTuning, LabelBorder, PrintAlignment, nudgeCss, useLabelBorder, useLabelNudge } from "./labelParts.jsx";
 import { hardenCanvas } from "../lib/thermalImage.js";
 
 const QUALITY_KEY = "label_shipping_quality";
@@ -489,7 +489,9 @@ export function ShippingLabelsModal({ onClose, initialTab = "address" }) {
                 Print address label
               </button>
               <div className="w-full">
-                <PrintAlignment nudge={nudge} onChange={setNudge} />
+                <FineTuning>
+                  <PrintAlignment nudge={nudge} onChange={setNudge} />
+                </FineTuning>
               </div>
               <div className="w-full">
                 <BorderPicker value={border} onChange={setBorder} columns="grid-cols-5" />
@@ -536,9 +538,11 @@ export function ShippingLabelsModal({ onClose, initialTab = "address" }) {
             <p className="shipping-label-controls text-xs text-slate-500 mb-4">
               Drag the crop box to move it; drag a corner to resize. Rotate the page if needed. The selection is fitted to 100 × 150 mm when printed.
             </p>
-            <div className="mb-4 max-w-sm space-y-4">
-              <PrintQuality quality={quality} onChange={setQuality} />
-              <PrintAlignment nudge={nudge} onChange={setNudge} />
+            <div className="mb-4 max-w-sm">
+              <FineTuning>
+                <PrintQuality quality={quality} onChange={setQuality} />
+                <PrintAlignment nudge={nudge} onChange={setNudge} />
+              </FineTuning>
             </div>
             {loading && <p className="text-sm text-slate-400 py-8 text-center">Opening PDF…</p>}
             {!loading && !pdfPage && !error && (
