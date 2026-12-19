@@ -19,8 +19,6 @@ const readInfoCache = () => {
   }
 };
 
-const PHOTO_CONTRAST = 1.6;
-
 function SetPhoto({ sources }) {
   // Pure black-and-white dots are what a thermal printer prints best, but the browser may only read the pixels of a
   // picture whose server allows it (BrickLink's does, Rebrickable's doesn't), so each is tried in turn. If none can be
@@ -33,7 +31,7 @@ function SetPhoto({ sources }) {
     (async () => {
       for (const src of sources) {
         try {
-          const url = await thermalPhoto(src, { contrast: PHOTO_CONTRAST });
+          const url = await thermalPhoto(src);
           if (!cancelled) setShown({ src: url, className: "set-photo-bw" });
           return;
         } catch {

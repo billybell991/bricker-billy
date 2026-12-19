@@ -240,9 +240,16 @@
   font-style: italic;
 }
 
-/* Photo for a thermal printer: the dithered version is already pure black and white, the grey one is boosted to match. */
+/* Photo for a thermal printer: the dithered version is already pure black and white, the grey one is boosted to match.
+   On screen it is smoothed down to the preview's size; printed, every pixel is one printer dot, so it stays sharp. */
 .set-photo-bw {
-  image-rendering: pixelated;
+  image-rendering: auto;
+}
+
+@media print {
+  .set-photo-bw {
+    image-rendering: pixelated;
+  }
 }
 
 .set-photo-gray {
