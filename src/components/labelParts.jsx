@@ -327,15 +327,17 @@ export function BorderPicker({ value, onChange, columns = "grid-cols-4" }) {
 const NUDGE_KEY = "label_nudge";
 const NUDGE_STEP = 0.5;
 const NUDGE_MAX = 15;
+// Measured from a test print on the LeftHans2 LH-560: it prints about 2 mm low, so every label starts 2 mm higher.
+export const DEFAULT_NUDGE = { x: 0, y: -2 };
 
 /** How far (mm) to shift everything on the page when printing, to cancel the printer's own offset. Saved on this device. */
 export function useLabelNudge() {
   const [nudge, setNudge] = useState(() => {
     try {
-      const { x, y } = JSON.parse(localStorage.getItem(NUDGE_KEY)) || {};
-      return { x: Number(x) || 0, y: Number(y) || 0 };
+      const saved = JSON.parse(localStorage.getItem(NUDGE_KEY));
+      return saved ? { x: Number(saved.x) || 0, y: Number(saved.y) || 0 } : DEFAULT_NUDGE;
     } catch {
-      return { x: 0, y: 0 };
+      return DEFAULT_NUDGE;
     }
   });
   const change = (next) => {
@@ -371,12 +373,12 @@ export function FineTuning({ children }) {
 export function PrintAlignment({ nudge, onChange }) {
   const move = (dx, dy) => onChange({ x: nudge.x + dx, y: nudge.y + dy });
   const arrow = "p-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300";
-  const describe = (v, minus, plus) => (v === 0 ? "centred" : `${Math.abs(v)} mm ${v < 0 ? minus : plus}`);
+  const describe = (v, minus, plus) => (v === 0 ? "none" : `${Math.abs(v)} mm ${v < 0 ? minus : plus}`);
   return (
     <fieldset className="shipping-label-controls">
       <legend className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Print alignment</legend>
       <p className="text-[11px] text-slate-500 mb-2">
-        Printing off-centre? Move the label the opposite way (printing too low: press up). Saved on this device.
+        Starts 2 mm up to suit your label printer. Still off-centre? Move the label the opposite way (printing too low: press up). Saved on this device.
       </p>
       <div className="flex items-center gap-3">
         <div className="grid grid-cols-3 gap-1 w-fit">
@@ -384,7 +386,7 @@ export function PrintAlignment({ nudge, onChange }) {
           <button type="button" className={arrow} onClick={() => move(0, -NUDGE_STEP)} aria-label="Move label up 0.5 mm"><ArrowUp size={14} /></button>
           <span />
           <button type="button" className={arrow} onClick={() => move(-NUDGE_STEP, 0)} aria-label="Move label left 0.5 mm"><ArrowLeft size={14} /></button>
-          <button type="button" className={arrow} onClick={() => onChange({ x: 0, y: 0 })} aria-label="Reset alignment" title="Reset"><RotateCcw size={14} /></button>
+          <button type="button" className={arrow} onClick={() => onChange(DEFAULT_NUDGE)} aria-label="Reset alignment to the standard setting" title="Back to standard"><RotateCcw size={14} /></button>
           <button type="button" className={arrow} onClick={() => move(NUDGE_STEP, 0)} aria-label="Move label right 0.5 mm"><ArrowRight size={14} /></button>
           <span />
           <button type="button" className={arrow} onClick={() => move(0, NUDGE_STEP)} aria-label="Move label down 0.5 mm"><ArrowDown size={14} /></button>
