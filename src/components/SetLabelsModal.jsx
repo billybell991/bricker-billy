@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Printer, Search, X } from "lucide-react";
-import { BrickBorder } from "./labelParts.jsx";
+import { BorderPicker, LabelBorder, useLabelBorder } from "./labelParts.jsx";
 import { fetchSetLabelInfo } from "../lib/rebrickable.js";
 import { buildSetLabel, usedEntryFor } from "../lib/setLabel.js";
 import { bareSetNo, normalizeSetId, setImageUrl } from "../lib/usedParts.js";
@@ -28,7 +28,7 @@ function SetPhoto({ sources }) {
 }
 
 /** A 150 × 100 mm bag label. The set number is the biggest thing on it and shrinks only as far as it must to fit. */
-function SetLabel({ label, photos }) {
+function SetLabel({ label, photos, border }) {
   const bandRef = useRef(null);
   const numberRef = useRef(null);
 
@@ -48,7 +48,7 @@ function SetLabel({ label, photos }) {
   const missing = label.status?.startsWith("Missing");
   return (
     <div className="shipping-label set-label">
-      <BrickBorder />
+      <LabelBorder style={border} />
       <div className="set-label-body">
         <div className="set-label-number" ref={bandRef}>
           <span ref={numberRef}>{label.number}</span>
@@ -101,6 +101,7 @@ export function SetLabelsModal({ onClose, sets, usedSets }) {
   const [infos, setInfos] = useState(readInfoCache);
   const [errors, setErrors] = useState({});
   const [edits, setEdits] = useState({});
+  const [border, setBorder] = useLabelBorder();
   const alive = useRef(true);
   useEffect(() => () => { alive.current = false; }, []);
 
@@ -159,7 +160,7 @@ export function SetLabelsModal({ onClose, sets, usedSets }) {
   const printRoot = createPortal(
     <div className="shipping-label-print-root" aria-hidden="true">
       <style>{"@page { size: 150mm 100mm; margin: 0; }"}</style>
-      {label && <SetLabel label={label} photos={photos} />}
+      {label && <SetLabel label={label} photos={photos} border={border} />}
     </div>,
     document.body
   );
@@ -247,7 +248,7 @@ export function SetLabelsModal({ onClose, sets, usedSets }) {
               {label ? (
                 <>
                   <div className="set-label-preview shadow-xl" aria-label={`Label preview for set ${label.number}`}>
-                    <SetLabel label={label} photos={photos} />
+                    <SetLabel label={label} photos={photos} border={border} />
                   </div>
                   <button
                     onClick={() => window.print()}
@@ -262,6 +263,9 @@ export function SetLabelsModal({ onClose, sets, usedSets }) {
               ) : (
                 <p className="text-sm text-slate-500 py-24 text-center">Enter a set number to see its label.</p>
               )}
+              <div className="w-full max-w-[560px]">
+                <BorderPicker value={border} onChange={setBorder} columns="grid-cols-5" />
+              </div>
             </div>
           </div>
         </div>

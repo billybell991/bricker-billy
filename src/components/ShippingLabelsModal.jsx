@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
 import { FileUp, Printer, RotateCw, X } from "lucide-react";
 import logoUrl from "../assets/bricker-billy-logo.png";
-import { BrickBorder } from "./labelParts.jsx";
+import { BorderPicker, LabelBorder, useLabelBorder } from "./labelParts.jsx";
 
 GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
@@ -24,7 +24,7 @@ const CROP_HANDLES = [
 const ADDRESS_MAX_PT = 24;
 const ADDRESS_MIN_PT = 12;
 
-function AddressLabel({ lines, orderNumber }) {
+function AddressLabel({ lines, orderNumber, border }) {
   const labelRef = useRef(null);
   const textRef = useRef(null);
   const linesKey = lines.join("\n");
@@ -46,7 +46,7 @@ function AddressLabel({ lines, orderNumber }) {
 
   return (
     <div className="shipping-label" ref={labelRef}>
-      <BrickBorder />
+      <LabelBorder style={border} />
       <img className="shipping-label-logo" src={logoUrl} alt="Bricker Billy LEGO Store" />
       <div className="shipping-label-text" ref={textRef}>
         <div className="shipping-address-lines">
@@ -108,6 +108,7 @@ function cropFromDrag(start, current, pageSize) {
 
 export function ShippingLabelsModal({ onClose, initialTab = "address" }) {
   const [activeTab, setActiveTab] = useState(initialTab);
+  const [border, setBorder] = useLabelBorder();
   const [address, setAddress] = useState("");
   const [orderNumber, setOrderNumber] = useState("");
   const [pdfPage, setPdfPage] = useState(null);
@@ -314,7 +315,7 @@ export function ShippingLabelsModal({ onClose, initialTab = "address" }) {
   };
 
   const addressLines = address.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  const addressLabel = <AddressLabel lines={addressLines} orderNumber={orderNumber.trim()} />;
+  const addressLabel = <AddressLabel lines={addressLines} orderNumber={orderNumber.trim()} border={border} />;
 
   // Printing happens from a sibling of the app root so the dashboard can be removed from the print layout entirely.
   const printRoot = createPortal(
@@ -405,6 +406,9 @@ export function ShippingLabelsModal({ onClose, initialTab = "address" }) {
                 <Printer size={16} />
                 Print address label
               </button>
+              <div className="w-full">
+                <BorderPicker value={border} onChange={setBorder} columns="grid-cols-5" />
+              </div>
             </div>
           </div>
         ) : (
