@@ -17,6 +17,8 @@ import { HeaderMenu } from "./components/HeaderMenu.jsx";
 import { EstimatorModal } from "./components/EstimatorModal.jsx";
 import { OrdersModal } from "./components/OrdersModal.jsx";
 import { FindModal } from "./components/FindModal.jsx";
+import { PostageModal } from "./components/PostageModal.jsx";
+import { StampInventoryModal } from "./components/StampInventoryModal.jsx";
 import { useAuth } from "./lib/auth.jsx";
 import { useLooseParts } from "./lib/useLooseParts.js";
 import { useUsedParts } from "./lib/useUsedParts.js";
@@ -918,6 +920,7 @@ export default function App() {
   const [showEstimator, setShowEstimator] = useState(false);
   const [showOrders, setShowOrders] = useState(false);
   const [showFind, setShowFind] = useState(false);
+  const [shippingView, setShippingView] = useState(null); // null | "postage" | "stamps"
 
   const fetchData = useCallback((isRefresh = false) => {
     if (isRefresh) setSyncing(true);
@@ -1731,6 +1734,15 @@ export default function App() {
               ]}
             />
             <HeaderMenu
+              label="Shipping"
+              icon="✉️"
+              align="left"
+              items={[
+                { label: "Postage calculator", icon: "🧮", hint: "Enter the weight: which stamps to use", onClick: () => setShippingView("postage") },
+                { label: "Stamp inventory", icon: "📮", hint: "How many of each stamp you have", onClick: () => setShippingView("stamps") },
+              ]}
+            />
+            <HeaderMenu
               label="Parts"
               icon="🧩"
               align="left"
@@ -2142,6 +2154,8 @@ export default function App() {
       {showEstimator && <EstimatorModal onClose={() => setShowEstimator(false)} />}
       {showOrders && <OrdersModal onClose={() => setShowOrders(false)} themes={themeBySetNumber} />}
       {showFind && <FindModal onClose={() => setShowFind(false)} themes={themeBySetNumber} />}
+      {shippingView === "postage" && <PostageModal onClose={() => setShippingView(null)} />}
+      {shippingView === "stamps" && <StampInventoryModal onClose={() => setShippingView(null)} />}
 
       {/* ── GitHub Token Modal ── */}
       {showTokenModal && (
