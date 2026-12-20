@@ -6,7 +6,7 @@ export const onRequestGet = async ({ request, env }) => {
   if (!hasBrickLinkCreds(env)) return json({ error: "BrickLink isn't set up on the server." }, 503);
   const q = new URL(request.url).searchParams;
   const item = {
-    type: q.get("type") === "M" ? "M" : "P",
+    type: q.get("type") === "M" ? "M" : q.get("type") === "S" ? "S" : "P",
     item_no: (q.get("item_no") || "").trim(),
     color_id: parseInt(q.get("color_id"), 10) || 0,
     condition: q.get("condition") === "N" ? "N" : "U",

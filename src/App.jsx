@@ -5,6 +5,7 @@ import { AdModal } from "./components/AdModal.jsx";
 import { AddToBrickLinkModal } from "./components/AddToBrickLinkModal.jsx";
 import { BulkListSetsModal } from "./components/BulkListSetsModal.jsx";
 import { SalesReportModal } from "./components/SalesReportModal.jsx";
+import { StoreCheckModal } from "./components/StoreCheckModal.jsx";
 import { onBrickLink } from "./lib/bulkSets.js";
 import { SummaryBar } from "./components/SummaryBar.jsx";
 import { TodayStrip } from "./components/TodayStrip.jsx";
@@ -910,6 +911,7 @@ export default function App() {
   const [blTarget, setBlTarget] = useState(null); // for the Add to BrickLink modal
   const [showBulkList, setShowBulkList] = useState(false);
   const [showSales, setShowSales] = useState(false);
+  const [showStoreCheck, setShowStoreCheck] = useState(false);
   const [listingOverrides, setListingOverrides] = useState({});
   const [setMeta, setSetMeta] = useState({}); // { [setId]: { notes, condition } }
   const [showManualModal, setShowManualModal] = useState(false);
@@ -1762,6 +1764,7 @@ export default function App() {
               items={[
                 { label: "Loose Parts", icon: "🔩", hint: `${looseParts.stock.length} lots · identify from a photo and list on BrickLink`, onClick: () => setShowLooseParts(true) },
                 { label: "Wanted", icon: "🧩", hint: `${countOutstanding(usedParts.sets)} parts to order from BrickLink for used sets`, onClick: () => setShowUsedParts(true) },
+                { label: "Store check", icon: "🔎", hint: "Slow lots to reprice, parts with no bin tag", hidden: !user.isAdmin, onClick: () => setShowStoreCheck(true) },
               ]}
             />
 
@@ -2131,6 +2134,7 @@ export default function App() {
 
       {showBulkList && <BulkListSetsModal sets={sets} onListed={markManyListedOnBrickLink} onClose={() => setShowBulkList(false)} />}
       {showSales && <SalesReportModal soldSets={soldSets} stock={sets} onClose={() => setShowSales(false)} />}
+      {showStoreCheck && <StoreCheckModal onClose={() => setShowStoreCheck(false)} />}
 
       {/* ── Sold Modal ── */}
       {sellTarget && (

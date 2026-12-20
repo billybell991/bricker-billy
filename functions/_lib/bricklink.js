@@ -310,7 +310,17 @@ export function slimLots(lots) {
     remarks: lot.remarks || "",
     description: lot.description || "",
     stock_room: lot.is_stock_room ? lot.stock_room_id || true : false,
+    created: lot.date_created || "",
   }));
+}
+
+/** Changes the price of one existing store lot. Returns the new unit price string; throws with BrickLink's message on failure. */
+export async function repriceLot(env, inventoryId, unitPrice, fetchImpl = fetch) {
+  const price = Number(unitPrice);
+  if (!/^\d{1,12}$/.test(String(inventoryId))) throw new Error("Unknown lot.");
+  if (!(price > 0 && price < 100000)) throw new Error("Enter a price above $0.");
+  await blWrite(env, "PUT", `${API}/inventories/${inventoryId}`, { unit_price: price.toFixed(4) }, fetchImpl);
+  return price.toFixed(4);
 }
 
 /** Every lot in your BrickLink store (read-only, never cached), slimmed down with slimLots. */
