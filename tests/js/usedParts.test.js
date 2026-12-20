@@ -11,6 +11,7 @@ import {
   sanitizeUsedSets,
   setCatalogUrl,
   wantedEntriesToSend,
+  wantedToRemove,
 } from "../../src/lib/usedParts.js";
 
 const wanted = (item_no, color_id, minqty, remarks, type = "P") => ({ type, item_no, color_id, minqty, remarks });
@@ -131,6 +132,16 @@ describe("importing a BrickLink wanted list as missing parts", () => {
     const fig = { ...createUsedSet({ set_id: "poc007", value: "25" }), set_id: "poc007" };
     expect(sanitizeUsedSets(JSON.parse(JSON.stringify([fig])))[0].value).toBe(25);
     expect(createUsedSet({ value: "abc" }).value).toBe(0);
+  });
+
+  it("lists wanted-list entries for parts you've found, unless something else still needs them", () => {
+    const { sets } = importWantedItems([], ITEMS);
+    const items = ITEMS;
+    expect(wantedToRemove(sets, items)).toEqual([]);
+    const found = sets.map((s) => ({ ...s, parts: s.parts.map((p) => (p.item_no === "3938" ? { ...p, status: "received" } : p)) }));
+    expect(wantedToRemove(found, items).map((w) => w.item_no)).toEqual(["3938"]);
+    const stillNeeded = [...found, { ...createUsedSet({ set_id: "99999" }), parts: [createPart({ item_no: "3938", color_id: 86 })] }];
+    expect(wantedToRemove(stillNeeded, items)).toEqual([]);
   });
 
   it("still adds the -1 suffix to hand-typed set numbers", () => {

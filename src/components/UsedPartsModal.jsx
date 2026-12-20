@@ -1,5 +1,5 @@
 import { Fragment, useState, useMemo, useRef } from "react";
-import { X, Plus, Trash2, ChevronDown, ChevronRight, Download, Upload, ExternalLink, ListPlus, List } from "lucide-react";
+import { X, Plus, Trash2, Check, ChevronDown, ChevronRight, Download, Upload, ExternalLink, ListPlus, List } from "lucide-react";
 import {
   ITEM_TYPES,
   STATUSES,
@@ -25,6 +25,7 @@ import {
   buildWantedIndex,
   wantedLookup,
   isOnWantedList,
+  wantedToRemove,
   swapMinifigForParts,
   isSetNumber,
 } from "../lib/usedParts.js";
@@ -102,17 +103,24 @@ function AddPartForm({ onAdd }) {
 
 function PartRow({ part, wanted, onChange, onDelete, onSwapForParts }) {
   const [open, setOpen] = useState(false);
+  const found = part.status === "received";
   return (
     <>
-    <tr className="border-t border-white/5">
+    <tr className={`border-t border-white/5 ${found ? "opacity-60" : ""}`}>
       <td className="py-1.5 pr-2">
         <div className="flex items-center gap-2">
           {part.type === "M" && <FigToggle open={open} onClick={() => setOpen((v) => !v)} />}
-          <Thumb src={itemImageUrl(part)} className="w-8 h-8" />
+          <Thumb src={itemImageUrl(part)} className="w-14 h-14" />
           <a href={itemCatalogUrl(part)} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline font-mono text-xs">
             {part.item_no}
           </a>
-          <WantedBadge wanted={wanted} />
+          {found && wanted ? (
+            <span className="text-[10px] font-bold rounded-full px-1.5 py-0.5 border whitespace-nowrap bg-amber-500/15 text-amber-300 border-amber-500/30" title="Found, but still on your BrickLink wanted list. Remove it there.">
+              Found · still on BL list
+            </span>
+          ) : (
+            <WantedBadge wanted={wanted} />
+          )}
         </div>
       </td>
       <td className="py-1.5 pr-2 text-xs text-slate-300">{typeLabel(part.type)}</td>
@@ -131,8 +139,19 @@ function PartRow({ part, wanted, onChange, onDelete, onSwapForParts }) {
           {STATUSES.map((s) => <option key={s} value={s} className="bg-lego-card text-white">{s}</option>)}
         </select>
       </td>
-      <td className="py-1.5 text-right">
-        <button onClick={onDelete} className="text-slate-500 hover:text-red-400" title="Remove">
+      <td className="py-1.5 text-right whitespace-nowrap">
+        {!found && (
+          <button onClick={() => onChange({ status: "received" })} className="text-slate-500 hover:text-green-400 mr-2" title="Found it: keeps the line, marks it received">
+            <Check size={16} />
+          </button>
+        )}
+        <button
+          onClick={() => {
+            if (!wanted || window.confirm("Remove this line from the dashboard? It stays on your BrickLink wanted list. Use the check mark instead if you found the part.")) onDelete();
+          }}
+          className="text-slate-500 hover:text-red-400"
+          title={wanted ? "Remove from the dashboard only (not from BrickLink)" : "Remove"}
+        >
           <Trash2 size={14} />
         </button>
       </td>
@@ -392,7 +411,7 @@ const BL_UPLOAD_URL = "https://www.bricklink.com/v2/wanted/upload.page?wantedMor
 // The one place to get new missing parts onto your BrickLink wanted list. BrickLink has no wanted-list API, so this
 // copies the new parts as BrickLink XML and opens BrickLink's upload page; you paste and upload there, then confirm here
 // and the parts are recorded as being on your list.
-function WantedSyncPanel({ entries, xml, wantedCount, untracked, notice, viewing, onToggleView, onMarkSent, onImport, onClear, onAddAll, onDownload }) {
+function WantedSyncPanel({ entries, xml, wantedCount, untracked, toRemove, stats, onRemoved, notice, viewing, onToggleView, onMarkSent, onImport, onClear, onAddAll, onDownload }) {
   const fileRef = useRef(null);
   const [batch, setBatch] = useState(null); // { entries, xml, copied } while a send is under way
   const [more, setMore] = useState(false);
@@ -496,7 +515,37 @@ function WantedSyncPanel({ entries, xml, wantedCount, untracked, notice, viewing
   const small = "flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg";
   return (
     <div className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 flex flex-col gap-2">
+      {wantedCount > 0 && (
+        <div className="flex items-center gap-2 flex-wrap text-[11px] font-bold">
+          <span className="rounded-full px-2.5 py-1 border bg-green-500/15 text-green-300 border-green-500/30">{stats.inSync} on BrickLink</span>
+          <span className={`rounded-full px-2.5 py-1 border ${stats.notYet ? "bg-blue-500/15 text-blue-300 border-blue-500/30" : "bg-white/5 text-slate-500 border-white/10"}`}>{stats.notYet} not on BrickLink yet</span>
+          <span className={`rounded-full px-2.5 py-1 border ${toRemove.length ? "bg-amber-500/15 text-amber-300 border-amber-500/30" : "bg-white/5 text-slate-500 border-white/10"}`}>{toRemove.length} found, remove from BrickLink</span>
+        </div>
+      )}
       {main}
+      {toRemove.length > 0 && (
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 flex flex-col gap-2">
+          <p className="text-sm font-bold text-amber-200">You found these, but they're still on your BrickLink wanted list</p>
+          <div className="flex flex-col gap-1">
+            {toRemove.map((w, n) => (
+              <div key={`${w.type}|${w.item_no}|${w.color_id}|${n}`} className="flex items-center gap-3">
+                <Thumb src={itemImageUrl(w)} className="w-14 h-14" />
+                <a href={itemCatalogUrl(w)} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline font-mono text-xs">{w.item_no}</a>
+                <span className="text-xs text-slate-300">{w.type === "P" ? colorName(w.color_id) : "Minifig"} · ×{w.minqty} · for {w.remarks || "no remark"}</span>
+              </div>
+            ))}
+          </div>
+          <p className="text-[11px] text-slate-400">BrickLink has no way for this app to delete them. Open your wanted list, tick these, and delete.</p>
+          <div className="flex gap-2 flex-wrap">
+            <a href={BL_WANTED_URL} target="_blank" rel="noreferrer" className="bg-lego-blue hover:bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-lg inline-flex items-center gap-1.5">
+              <ExternalLink size={13} /> Open my BrickLink wanted list
+            </a>
+            <button onClick={() => onRemoved(toRemove)} className="bg-green-600 hover:bg-green-500 text-white text-xs font-bold px-3 py-2 rounded-lg">
+              Done, I removed them on BrickLink
+            </button>
+          </div>
+        </div>
+      )}
       {(notice || error) && (
         <p className="text-xs">
           {notice && <span className="text-green-300">{notice} </span>}
@@ -569,7 +618,7 @@ function WantedListTable({ items }) {
             <tr key={`${i.type}|${i.item_no}|${i.color_id}|${n}`} className="border-t border-white/5">
               <td className="py-1.5 pr-2">
                 <div className="flex items-center gap-2">
-                  <Thumb src={itemImageUrl(i)} className="w-8 h-8" />
+                  <Thumb src={itemImageUrl(i)} className="w-14 h-14" />
                   <a href={itemCatalogUrl(i)} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline font-mono text-xs inline-flex items-center gap-1">
                     {i.item_no} <ExternalLink size={10} />
                   </a>
@@ -602,6 +651,11 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onC
   const entries = useMemo(() => wantedEntriesToSend(groups, wantedIndex), [groups, wantedIndex]);
   const xml = useMemo(() => buildWantedListXml(groups, wantedIndex), [groups, wantedIndex]);
   const untracked = useMemo(() => importWantedItems(sets, wantedItems).added, [sets, wantedItems]);
+  const toRemove = useMemo(() => wantedToRemove(sets, wantedItems), [sets, wantedItems]);
+  const stats = useMemo(() => {
+    const inSync = groups.filter((g) => isOnWantedList(wantedIndex, g)).length;
+    return { inSync, notYet: groups.length - inSync };
+  }, [groups, wantedIndex]);
   const [onlyNew, setOnlyNew] = useState(false);
   const [hideOrdered, setHideOrdered] = useState(false);
   const shown = groups.filter(
@@ -637,6 +691,13 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onC
       xml={xml}
       wantedCount={wantedItems.length}
       untracked={untracked}
+      toRemove={toRemove}
+      stats={stats}
+      onRemoved={(gone) => {
+        const drop = new Set(gone);
+        onImportWanted(wantedItems.filter((w) => !drop.has(w)));
+        setNotice(`${gone.length} part${gone.length === 1 ? "" : "s"} taken off the BrickLink list here.`);
+      }}
       notice={notice}
       viewing={viewing}
       onToggleView={() => setViewWanted((v) => !v)}
@@ -711,7 +772,7 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onC
                 <td className="py-1.5 pr-2">
                   <div className="flex items-center gap-2">
                     {g.type === "M" && <FigToggle open={openFigs.has(g.key)} onClick={() => toggleFig(g.key)} />}
-                    <Thumb src={itemImageUrl(g)} className="w-8 h-8" />
+                    <Thumb src={itemImageUrl(g)} className="w-14 h-14" />
                     <a href={itemCatalogUrl(g)} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline font-mono text-xs inline-flex items-center gap-1">
                       {g.item_no} <ExternalLink size={10} />
                     </a>

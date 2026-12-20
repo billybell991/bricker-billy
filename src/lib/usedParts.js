@@ -339,6 +339,25 @@ export function isOnWantedList(index, group) {
 }
 
 /**
+ * Wanted-list entries you no longer need: the part was found (status received) for the set named in the entry's remark
+ * and nothing else still needs that item. These are what to take off your BrickLink wanted list.
+ */
+export function wantedToRemove(sets, items) {
+  const needed = new Set();
+  for (const s of sets) for (const p of s.parts) if (p.status !== "received") needed.add(itemKey(p));
+  return items.filter((w) => {
+    const key = itemKey(w);
+    if (needed.has(key)) return false;
+    const tokens = String(w.remarks || "").split(/[,;\s]+/).filter(Boolean).map(bareSetNo);
+    return sets.some(
+      (s) =>
+        (tokens.length ? tokens.includes(bareSetNo(s.set_id)) : !s.set_id.trim()) &&
+        s.parts.some((p) => p.status === "received" && itemKey(p) === key)
+    );
+  });
+}
+
+/**
  * Turns uploaded wanted-list items into tracked missing parts, one used set per REMARKS value (the set or
  * minifig number written on BrickLink), merging into a set you already track when the number matches.
  * Items already tracked for that set are left alone, so re-importing a newer list only adds what's new and
