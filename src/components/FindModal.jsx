@@ -5,6 +5,7 @@ import { LocationTag } from "./LocationTag.jsx";
 import { drawersForPart } from "../lib/drawers.js";
 import { colorName } from "../lib/usedParts.js";
 import { imageUrl } from "../lib/orders.js";
+import { LinkChips, catalogUrl, rebrickableSetUrl, storeLotLinks } from "../lib/links.jsx";
 
 const KIND = { P: "PART", M: "MINIFIG", S: "SET" };
 const MAX_ROWS = 40;
@@ -73,6 +74,10 @@ export function FindModal({ onClose, themes }) {
                   item={{ type: r.type, item_no: r.item_no, color_id: r.color_id, color_name: colorName(r.color_id), condition: r.U ? "U" : "N", remarks: r.remarks }}
                   themes={themes}
                   className="block"
+                />
+                <LinkChips
+                  className="mt-1.5"
+                  links={[...storeLotLinks(r), { label: "Catalog", href: catalogUrl(r) }, { label: "Rebrickable", href: r.type === "SET" ? rebrickableSetUrl(r.item_no) : null }]}
                 />
               </div>
             </div>

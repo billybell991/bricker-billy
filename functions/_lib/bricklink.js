@@ -424,6 +424,18 @@ export async function openOrders(env, { fresh = false } = {}, fetchImpl = fetch)
 
 const COMPLETENESS = new Set(["S", "C", "B"]);
 
+/** The buyer's messages on one order, oldest first. Text only, trimmed. Read-only: BrickLink's API can't send replies. */
+export function slimMessages(list) {
+  return (list || [])
+    .map((m) => ({ from: String(m.from ?? ""), to: String(m.to ?? ""), subject: String(m.subject ?? "").slice(0, 200), body: String(m.body ?? "").slice(0, 3000), date: m.dateSent || "" }))
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+}
+
+export async function orderMessages(env, orderId, fetchImpl = fetch) {
+  if (!/^\d{1,12}$/.test(String(orderId))) throw new Error("Unknown order.");
+  return slimMessages(await blGet(env, `${API}/orders/${orderId}/messages`, fetchImpl));
+}
+
 export const SALE_STATUSES = ["SHIPPED", "RECEIVED", "COMPLETED"];
 const SALES_TTL = 3600;
 const SALES_KV = "orders:sales";

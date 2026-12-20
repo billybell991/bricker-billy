@@ -5,6 +5,7 @@ import { locate, describeLocation, zoneName } from "../lib/locations.js";
 import { STATUSES, STATUS_LABEL, buildPicklist, fetchOrders, imageUrl, pruneDone, readDone, storeKeyFor, writeDone } from "../lib/orders.js";
 import { DEFAULT_PACKAGING_G, PACKAGING_KEY, fetchWeights, orderWeight } from "../lib/orderWeight.js";
 import { PostageModal } from "./PostageModal.jsx";
+import { LinkChips, catalogUrl, orderUrl } from "../lib/links.jsx";
 
 const STATUS_TONE = {
   PENDING: "bg-slate-500/20 text-slate-300",
@@ -58,6 +59,7 @@ function ItemLine({ item, ctx, store }) {
           {loc.source === "unmapped" && loc.note ? ` · ${loc.note}` : ""}
         </p>
         <StoreNow item={item} store={store} />
+        <LinkChips className="mt-1" links={[{ label: "Catalog", href: catalogUrl(item) }]} />
       </div>
       <span className="text-lg font-black text-white shrink-0">×{item.qty}</span>
     </li>
@@ -68,6 +70,19 @@ function OrderCard({ order, ctx, store, onPostage }) {
   const [open, setOpen] = useState(false);
   const [packaging, setPackaging] = useState(() => localStorage.getItem(PACKAGING_KEY) || String(DEFAULT_PACKAGING_G));
   const [weigh, setWeigh] = useState({ loading: false, error: "" });
+  const [msgs, setMsgs] = useState(null); // null = not asked; { loading, error, list }
+
+  const loadMessages = async () => {
+    setMsgs({ loading: true, error: "", list: [] });
+    try {
+      const resp = await fetch(`/api/order-messages?id=${encodeURIComponent(order.order_id)}`, { cache: "no-store" });
+      const body = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(body.error || `Couldn't load messages (${resp.status}).`);
+      setMsgs({ loading: false, error: "", list: body.messages || [] });
+    } catch (e) {
+      setMsgs({ loading: false, error: e.message || "Couldn't reach the server.", list: [] });
+    }
+  };
 
   const postage = async () => {
     setWeigh({ loading: true, error: "" });
@@ -123,10 +138,33 @@ function OrderCard({ order, ctx, store, onPostage }) {
           <span>g</span>
           <span className="flex-1" />
           {weigh.error && <span className="text-red-300">{weigh.error}</span>}
+          <LinkChips links={[{ label: "Open order / reply", href: orderUrl(order.order_id) }]} />
+          <button onClick={loadMessages} disabled={msgs?.loading} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 disabled:opacity-50 text-white font-bold">
+            {msgs?.loading && <Loader2 size={12} className="animate-spin" />} 💬 Messages
+          </button>
           <button onClick={postage} disabled={weigh.loading} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-lego-blue hover:bg-blue-600 disabled:opacity-50 text-white font-bold">
             {weigh.loading && <Loader2 size={12} className="animate-spin" />} 🧮 Weigh &amp; postage
           </button>
         </div>
+        {msgs && !msgs.loading && (
+          <div className="px-3 py-2 border-t border-white/10 text-xs">
+            {msgs.error ? (
+              <p className="text-red-300">{msgs.error}</p>
+            ) : msgs.list.length === 0 ? (
+              <p className="text-slate-500">No messages on this order.</p>
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {msgs.list.map((m, i) => (
+                  <li key={i} className="bg-black/20 rounded-lg p-2">
+                    <p className="text-[11px] text-slate-400">{m.from} · {day(m.date)}{m.subject ? ` · ${m.subject}` : ""}</p>
+                    <p className="text-slate-100 whitespace-pre-wrap break-words">{m.body}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="text-[11px] text-slate-500 mt-2">To answer, use Open order / reply: BrickLink doesn't let other apps send messages.</p>
+          </div>
+        )}
         </>
       )}
     </div>

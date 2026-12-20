@@ -6,6 +6,8 @@ import { AddToBrickLinkModal } from "./components/AddToBrickLinkModal.jsx";
 import { BulkListSetsModal } from "./components/BulkListSetsModal.jsx";
 import { SalesReportModal } from "./components/SalesReportModal.jsx";
 import { StoreCheckModal } from "./components/StoreCheckModal.jsx";
+import { MessageHelperModal } from "./components/MessageHelperModal.jsx";
+import { MESSAGES_URL, ORDERS_URL } from "./lib/links.jsx";
 import { onBrickLink } from "./lib/bulkSets.js";
 import { historyKey } from "./lib/priceTrend.js";
 import { SummaryBar } from "./components/SummaryBar.jsx";
@@ -913,6 +915,7 @@ export default function App() {
   const [showBulkList, setShowBulkList] = useState(false);
   const [showSales, setShowSales] = useState(false);
   const [showStoreCheck, setShowStoreCheck] = useState(false);
+  const [showMessageHelper, setShowMessageHelper] = useState(false);
   const [listingOverrides, setListingOverrides] = useState({});
   const [setMeta, setSetMeta] = useState({}); // { [setId]: { notes, condition } }
   const [priceHistory, setPriceHistory] = useState({}); // { "<set_id>|new|used": [[day, value], ...] }
@@ -1741,6 +1744,17 @@ export default function App() {
               Find
             </button>
             <HeaderMenu
+              label="Messages"
+              icon="💬"
+              align="left"
+              items={[
+                { label: "Reply to a buyer", icon: "✍️", hint: "Draft a reply from your stock, copy it into BrickLink", hidden: !user.isAdmin, onClick: () => setShowMessageHelper(true) },
+                { label: "BrickLink messages", icon: "💬", hint: "Opens your BrickLink inbox", onClick: () => window.open(MESSAGES_URL, "_blank", "noopener") },
+                { label: "BrickLink orders received", icon: "📦", hint: "Opens your orders on BrickLink", onClick: () => window.open(ORDERS_URL, "_blank", "noopener") },
+                { label: "Orders and their messages", icon: <ClipboardList size={14} />, hint: "Open an order here, then tap Messages", onClick: () => setShowOrders(true) },
+              ]}
+            />
+            <HeaderMenu
               label="Sets"
               icon="📦"
               align="left"
@@ -2151,6 +2165,7 @@ export default function App() {
       {showBulkList && <BulkListSetsModal sets={sets} onListed={markManyListedOnBrickLink} onClose={() => setShowBulkList(false)} />}
       {showSales && <SalesReportModal soldSets={soldSets} stock={sets} onClose={() => setShowSales(false)} />}
       {showStoreCheck && <StoreCheckModal onClose={() => setShowStoreCheck(false)} />}
+      {showMessageHelper && <MessageHelperModal sets={sets} onClose={() => setShowMessageHelper(false)} />}
 
       {/* ── Sold Modal ── */}
       {sellTarget && (
