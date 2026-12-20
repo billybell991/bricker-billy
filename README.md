@@ -237,6 +237,19 @@ store holds, plus every drawer a part can go in when its color is unknown.
 
 ---
 
+## 6e. Selling tools (admins)
+
+- **Today strip** (top of the dashboard): orders to pack, Strong Sell sets not on BrickLink yet, loose-part lots waiting to list, and wanted parts. Each tile opens the screen where you do that job; zeros are dimmed.
+- **Sets → List several sets**: a table of every set not yet on BrickLink, one row per set and condition with its quantity. Strong Sells with a price start ticked; edit any price, then **Add N to BrickLink**. Sets go in one after another through `/api/bl-add-set` (new sets Sealed, used Complete, 90% of the 6-month average), pausing for BrickLink's rate limit. Failures stay in the list with the reason, and the "listed on" markers are saved in one write when the batch ends or the screen closes. Loose parts keep their own **Add to BrickLink** screen.
+- **Sets → Sales report**: BrickLink orders by month for the last 12 months (`/api/sales`: shipped, received and completed orders, money only; cached an hour), and what sold sets really returned by theme next to what the sets still in stock should return. BrickLink's API doesn't report its fees, so type your fee % to see a net figure (kept in that browser).
+- **Parts → Store check**: your store lots listed longer than 90/180/365 days. **Check market prices** looks up the 6-month average for 30 lots at a time (cached a week); lots 10% or more away from 90% of the average get a **Set $X** button (`/api/bl-reprice`, logged in the transaction log with the old price). A second tab lists parts with no bin tag that the location rules can't place, so you can tag them in BrickLink.
+- **Price trend**: `sync_lego.py` keeps `public/price_history.json` (one point each time a set's market value changes, last 120 points), which was backfilled from the daily `data.json` commits with `python scripts/backfill_price_history.py`. Each set card shows a small line and the change since about a month ago.
+- **Release year**: the sync also fills `public/set_years.json` from BrickLink (60 new sets per run). Cards show "Released 2019 · 7 yrs old", amber from 3 years. BrickLink doesn't say whether a set is retired, so this is only a hint.
+- **Orders → Weigh & postage**: expand an order, set your packaging weight, and the order's weight is worked out from BrickLink catalog weights (`/api/bl-weights`, cached 90 days) and sent to the postage calculator. Items with no catalog weight are listed and counted as 0, so weigh the envelope to be sure.
+- **Daily digest**: after each sync, if a set just became Strong Sell, a market value moved 10% or more, or orders are waiting to be packed, the workflow comments on an issue called "Bricker Billy daily digest" (created on first use), so GitHub notifies you. Mute the issue to stop.
+
+---
+
 ## 7. Business Rules
 
 | Signal | Criteria |
