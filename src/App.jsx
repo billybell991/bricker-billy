@@ -4,6 +4,7 @@ import { SetCard } from "./components/SetCard.jsx";
 import { AdModal } from "./components/AdModal.jsx";
 import { AddToBrickLinkModal } from "./components/AddToBrickLinkModal.jsx";
 import { BulkListSetsModal } from "./components/BulkListSetsModal.jsx";
+import { SalesReportModal } from "./components/SalesReportModal.jsx";
 import { onBrickLink } from "./lib/bulkSets.js";
 import { SummaryBar } from "./components/SummaryBar.jsx";
 import { TodayStrip } from "./components/TodayStrip.jsx";
@@ -908,6 +909,7 @@ export default function App() {
   const [selectedSet, setSelectedSet] = useState(null); // for ad modal
   const [blTarget, setBlTarget] = useState(null); // for the Add to BrickLink modal
   const [showBulkList, setShowBulkList] = useState(false);
+  const [showSales, setShowSales] = useState(false);
   const [listingOverrides, setListingOverrides] = useState({});
   const [setMeta, setSetMeta] = useState({}); // { [setId]: { notes, condition } }
   const [showManualModal, setShowManualModal] = useState(false);
@@ -1729,6 +1731,7 @@ export default function App() {
               items={[
                 { label: "Add Set", icon: <Plus size={14} />, hint: "Add a set to your inventory", onClick: () => setShowManualModal(true) },
                 { label: "List several sets", icon: <Store size={14} />, hint: "Add many sets to BrickLink at once", hidden: !user.isAdmin, onClick: () => setShowBulkList(true) },
+                { label: "Sales report", icon: <BarChart3 size={14} />, hint: "BrickLink sales by month, realized vs predicted return", hidden: !user.isAdmin, onClick: () => setShowSales(true) },
                 { label: "Estimator", icon: <ScanBarcode size={14} />, hint: "What is a set worth? Type a number or scan the box", onClick: () => setShowEstimator(true) },
               ]}
             />
@@ -2127,6 +2130,7 @@ export default function App() {
       )}
 
       {showBulkList && <BulkListSetsModal sets={sets} onListed={markManyListedOnBrickLink} onClose={() => setShowBulkList(false)} />}
+      {showSales && <SalesReportModal soldSets={soldSets} stock={sets} onClose={() => setShowSales(false)} />}
 
       {/* ── Sold Modal ── */}
       {sellTarget && (

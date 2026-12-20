@@ -393,6 +393,48 @@ export async function openOrders(env, { fresh = false } = {}, fetchImpl = fetch)
 }
 
 const COMPLETENESS = new Set(["S", "C", "B"]);
+
+export const SALE_STATUSES = ["SHIPPED", "RECEIVED", "COMPLETED"];
+const SALES_TTL = 3600;
+const SALES_KV = "orders:sales";
+
+/** One finished order with its money figures only (no buyer details). Uses the store-currency display amounts when BrickLink gives them. */
+export function slimSale(order) {
+  const cost = order.disp_cost || order.cost || {};
+  const n = (v) => Number(v) || 0;
+  return {
+    order_id: order.order_id,
+    date: order.date_ordered,
+    status: String(order.status || "").toUpperCase(),
+    items: n(order.total_count),
+    lots: n(order.unique_count),
+    subtotal: n(cost.subtotal),
+    shipping: n(cost.shipping),
+    total: n(cost.final_total || cost.grand_total),
+    currency: cost.currency_code || "",
+  };
+}
+
+/**
+ * Shipped, received and completed orders (all time), money figures only. BrickLink doesn't say whether the default
+ * list includes filed orders, so both are asked for and merged. Cached for an hour unless fresh is set.
+ */
+export async function salesOrders(env, { fresh = false } = {}, fetchImpl = fetch) {
+  if (!fresh) {
+    const cached = await env.DASHBOARD_KV.get(SALES_KV, "json");
+    if (cached) return cached;
+  }
+  const status = SALE_STATUSES.map((s) => s.toLowerCase()).join(",");
+  const seen = new Map();
+  for (const filed of ["false", "true"]) {
+    for (const order of (await blGet(env, `${API}/orders?direction=in&status=${status}&filed=${filed}`, fetchImpl)) || []) {
+      seen.set(order.order_id, slimSale(order));
+    }
+  }
+  const result = { updated: new Date().toISOString(), orders: [...seen.values()].sort((a, b) => String(b.date).localeCompare(String(a.date))) };
+  await env.DASHBOARD_KV.put(SALES_KV, JSON.stringify(result), { expirationTtl: SALES_TTL });
+  return result;
+}
 const clip = (s, n) => String(s ?? "").trim().slice(0, n);
 
 /** Checks and normalizes a "list this set" request. Returns { lot } or { error }. */
