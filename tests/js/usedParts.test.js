@@ -12,6 +12,7 @@ import {
   setCatalogUrl,
   wantedEntriesToSend,
   wantedToRemove,
+  reconcileWanted,
 } from "../../src/lib/usedParts.js";
 
 const wanted = (item_no, color_id, minqty, remarks, type = "P") => ({ type, item_no, color_id, minqty, remarks });
@@ -142,6 +143,19 @@ describe("importing a BrickLink wanted list as missing parts", () => {
     expect(wantedToRemove(found, items).map((w) => w.item_no)).toEqual(["3938"]);
     const stillNeeded = [...found, { ...createUsedSet({ set_id: "99999" }), parts: [createPart({ item_no: "3938", color_id: 86 })] }];
     expect(wantedToRemove(stillNeeded, items)).toEqual([]);
+  });
+
+  it("reconciles with a fresh BrickLink download: adds new entries, marks parts taken off BrickLink as found", () => {
+    const { sets } = importWantedItems([], ITEMS);
+    const fresh = [...ITEMS.filter((w) => w.item_no !== "3938"), wanted("4719", 110, 1, "40221")];
+    const r = reconcileWanted(sets, ITEMS, fresh);
+    expect(r.added).toBe(1);
+    expect(r.found.map((p) => p.item_no)).toEqual(["3938"]);
+    const by = (no) => r.sets.flatMap((s) => s.parts).find((p) => p.item_no === no);
+    expect(by("3938").status).toBe("received");
+    expect(by("4719").status).toBe("needed");
+    // a first download (nothing known before) only adds; it never marks anything found
+    expect(reconcileWanted(sets, [], fresh).found).toEqual([]);
   });
 
   it("still adds the -1 suffix to hand-typed set numbers", () => {

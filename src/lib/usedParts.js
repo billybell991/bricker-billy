@@ -339,6 +339,36 @@ export function isOnWantedList(index, group) {
 }
 
 /**
+ * Brings the tracked parts in line with a freshly downloaded BrickLink wanted list. Pure.
+ *  - Entries that were on the previous list but are gone now were taken off BrickLink on purpose: the matching needed
+ *    parts are marked received (found).
+ *  - Entries on BrickLink that aren't tracked yet are added as missing parts.
+ * Returns { sets, added, created, found } where found lists the parts marked received.
+ */
+export function reconcileWanted(sets, oldItems, newItems) {
+  const wantsKey = (w) => `${itemKey(w)}|${String(w.remarks || "").split(/[,;\s]+/).filter(Boolean).map(bareSetNo).sort().join(",")}`;
+  const still = new Set(newItems.map(wantsKey));
+  const gone = oldItems.filter((w) => !still.has(wantsKey(w)));
+  const found = [];
+  const marked = sets.map((s) => ({
+    ...s,
+    parts: s.parts.map((p) => {
+      if (p.status === "received") return p;
+      const hit = gone.some((w) => {
+        if (itemKey(w) !== itemKey(p)) return false;
+        const tokens = String(w.remarks || "").split(/[,;\s]+/).filter(Boolean).map(bareSetNo);
+        return tokens.length ? tokens.includes(bareSetNo(s.set_id)) : !s.set_id.trim();
+      });
+      if (!hit) return p;
+      found.push({ ...p, set_id: s.set_id, set_name: s.name });
+      return { ...p, status: "received" };
+    }),
+  }));
+  const imported = importWantedItems(marked, newItems);
+  return { sets: imported.sets, added: imported.added, created: imported.created, found };
+}
+
+/**
  * Wanted-list entries you no longer need: the part was found (status received) for the set named in the entry's remark
  * and nothing else still needs that item. These are what to take off your BrickLink wanted list.
  */

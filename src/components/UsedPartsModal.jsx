@@ -26,6 +26,7 @@ import {
   wantedLookup,
   isOnWantedList,
   wantedToRemove,
+  reconcileWanted,
   swapMinifigForParts,
   isSetNumber,
 } from "../lib/usedParts.js";
@@ -408,13 +409,12 @@ function SetRow({ usedSet, wantedIndex, expanded, pickerOpen, onTogglePicker, on
 const BL_WANTED_URL = "https://www.bricklink.com/v2/wanted/search.page?wantedMoreID=0";
 const BL_UPLOAD_URL = "https://www.bricklink.com/v2/wanted/upload.page?wantedMoreID=0";
 
-// The one place to get new missing parts onto your BrickLink wanted list. BrickLink has no wanted-list API, so this
-// copies the new parts as BrickLink XML and opens BrickLink's upload page; you paste and upload there, then confirm here
-// and the parts are recorded as being on your list.
-function WantedSyncPanel({ entries, xml, wantedCount, untracked, toRemove, stats, onRemoved, notice, viewing, onToggleView, onMarkSent, onImport, onClear, onAddAll, onDownload }) {
+// The two ways to keep this list in step with your BrickLink wanted list. BrickLink has no wanted-list API, so "To
+// BrickLink" copies the new parts as XML and opens BrickLink's upload page (you paste), and "From BrickLink" reads the
+// XML you download there. Comparing the two is what keeps everything else up to date.
+function WantedSyncPanel({ entries, xml, wantedCount, toRemove, stats, onRemoved, notice, onMarkSent, onImport, onDownload }) {
   const fileRef = useRef(null);
   const [batch, setBatch] = useState(null); // { entries, xml, copied } while a send is under way
-  const [more, setMore] = useState(false);
   const [error, setError] = useState("");
 
   const start = async () => {
@@ -426,6 +426,8 @@ function WantedSyncPanel({ entries, xml, wantedCount, untracked, toRemove, stats
     } catch {
       // the steps below offer a file instead
     }
+    // Recorded as sent right away; "From BrickLink" later corrects anything that didn't actually go up.
+    onMarkSent(entries);
     setBatch(snapshot);
   };
 
@@ -462,57 +464,49 @@ function WantedSyncPanel({ entries, xml, wantedCount, untracked, toRemove, stats
         <div className={step}>
           <span className={num}>2</span>
           <span>
-            On the BrickLink page that just opened, click in the big XML box, press <b>Ctrl+V</b> (paste), then click <b>Upload</b>.{" "}
+            On the BrickLink page that just opened, click in the big XML box, press <b>Ctrl+V</b> (paste), then click <b>Upload</b>, then <b>Add to Wanted List</b>.{" "}
             <a href={BL_UPLOAD_URL} target="_blank" rel="noreferrer" className="underline font-bold">Open it again</a>
           </span>
         </div>
-        <div className={step}>
-          <span className={num}>3</span>
-          <span>
-            When BrickLink says they were added, check them on{" "}
-            <a href={BL_WANTED_URL} target="_blank" rel="noreferrer" className="underline font-bold">your wanted list</a>, then click Done here.
-          </span>
-        </div>
+        <p className="text-[11px] text-slate-400">The dashboard has already noted them as sent. If something goes wrong, use From BrickLink and it will correct itself.</p>
         <div className="flex gap-2 mt-1">
-          <button
-            onClick={() => {
-              onMarkSent(batch.entries);
-              setBatch(null);
-            }}
-            className="bg-green-600 hover:bg-green-500 text-white text-xs font-bold px-4 py-2 rounded-lg"
-          >
-            Done, they're on BrickLink
-          </button>
-          <button onClick={() => setBatch(null)} className="text-xs text-slate-400 hover:text-white px-3 py-2">Cancel</button>
+          <button onClick={() => setBatch(null)} className="bg-green-600 hover:bg-green-500 text-white text-xs font-bold px-4 py-2 rounded-lg">Got it</button>
         </div>
-      </div>
-    );
-  } else if (entries.length > 0) {
-    main = (
-      <div className="flex items-center gap-3 flex-wrap">
-        <div className="mr-auto">
-          <p className="text-sm font-bold text-white">{plural(entries.length)} not on your BrickLink wanted list yet</p>
-          {wantedCount === 0 && (
-            <p className="text-xs text-amber-300 mt-0.5">
-              This browser doesn't know what's on your BrickLink list yet, so this would send every missing part. To avoid
-              duplicates, first open More and choose "Update from BrickLink".
-            </p>
-          )}
-        </div>
-        <button onClick={start} className="flex items-center gap-1.5 bg-lego-blue hover:bg-blue-600 text-white text-sm font-bold px-4 py-2.5 rounded-xl">
-          <Upload size={15} /> Add to BrickLink wanted list
-        </button>
       </div>
     );
   } else {
     main = (
-      <p className="text-sm font-bold text-green-300">
-        ✓ {wantedCount ? "Everything you're missing is on your BrickLink wanted list." : "Nothing to add to your BrickLink wanted list."}
-      </p>
+      <div className="flex items-center gap-3 flex-wrap">
+        <div className="mr-auto">
+          <p className={`text-sm font-bold ${entries.length ? "text-white" : "text-green-300"}`}>
+            {entries.length ? `${plural(entries.length)} not on your BrickLink wanted list yet` : wantedCount ? "✓ Everything you're missing is on your BrickLink wanted list." : "Nothing to send to BrickLink."}
+          </p>
+          {wantedCount === 0 && (
+            <p className="text-xs text-amber-300 mt-0.5">
+              This browser doesn't know what's on your BrickLink list yet. Use <b>From BrickLink</b> first so nothing gets sent twice.
+            </p>
+          )}
+        </div>
+        <input ref={fileRef} type="file" accept=".xml,text/xml,application/xml" className="hidden" onChange={pick} />
+        <button
+          onClick={start}
+          disabled={!entries.length}
+          title="Copies the new parts as BrickLink XML and opens BrickLink's upload page"
+          className="flex items-center gap-1.5 bg-lego-blue hover:bg-blue-600 disabled:opacity-40 text-white text-sm font-bold px-4 py-2.5 rounded-xl"
+        >
+          <Upload size={15} /> To BrickLink{entries.length ? ` (${entries.length})` : ""}
+        </button>
+        <button
+          onClick={() => fileRef.current?.click()}
+          title="On BrickLink choose Wanted → Download → XML, then pick that file here. New parts are added, and parts you removed there are marked found."
+          className="flex items-center gap-1.5 bg-lego-blue hover:bg-blue-600 text-white text-sm font-bold px-4 py-2.5 rounded-xl"
+        >
+          <Download size={15} /> From BrickLink
+        </button>
+      </div>
     );
   }
 
-  const small = "flex items-center gap-1.5 bg-lego-card hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg";
   return (
     <div className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 flex flex-col gap-2">
       {wantedCount > 0 && (
@@ -552,92 +546,11 @@ function WantedSyncPanel({ entries, xml, wantedCount, untracked, toRemove, stats
           {error && <span className="text-red-300">{error}</span>}
         </p>
       )}
-      <div>
-        <button onClick={() => setMore((m) => !m)} className="text-[11px] text-slate-400 hover:text-white underline">
-          {more ? "Hide" : "More"}
-        </button>
-      </div>
-      {more && (
-        <div className="flex items-center gap-2 flex-wrap">
-          <input ref={fileRef} type="file" accept=".xml,text/xml,application/xml" className="hidden" onChange={pick} />
-          <button
-            onClick={() => fileRef.current?.click()}
-            title="On BrickLink choose Wanted → Download → XML, then pick that file here. Use it after you change your wanted list on BrickLink."
-            className={small}
-          >
-            <Upload size={13} /> Update from BrickLink
-          </button>
-          {untracked > 0 && (
-            <button
-              onClick={onAddAll}
-              title="Track the parts on your BrickLink list that you haven't added here (grouped by the set number in each remark)"
-              className="flex items-center gap-1.5 bg-green-600 hover:bg-green-500 text-white text-xs font-bold px-3 py-2 rounded-lg"
-            >
-              <ListPlus size={13} /> Add {untracked} from BrickLink list to missing parts
-            </button>
-          )}
-          {wantedCount > 0 && (
-            <button onClick={onToggleView} className={small}>
-              <List size={13} /> {viewing ? "Back to missing parts" : `View BrickLink list (${wantedCount})`}
-            </button>
-          )}
-          {entries.length > 0 && (
-            <button onClick={() => onDownload(xml)} className={small}>
-              <Download size={13} /> Download XML
-            </button>
-          )}
-          {wantedCount > 0 && (
-            <button onClick={onClear} className="text-xs text-slate-400 hover:text-red-400">Forget BrickLink list</button>
-          )}
-          <a href={BL_WANTED_URL} target="_blank" rel="noreferrer" className={small}>
-            <ExternalLink size={13} /> Open my BrickLink wanted list
-          </a>
-        </div>
-      )}
     </div>
   );
 }
 
-// Read-only view of the uploaded BrickLink wanted list. REMARKS usually holds the set number each part is for.
-function WantedListTable({ items }) {
-  const sorted = useMemo(
-    () => [...items].sort((a, b) => a.type.localeCompare(b.type) || a.item_no.localeCompare(b.item_no, undefined, { numeric: true }) || a.color_id - b.color_id),
-    [items]
-  );
-  return (
-    <div className="overflow-y-auto overflow-x-auto flex-1">
-      <table className="w-full text-sm min-w-[560px]">
-        <thead className="sticky top-0 bg-lego-card">
-          <tr className="text-left text-[10px] uppercase tracking-wider text-slate-500 border-b border-white/10">
-            <th className="pb-2">Item</th><th className="pb-2">Type</th><th className="pb-2">Color</th>
-            <th className="pb-2 text-right pr-3">Qty wanted</th><th className="pb-2">Remarks (set)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.map((i, n) => (
-            <tr key={`${i.type}|${i.item_no}|${i.color_id}|${n}`} className="border-t border-white/5">
-              <td className="py-1.5 pr-2">
-                <div className="flex items-center gap-2">
-                  <Thumb src={itemImageUrl(i)} className="w-14 h-14" />
-                  <a href={itemCatalogUrl(i)} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline font-mono text-xs inline-flex items-center gap-1">
-                    {i.item_no} <ExternalLink size={10} />
-                  </a>
-                </div>
-              </td>
-              <td className="py-1.5 pr-2 text-xs text-slate-300">{typeLabel(i.type)}</td>
-              <td className="py-1.5 pr-2 text-xs text-slate-300">{i.type === "P" ? colorName(i.color_id) || "—" : "—"}</td>
-              <td className="py-1.5 pr-3 text-right font-bold text-white">{i.minqty}</td>
-              <td className="py-1.5 text-xs text-slate-400">{i.remarks || "—"}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onClearWanted }) {
-  const [viewWanted, setViewWanted] = useState(false);
+function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted }) {
   const [notice, setNotice] = useState("");
   const [openFigs, setOpenFigs] = useState(() => new Set()); // order-list keys of minifigures shown part by part
   const toggleFig = (key) =>
@@ -647,26 +560,26 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onC
       return next;
     });
   const groups = useMemo(() => buildOrderList(sets), [sets]);
-  const toOrder = groups.filter((g) => !g.ordered);
   const entries = useMemo(() => wantedEntriesToSend(groups, wantedIndex), [groups, wantedIndex]);
   const xml = useMemo(() => buildWantedListXml(groups, wantedIndex), [groups, wantedIndex]);
-  const untracked = useMemo(() => importWantedItems(sets, wantedItems).added, [sets, wantedItems]);
   const toRemove = useMemo(() => wantedToRemove(sets, wantedItems), [sets, wantedItems]);
   const stats = useMemo(() => {
     const inSync = groups.filter((g) => isOnWantedList(wantedIndex, g)).length;
     return { inSync, notYet: groups.length - inSync };
   }, [groups, wantedIndex]);
-  const [onlyNew, setOnlyNew] = useState(false);
-  const [hideOrdered, setHideOrdered] = useState(false);
-  const shown = groups.filter(
-    (g) => !(onlyNew && (g.ordered || isOnWantedList(wantedIndex, g))) && !(hideOrdered && g.ordered)
-  );
+  const shown = groups;
 
-  const addAllWanted = () => {
-    const result = importWantedItems(sets, wantedItems);
-    update((current) => importWantedItems(current, wantedItems).sets);
-    setNotice(`Added ${result.added} part${result.added === 1 ? "" : "s"}${result.created ? ` (${result.created} new set${result.created === 1 ? "" : "s"} created)` : ""}.`);
-    setViewWanted(false);
+  // A fresh download from BrickLink: new parts there are tracked here, and parts you took off BrickLink are marked found.
+  const fromBrickLink = (items) => {
+    const result = reconcileWanted(sets, wantedItems, items);
+    update((current) => reconcileWanted(current, wantedItems, items).sets);
+    onImportWanted(items);
+    const bits = [`${items.length} parts on your BrickLink list`];
+    if (result.added) bits.push(`${result.added} new part${result.added === 1 ? "" : "s"} added here`);
+    if (result.found.length) {
+      bits.push(`marked found: ${result.found.map((p) => `${p.item_no}${p.set_id ? ` (${p.set_name || p.set_id})` : ""}`).join(", ")}`);
+    }
+    setNotice(`Updated. ${bits.join("; ")}.`);
   };
 
   const downloadXml = (text) => {
@@ -684,13 +597,11 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onC
     setNotice(`${sent.length} part${sent.length === 1 ? "" : "s"} recorded as on your BrickLink wanted list.`);
   };
 
-  const viewing = viewWanted && wantedItems.length > 0;
   const bar = (
     <WantedSyncPanel
       entries={entries}
       xml={xml}
       wantedCount={wantedItems.length}
-      untracked={untracked}
       toRemove={toRemove}
       stats={stats}
       onRemoved={(gone) => {
@@ -699,27 +610,11 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onC
         setNotice(`${gone.length} part${gone.length === 1 ? "" : "s"} taken off the BrickLink list here.`);
       }}
       notice={notice}
-      viewing={viewing}
-      onToggleView={() => setViewWanted((v) => !v)}
       onMarkSent={markSent}
-      onAddAll={addAllWanted}
       onDownload={downloadXml}
-      onImport={(items) => {
-        setNotice("");
-        onImportWanted(items);
-      }}
-      onClear={onClearWanted}
+      onImport={fromBrickLink}
     />
   );
-
-  if (viewing) {
-    return (
-      <div className="flex flex-col gap-3 min-h-0 flex-1">
-        {bar}
-        <WantedListTable items={wantedItems} />
-      </div>
-    );
-  }
 
   if (groups.length === 0) {
     return (
@@ -739,22 +634,8 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted, onC
   return (
     <div className="flex flex-col gap-3 min-h-0 flex-1">
       {bar}
-      <div className="flex items-center gap-4 flex-wrap text-xs text-slate-300">
-        <label className="flex items-center gap-1.5">
-          <input type="checkbox" checked={onlyNew} onChange={(e) => setOnlyNew(e.target.checked)} /> Only new (not on BrickLink yet)
-        </label>
-        <label className="flex items-center gap-1.5">
-          <input type="checkbox" checked={hideOrdered} onChange={(e) => setHideOrdered(e.target.checked)} /> Hide ordered
-        </label>
-        <span className="text-slate-500">{shown.length === groups.length ? `${groups.length} lines` : `${shown.length} of ${groups.length} lines`}</span>
-        <button
-          onClick={() => update((all) => setGroupStatus(all, toOrder, "ordered"))}
-          disabled={!toOrder.length}
-          title="Mark every line on this list as ordered"
-          className="ml-auto bg-lego-card hover:bg-white/10 border border-white/10 disabled:opacity-40 text-slate-300 text-xs font-bold px-3 py-2 rounded-lg"
-        >
-          Mark all ordered
-        </button>
+      <div className="flex items-center gap-4 flex-wrap text-xs text-slate-500">
+        <span>{groups.length} lines</span>
       </div>
 
       <div className="overflow-y-auto overflow-x-auto flex-1">
@@ -914,7 +795,6 @@ export function UsedPartsModal({ sets, update, status, onClose }) {
             wantedItems={wantedItems}
             wantedIndex={wantedIndex}
             onImportWanted={saveWanted}
-            onClearWanted={() => saveWanted([])}
           />
         )}
       </div>
