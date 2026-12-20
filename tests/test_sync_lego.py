@@ -141,6 +141,29 @@ class ProfitTests(unittest.TestCase):
         self.assertEqual(sync_lego.calc_profit_roi(10, 0), (0.0, 0.0))
 
 
+class PriceHistoryTests(unittest.TestCase):
+    def test_records_unit_value_only_when_it_changes(self):
+        sets = [
+            {"set_id": "75192-1", "current_value": 200.0, "qty_owned": 2},
+            {"set_id": "75192-1", "current_value": 100.0, "qty_owned": 1},
+            {"set_id": "75192-1", "current_value": 0, "condition": "used"},
+        ]
+        history = sync_lego.update_price_history({}, sets, "2026-12-01")
+        self.assertEqual(history, {"75192-1|new": [["2026-12-01", 100.0]]})
+        sync_lego.update_price_history(history, sets, "2026-12-02")
+        self.assertEqual(len(history["75192-1|new"]), 1)
+        sets[1]["current_value"] = 90.0
+        sync_lego.update_price_history(history, sets[1:2], "2026-12-03")
+        self.assertEqual(history["75192-1|new"][-1], ["2026-12-03", 90.0])
+
+    def test_keeps_only_the_newest_points(self):
+        history = {"1-1|new": [[f"d{i}", float(i + 1)] for i in range(sync_lego.MAX_HISTORY_POINTS)]}
+        sync_lego.update_price_history(history, [{"set_id": "1-1", "current_value": 999.0}], "latest")
+        self.assertEqual(len(history["1-1|new"]), sync_lego.MAX_HISTORY_POINTS)
+        self.assertEqual(history["1-1|new"][-1], ["latest", 999.0])
+        self.assertEqual(history["1-1|new"][0][0], "d1")
+
+
 class SetNumberTests(unittest.TestCase):
     def test_minifigure_numbers_are_not_set_numbers(self):
         self.assertTrue(sync_lego.is_set_number("75877"))

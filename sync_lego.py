@@ -42,6 +42,8 @@ SLEEP_BETWEEN_CALLS = 1.2   # seconds — respect BrickLink rate limits
 OUTPUT_PATH = "public/data.json"
 MANUAL_SETS_PATH = "public/manual_sets.json"
 SET_META_PATH = "public/set_meta.json"
+PRICE_HISTORY_PATH = "public/price_history.json"
+MAX_HISTORY_POINTS = 120
 # Maps a number used in the sheet (often LEGO's alternate item number) to the
 # item type/number BrickLink actually lists it under.
 BL_OVERRIDES_PATH = "bl_item_overrides.json"
@@ -103,6 +105,36 @@ def sell_signal(roi: float, current_value: float) -> str:
         return "Consider"
     else:
         return "Hold"
+
+
+def price_history_key(s: dict) -> str:
+    return f"{s['set_id']}|{'used' if s.get('condition') == 'used' else 'new'}"
+
+
+def update_price_history(history: dict, sets: list[dict], day: str) -> dict:
+    """Records each set's unit market value, but only when it changed since the last point.
+
+    history: {"<set_id>|new|used": [[YYYY-MM-DD, value], ...]}, oldest first. Copies of a set share one entry.
+    """
+    seen = set()
+    for s in sets:
+        value = s.get("current_value") or 0
+        if value <= 0:
+            continue
+        key = price_history_key(s)
+        if key in seen:
+            continue
+        seen.add(key)
+        value = round(value / (s.get("qty_owned") or 1), 2)
+        points = history.setdefault(key, [])
+        if points and points[-1][1] == value:
+            continue
+        if points and points[-1][0] == day:
+            points[-1][1] = value
+        else:
+            points.append([day, value])
+        del points[:-MAX_HISTORY_POINTS]
+    return history
 
 
 def _load_json(path: str, default):
@@ -710,6 +742,13 @@ def main():
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         json.dump(output, f, indent=2, ensure_ascii=False)
+
+    # 10. Price history: one point each time a set's market value changes
+    history = update_price_history(
+        _load_json(PRICE_HISTORY_PATH, {}), sets, datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    )
+    with open(PRICE_HISTORY_PATH, "w", encoding="utf-8") as f:
+        json.dump(history, f, separators=(",", ":"), sort_keys=True)
 
     print(f"\nSync complete. {len(sets)} sets written to {OUTPUT_PATH}")
     print(f"  Strong Sell: {strong_sell_count}  |  Consider: {consider_count}  |  Portfolio value: CAD ${total_value:,.2f}")

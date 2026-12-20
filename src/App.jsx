@@ -7,6 +7,7 @@ import { BulkListSetsModal } from "./components/BulkListSetsModal.jsx";
 import { SalesReportModal } from "./components/SalesReportModal.jsx";
 import { StoreCheckModal } from "./components/StoreCheckModal.jsx";
 import { onBrickLink } from "./lib/bulkSets.js";
+import { historyKey } from "./lib/priceTrend.js";
 import { SummaryBar } from "./components/SummaryBar.jsx";
 import { TodayStrip } from "./components/TodayStrip.jsx";
 import { HoverTrigger } from "./components/SetHoverCard.jsx";
@@ -914,6 +915,7 @@ export default function App() {
   const [showStoreCheck, setShowStoreCheck] = useState(false);
   const [listingOverrides, setListingOverrides] = useState({});
   const [setMeta, setSetMeta] = useState({}); // { [setId]: { notes, condition } }
+  const [priceHistory, setPriceHistory] = useState({}); // { "<set_id>|new|used": [[day, value], ...] }
   const [showManualModal, setShowManualModal] = useState(false);
   const [deletedIds, setDeletedIds] = useState(new Set());
   const [soldSets, setSoldSets] = useState(() => {
@@ -1134,6 +1136,13 @@ export default function App() {
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  useEffect(() => {
+    fetch(`./price_history.json?t=${Date.now()}`)
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((h) => setPriceHistory(h && typeof h === "object" ? h : {}))
+      .catch(() => {});
+  }, []);
 
   const handleDelete = (setId) => {
     setDeletedIds((prev) => {
@@ -1951,6 +1960,7 @@ export default function App() {
                 onListingChange={handleListingChange}
                 onMetaChange={handleSetMetaChange}
                 onSell={setSellTarget}
+                priceHistory={priceHistory[historyKey(s)]}
               />
             ))}
           </div>

@@ -5,10 +5,11 @@ import { HoverTrigger } from "./SetHoverCard.jsx";
 import { LIST_PRICE_PCT, listPrice } from "../lib/pricing.js";
 import { setCatalogUrl } from "../lib/usedParts.js";
 import { LocationTag } from "./LocationTag.jsx";
+import { PriceTrend } from "./PriceTrend.jsx";
 
 const LISTING_OPTIONS = ["LB", "FB", "Both"];
 
-export function SetCard({ set, onAdClick, onBrickLinkClick, onListingChange, onMetaChange, onSell }) {
+export function SetCard({ set, onAdClick, onBrickLinkClick, onListingChange, onMetaChange, onSell, priceHistory }) {
   const [listing, setListing] = useState(set.selling_on || "");
   const [notes, setNotes] = useState(set.notes || "");
   const notesTimeoutRef = useRef(null);
@@ -169,6 +170,7 @@ export function SetCard({ set, onAdClick, onBrickLinkClick, onListingChange, onM
         </div>
 
         {/* Qty sold note */}
+        <PriceTrend points={priceHistory} />
         {set.qty_sold_6m > 0 && (
           <p className="text-xs text-slate-500">
             {set.qty_sold_6m} sold in last 6 months (BL)
