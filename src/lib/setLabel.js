@@ -17,6 +17,9 @@ export function completeness(entry) {
   return `Missing ${missing} ${missing === 1 ? "part" : "parts"}`;
 }
 
+/** Drops a trailing "(Open and in display)"-style note that BrickLink listings add to a set's name. */
+export const stripListingNote = (name) => String(name ?? "").replace(/\s*\([^()]*\)\s*$/, "").trim() || String(name ?? "").trim();
+
 const positive = (n) => (Number.isFinite(Number(n)) && Number(n) > 0 ? Number(n) : null);
 
 /**
@@ -32,7 +35,7 @@ export function buildSetLabel({ set, entry = null, info = {}, edit = {} }) {
   const placeholderName = !set.name || /^Set\s+\S+$/i.test(set.name);
   return {
     number,
-    name: text(edit.name) || (placeholderName ? info.name || set.name || "" : set.name),
+    name: text(edit.name) || stripListingNote(placeholderName ? info.name || set.name || "" : set.name),
     theme: text(edit.theme) || set.theme || info.theme || "",
     year: typed(edit.year) ?? positive(info.year),
     pieces: typed(edit.pieces) ?? positive(info.pieces),

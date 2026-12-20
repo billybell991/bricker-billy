@@ -49,6 +49,11 @@ describe("buildSetLabel", () => {
     expect(buildSetLabel({ set, info: { name: "Other" } }).name).toBe("Question Mark Block");
   });
 
+  it("drops a trailing listing note from the name", () => {
+    expect(buildSetLabel({ set: { ...set, name: "AT-ST Raider (Open and in display)" } }).name).toBe("AT-ST Raider");
+    expect(buildSetLabel({ set: { ...set, name: "(Only note)" } }).name).toBe("(Only note)");
+  });
+
   it("reads box and instructions from the parts list entry", () => {
     const label = buildSetLabel({ set, entry: { box: true, instructions: false, parts: [part("needed")] } });
     expect(label).toMatchObject({ box: true, instructions: false, status: "Missing 1 part" });
