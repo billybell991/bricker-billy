@@ -1,8 +1,10 @@
 import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from "react";
-import { RefreshCw, Search, SlidersHorizontal, LayoutGrid, List, Plus, Trash2, Github, Download, Printer, BarChart3, User, ScanBarcode, ClipboardList } from "lucide-react";
+import { RefreshCw, Search, SlidersHorizontal, LayoutGrid, List, Plus, Trash2, Github, Download, Printer, BarChart3, User, ScanBarcode, ClipboardList, Store } from "lucide-react";
 import { SetCard } from "./components/SetCard.jsx";
 import { AdModal } from "./components/AdModal.jsx";
 import { AddToBrickLinkModal } from "./components/AddToBrickLinkModal.jsx";
+import { BulkListSetsModal } from "./components/BulkListSetsModal.jsx";
+import { onBrickLink } from "./lib/bulkSets.js";
 import { SummaryBar } from "./components/SummaryBar.jsx";
 import { TodayStrip } from "./components/TodayStrip.jsx";
 import { HoverTrigger } from "./components/SetHoverCard.jsx";
@@ -905,6 +907,7 @@ export default function App() {
   const [viewMode, setViewMode] = useState("grid"); // grid | list
   const [selectedSet, setSelectedSet] = useState(null); // for ad modal
   const [blTarget, setBlTarget] = useState(null); // for the Add to BrickLink modal
+  const [showBulkList, setShowBulkList] = useState(false);
   const [listingOverrides, setListingOverrides] = useState({});
   const [setMeta, setSetMeta] = useState({}); // { [setId]: { notes, condition } }
   const [showManualModal, setShowManualModal] = useState(false);
@@ -1147,9 +1150,9 @@ export default function App() {
     });
   };
 
-  const handleListingChange = (setId, value) => {
+  const handleListingChanges = (changes) => {
     setListingOverrides((prev) => {
-      const next = { ...prev, [setId]: value };
+      const next = { ...prev, ...changes };
       // Persist to GitHub (async, no await to keep UI responsive)
       const token = ghToken || localStorage.getItem(GH_TOKEN_KEY) || "";
       if (token) {
@@ -1165,13 +1168,18 @@ export default function App() {
     });
   };
 
-  // After a set is added to the BrickLink store, mark that many copies (the clicked one first) as listed there.
-  const markListedOnBrickLink = (set, qty) => {
-    const copies = sets
+  const handleListingChange = (setId, value) => handleListingChanges({ [setId]: value });
+
+  // After sets are added to the BrickLink store, mark that many copies of each (the clicked one first) as listed there.
+  const copiesToMark = (set, qty) =>
+    sets
       .filter((s) => s.set_id === set.set_id && s.condition === set.condition && !/BL|Both/.test(s.selling_on || ""))
-      .sort((a, b) => (b.id === set.id) - (a.id === set.id));
-    for (const s of copies.slice(0, qty)) handleListingChange(s.id, s.selling_on === "FB" ? "Both" : "BL");
-  };
+      .sort((a, b) => (b.id === set.id) - (a.id === set.id))
+      .slice(0, qty);
+  const listedValue = (s) => (s.selling_on === "FB" ? "Both" : "BL");
+  const markListedOnBrickLink = (set, qty) => handleListingChanges(Object.fromEntries(copiesToMark(set, qty).map((s) => [s.id, listedValue(s)])));
+  const markManyListedOnBrickLink = (list) =>
+    handleListingChanges(Object.fromEntries(list.flatMap(({ set, quantity }) => copiesToMark(set, quantity).map((s) => [s.id, listedValue(s)]))));
 
   // patch is a partial { notes?, condition? } merged into the set's existing meta
   const handleSetMetaChange = (setId, patch) => {
@@ -1720,6 +1728,7 @@ export default function App() {
               align="left"
               items={[
                 { label: "Add Set", icon: <Plus size={14} />, hint: "Add a set to your inventory", onClick: () => setShowManualModal(true) },
+                { label: "List several sets", icon: <Store size={14} />, hint: "Add many sets to BrickLink at once", hidden: !user.isAdmin, onClick: () => setShowBulkList(true) },
                 { label: "Estimator", icon: <ScanBarcode size={14} />, hint: "What is a set worth? Type a number or scan the box", onClick: () => setShowEstimator(true) },
               ]}
             />
@@ -1784,7 +1793,7 @@ export default function App() {
 
       <main className="max-w-screen-xl mx-auto px-6 py-8">
         <TodayStrip
-          strongUnlisted={sets.filter((s) => s.signal === "Strong Sell" && isSetNumber(s.set_number) && s.selling_on !== "BL" && s.selling_on !== "Both").length}
+          strongUnlisted={sets.filter((s) => s.signal === "Strong Sell" && isSetNumber(s.set_number) && !onBrickLink(s)).length}
           looseLots={looseParts.stock.length}
           wantedParts={countOutstanding(usedParts.sets)}
           onOpenOrders={() => setShowOrders(true)}
@@ -2116,6 +2125,8 @@ export default function App() {
           onClose={() => setBlTarget(null)}
         />
       )}
+
+      {showBulkList && <BulkListSetsModal sets={sets} onListed={markManyListedOnBrickLink} onClose={() => setShowBulkList(false)} />}
 
       {/* ── Sold Modal ── */}
       {sellTarget && (
