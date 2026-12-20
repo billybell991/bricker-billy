@@ -3,6 +3,8 @@ import { X, RefreshCw, Loader2, Check, ChevronDown, MapPin } from "lucide-react"
 import { useStoreInventory } from "../lib/storeInventory.jsx";
 import { locate, describeLocation, zoneName } from "../lib/locations.js";
 import { STATUSES, STATUS_LABEL, buildPicklist, fetchOrders, imageUrl, pruneDone, readDone, storeKeyFor, writeDone } from "../lib/orders.js";
+import { DEFAULT_PACKAGING_G, PACKAGING_KEY, fetchWeights, orderWeight } from "../lib/orderWeight.js";
+import { PostageModal } from "./PostageModal.jsx";
 
 const STATUS_TONE = {
   PENDING: "bg-slate-500/20 text-slate-300",
@@ -62,8 +64,26 @@ function ItemLine({ item, ctx, store }) {
   );
 }
 
-function OrderCard({ order, ctx, store }) {
+function OrderCard({ order, ctx, store, onPostage }) {
   const [open, setOpen] = useState(false);
+  const [packaging, setPackaging] = useState(() => localStorage.getItem(PACKAGING_KEY) || String(DEFAULT_PACKAGING_G));
+  const [weigh, setWeigh] = useState({ loading: false, error: "" });
+
+  const postage = async () => {
+    setWeigh({ loading: true, error: "" });
+    try {
+      const weights = await fetchWeights(order.items);
+      const w = orderWeight(order, weights, packaging);
+      const note = `Order #${order.order_id}: ${w.items} g of items + ${Number(packaging) || 0} g packaging, from BrickLink catalog weights.${
+        w.missing.length ? ` No catalog weight for ${w.missing.length} item${w.missing.length === 1 ? "" : "s"} (${w.missing.map((m) => m.item_no).join(", ")}), counted as 0: weigh the envelope to be sure.` : ""
+      }`;
+      setWeigh({ loading: false, error: "" });
+      onPostage({ grams: w.grams, note });
+    } catch (e) {
+      setWeigh({ loading: false, error: e.message });
+    }
+  };
+
   return (
     <div className="bg-white/5 border border-white/10 rounded-xl">
       <button onClick={() => setOpen((v) => !v)} className="w-full flex items-center gap-3 p-3 text-left">
@@ -80,11 +100,34 @@ function OrderCard({ order, ctx, store }) {
         <ChevronDown size={16} className={`text-slate-400 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
+        <>
         <ul className="px-3 pb-2 divide-y divide-white/5 border-t border-white/10">
           {order.items.map((it, i) => (
             <ItemLine key={`${it.inventory_id}-${i}`} item={it} ctx={ctx} store={store} />
           ))}
         </ul>
+        <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-t border-white/10 text-xs text-slate-400">
+          <span>Packaging</span>
+          <input
+            type="text"
+            inputMode="numeric"
+            value={packaging}
+            onChange={(e) => {
+              const v = e.target.value.replace(/\D/g, "").slice(0, 3);
+              setPackaging(v);
+              localStorage.setItem(PACKAGING_KEY, v);
+            }}
+            className="w-14 bg-lego-accent/30 border border-white/10 text-white text-center rounded-lg py-1"
+            aria-label="Packaging weight in grams"
+          />
+          <span>g</span>
+          <span className="flex-1" />
+          {weigh.error && <span className="text-red-300">{weigh.error}</span>}
+          <button onClick={postage} disabled={weigh.loading} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-lego-blue hover:bg-blue-600 disabled:opacity-50 text-white font-bold">
+            {weigh.loading && <Loader2 size={12} className="animate-spin" />} 🧮 Weigh &amp; postage
+          </button>
+        </div>
+        </>
       )}
     </div>
   );
@@ -128,6 +171,7 @@ export function OrdersModal({ onClose, themes }) {
   const [statuses, setStatuses] = useState(() => new Set(STATUSES));
   const [includePacked, setIncludePacked] = useState(false);
   const [done, setDone] = useState(readDone);
+  const [postage, setPostage] = useState(null); // { grams, note } while the postage screen is open
   const store = useStoreInventory();
   const ctx = useMemo(() => ({ themes }), [themes]);
 
@@ -239,7 +283,7 @@ export function OrdersModal({ onClose, themes }) {
           {state.data?.truncated && <p className="text-xs text-amber-300">Showing the newest 60 open orders only.</p>}
           {state.data && orders.length === 0 && <p className="text-sm text-slate-400 text-center py-8">Nothing to fill. Nice.</p>}
 
-          {view === "orders" && orders.map((o) => <OrderCard key={o.order_id} order={o} ctx={ctx} store={store} />)}
+          {view === "orders" && orders.map((o) => <OrderCard key={o.order_id} order={o} ctx={ctx} store={store} onPostage={setPostage} />)}
 
           {view === "picklist" && rows.length > 0 && (
             <>
@@ -275,6 +319,7 @@ export function OrdersModal({ onClose, themes }) {
           )}
         </div>
       </div>
+      {postage && <PostageModal initial={postage} onClose={() => setPostage(null)} />}
     </div>
   );
 }

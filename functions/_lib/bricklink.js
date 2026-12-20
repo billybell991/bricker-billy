@@ -129,6 +129,26 @@ export async function lookupItemInfo(env, item, fetchImpl = fetch) {
   return info;
 }
 
+const WEIGHT_TTL = 90 * 24 * 3600;
+
+/** The catalog weight in grams for a part, minifigure or set, or null when BrickLink has none. Cached for 90 days. Throws on API/auth errors. */
+export async function lookupItemWeight(env, item, fetchImpl = fetch) {
+  const cacheKey = `weight:${item.type}|${item.item_no}`;
+  const cached = await env.DASHBOARD_KV.get(cacheKey, "json");
+  if (cached) return cached.grams > 0 ? cached.grams : null;
+
+  const url = `${API}/items/${ITEM_TYPES[item.type]}/${encodeURIComponent(item.item_no)}`;
+  const resp = await fetchImpl(url, { headers: { Authorization: await oauthHeader("GET", url, credsFrom(env)), Accept: "application/json" } });
+  const payload = await resp.json().catch(() => null);
+  const missing = resp.status === 404 || payload?.meta?.code === 404;
+  if (!missing && (!resp.ok || payload?.meta?.code !== 200)) {
+    throw new Error(payload?.meta?.description || payload?.meta?.message || `BrickLink responded ${resp.status}`);
+  }
+  const grams = missing ? 0 : Number(payload.data?.weight) || 0;
+  await env.DASHBOARD_KV.put(cacheKey, JSON.stringify({ grams }), { expirationTtl: grams > 0 ? WEIGHT_TTL : EMPTY_CACHE_TTL });
+  return grams > 0 ? grams : null;
+}
+
 /** Parts of a minifigure from a BrickLink "subsets" response: one { item_no, color_id, name, qty } per part and color. */
 export function parseSubsets(payload) {
   const merged = new Map();

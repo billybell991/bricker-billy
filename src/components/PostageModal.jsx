@@ -9,10 +9,10 @@ const SIZES = [
   { id: "standard", label: "Flat letter", hint: "Under 5 mm, up to 245 × 156 mm" },
 ];
 
-/** Type the envelope weight: the postage needed and exactly which stamps to stick on. */
-export function PostageModal({ onClose }) {
+/** Type the envelope weight: the postage needed and exactly which stamps to stick on. initial: { grams, note } from an order estimate. */
+export function PostageModal({ onClose, initial }) {
   const { stamps, use } = useStampStock();
-  const [grams, setGrams] = useState("");
+  const [grams, setGrams] = useState(initial?.grams ? String(initial.grams) : "");
   const [size, setSize] = useState("oversize");
   const [used, setUsed] = useState(null);
 
@@ -41,6 +41,7 @@ export function PostageModal({ onClose }) {
         </div>
 
         <div className="p-4 flex flex-col gap-4 overflow-y-auto">
+          {initial?.note && <p className="text-xs text-sky-200 bg-sky-500/10 border border-sky-500/30 rounded-xl p-3">{initial.note}</p>}
           <div className="grid grid-cols-2 gap-2">
             {SIZES.map((s) => (
               <button
