@@ -44,6 +44,7 @@ MANUAL_SETS_PATH = "public/manual_sets.json"
 SET_META_PATH = "public/set_meta.json"
 PRICE_HISTORY_PATH = "public/price_history.json"
 SET_YEARS_PATH = "public/set_years.json"
+DIGEST_PATH = "digest.md"
 MAX_YEAR_LOOKUPS = 60  # new sets looked up per sync, so a first run doesn't add minutes
 MAX_HISTORY_POINTS = 120
 # Maps a number used in the sheet (often LEGO's alternate item number) to the
@@ -307,6 +308,65 @@ def update_set_years(years: dict, sets: list[dict], lookup, limit: int = MAX_YEA
             years[set_id] = year
         pause(SLEEP_BETWEEN_CALLS)
     return years
+
+
+def fetch_open_order_count(auth: OAuth1) -> int | None:
+    """Orders waiting to be packed (not yet packed or shipped), or None when BrickLink can't be asked."""
+    url = (
+        "https://api.bricklink.com/api/store/v1/orders"
+        "?direction=in&status=pending,updated,processing,ready,paid&filed=false"
+    )
+    try:
+        resp = requests.get(url, auth=auth, timeout=15)
+        resp.raise_for_status()
+        body = resp.json()
+        if body.get("meta", {}).get("code") != 200:
+            return None
+        return len(body.get("data") or [])
+    except Exception as exc:
+        print(f"  [BL] Could not count open orders: {exc}")
+        return None
+
+
+def build_digest(previous: list[dict], sets: list[dict], overrides: dict, open_orders: int | None, move_pct: float = 10.0) -> str:
+    """Markdown for the daily digest, or "" when there's nothing worth a notification.
+
+    Notable: sets that just became Strong Sell, market values that moved by move_pct or more since the last sync,
+    and orders waiting to be packed.
+    """
+    before = {s["id"]: s for s in previous}
+    became = [s for s in sets if s["signal"] == "Strong Sell" and s["id"] in before and before[s["id"]]["signal"] != "Strong Sell"]
+
+    moves = []
+    seen = set()
+    for s in sets:
+        old = before.get(s["id"])
+        key = price_history_key(s)
+        if not old or key in seen or old["current_value"] <= 0 or s["current_value"] <= 0:
+            continue
+        seen.add(key)
+        pct = (s["current_value"] - old["current_value"]) / old["current_value"] * 100
+        if abs(pct) >= move_pct:
+            moves.append((abs(pct), pct, s, old["current_value"]))
+    moves.sort(key=lambda m: -m[0])
+
+    if not became and not moves and not open_orders:
+        return ""
+
+    def listed_on_bl(s: dict) -> bool:
+        return any(tag in (overrides.get(s["id"], s.get("selling_on")) or "") for tag in ("BL", "Both"))
+
+    unlisted = sum(1 for s in sets if s["signal"] == "Strong Sell" and is_set_number(s["set_number"]) and not listed_on_bl(s))
+    lines = [f"**Bricker Billy digest, {datetime.now(timezone.utc).strftime('%Y-%m-%d')}**", ""]
+    if open_orders:
+        lines.append(f"- {open_orders} BrickLink order{'s' if open_orders != 1 else ''} to pack")
+    for s in became:
+        lines.append(f"- Now Strong Sell: {s['name']} (#{s['set_number']}), ROI {s['roi']:.0f}%")
+    for _, pct, s, old in moves[:5]:
+        lines.append(f"- {'Up' if pct > 0 else 'Down'} {abs(pct):.0f}%: {s['name']} (#{s['set_number']}), ${old:.2f} to ${s['current_value']:.2f}")
+    if unlisted:
+        lines.append(f"- {unlisted} Strong Sell set{'s' if unlisted != 1 else ''} not listed on BrickLink yet")
+    return "\n".join(lines) + "\n"
 
 
 def fetch_bl_price(set_id: str, auth: OAuth1, condition: str = BL_CONDITION) -> dict | None:
@@ -751,6 +811,7 @@ def main():
             sheet_set_ids.add(set_id)
 
     # 8. Build summary stats
+    previous_sets = (_load_json(OUTPUT_PATH, {}) or {}).get("sets", [])
     valid_sets = [s for s in sets if s["signal"] != "No Data"]
     total_cost = round(sum(s["cost"] for s in sets), 2)
     total_value = round(sum(s["current_value"] for s in sets if s["current_value"] > 0), 2)
@@ -789,6 +850,16 @@ def main():
     years = update_set_years(_load_json(SET_YEARS_PATH, {}), sets, lambda sid: fetch_bl_year(sid, bl_auth))
     with open(SET_YEARS_PATH, "w", encoding="utf-8") as f:
         json.dump(years, f, separators=(",", ":"), sort_keys=True)
+
+    # 12. Daily digest, posted by the workflow when there's something worth telling (never committed)
+    digest = build_digest(
+        previous_sets, sets, _load_json("public/listing_overrides.json", {}), fetch_open_order_count(bl_auth)
+    )
+    if digest:
+        with open(DIGEST_PATH, "w", encoding="utf-8") as f:
+            f.write(digest)
+    elif os.path.exists(DIGEST_PATH):
+        os.remove(DIGEST_PATH)
 
     print(f"\nSync complete. {len(sets)} sets written to {OUTPUT_PATH}")
     print(f"  Strong Sell: {strong_sell_count}  |  Consider: {consider_count}  |  Portfolio value: CAD ${total_value:,.2f}")

@@ -19,6 +19,7 @@ concurrency:
 permissions:
   contents: write
   actions: write
+  issues: write
 
 jobs:
   sync:
@@ -93,6 +94,22 @@ jobs:
           done
           echo "Push still failing after 5 attempts"
           exit 1
+
+      - name: Post daily digest
+        if: hashFiles('digest.md') != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const title = 'Bricker Billy daily digest';
+            const body = fs.readFileSync('digest.md', 'utf8');
+            const { owner, repo } = context.repo;
+            const open = await github.rest.issues.listForRepo({ owner, repo, state: 'open', per_page: 100 });
+            let issue = open.data.find((i) => i.title === title && !i.pull_request);
+            if (!issue) {
+              issue = (await github.rest.issues.create({ owner, repo, title, body: 'Each morning after the sync, anything worth knowing lands here as a comment. You get it as a GitHub notification. Mute this issue to stop.' })).data;
+            }
+            await github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body });
 
       - name: Trigger deploy after sync
         if: steps.check_changes.outputs.changed == 'true'

@@ -141,6 +141,28 @@ class ProfitTests(unittest.TestCase):
         self.assertEqual(sync_lego.calc_profit_roi(10, 0), (0.0, 0.0))
 
 
+class DigestTests(unittest.TestCase):
+    def sets(self, **over):
+        base = {"id": "1-1_0", "set_id": "1-1", "set_number": "1", "name": "Falcon", "signal": "Hold", "roi": 45.0, "current_value": 100.0, "selling_on": ""}
+        return [{**base, **over}]
+
+    def test_nothing_notable_gives_no_digest(self):
+        self.assertEqual(sync_lego.build_digest(self.sets(), self.sets(current_value=104.0), {}, 0), "")
+
+    def test_reports_new_strong_sells_big_moves_orders_and_unlisted(self):
+        previous = self.sets()
+        now = self.sets(signal="Strong Sell", current_value=120.0)
+        text = sync_lego.build_digest(previous, now, {}, 2)
+        self.assertIn("2 BrickLink orders to pack", text)
+        self.assertIn("Now Strong Sell: Falcon (#1), ROI 45%", text)
+        self.assertIn("Up 20%: Falcon (#1), $100.00 to $120.00", text)
+        self.assertIn("1 Strong Sell set not listed on BrickLink yet", text)
+
+    def test_a_listing_override_counts_as_listed(self):
+        text = sync_lego.build_digest(self.sets(), self.sets(signal="Strong Sell"), {"1-1_0": "BL"}, 1)
+        self.assertNotIn("not listed", text)
+
+
 class SetYearTests(unittest.TestCase):
     def test_looks_up_only_new_sets_up_to_the_limit(self):
         asked = []
