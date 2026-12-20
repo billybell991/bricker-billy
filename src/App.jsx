@@ -916,6 +916,7 @@ export default function App() {
   const [listingOverrides, setListingOverrides] = useState({});
   const [setMeta, setSetMeta] = useState({}); // { [setId]: { notes, condition } }
   const [priceHistory, setPriceHistory] = useState({}); // { "<set_id>|new|used": [[day, value], ...] }
+  const [setYears, setSetYears] = useState({}); // { "<set_id>": release year }
   const [showManualModal, setShowManualModal] = useState(false);
   const [deletedIds, setDeletedIds] = useState(new Set());
   const [soldSets, setSoldSets] = useState(() => {
@@ -1141,6 +1142,10 @@ export default function App() {
     fetch(`./price_history.json?t=${Date.now()}`)
       .then((r) => (r.ok ? r.json() : {}))
       .then((h) => setPriceHistory(h && typeof h === "object" ? h : {}))
+      .catch(() => {});
+    fetch(`./set_years.json?t=${Date.now()}`)
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((y) => setSetYears(y && typeof y === "object" ? y : {}))
       .catch(() => {});
   }, []);
 
@@ -1961,6 +1966,7 @@ export default function App() {
                 onMetaChange={handleSetMetaChange}
                 onSell={setSellTarget}
                 priceHistory={priceHistory[historyKey(s)]}
+                year={setYears[s.set_id]}
               />
             ))}
           </div>

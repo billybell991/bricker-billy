@@ -141,6 +141,20 @@ class ProfitTests(unittest.TestCase):
         self.assertEqual(sync_lego.calc_profit_roi(10, 0), (0.0, 0.0))
 
 
+class SetYearTests(unittest.TestCase):
+    def test_looks_up_only_new_sets_up_to_the_limit(self):
+        asked = []
+
+        def lookup(set_id):
+            asked.append(set_id)
+            return None if set_id == "3-1" else 2020
+
+        sets = [{"set_id": "1-1"}, {"set_id": "2-1"}, {"set_id": "3-1"}, {"set_id": "4-1"}, {"set_id": "1-1"}]
+        years = sync_lego.update_set_years({"1-1": 2019}, sets, lookup, limit=2, pause=lambda _s: None)
+        self.assertEqual(asked, ["2-1", "3-1"])
+        self.assertEqual(years, {"1-1": 2019, "2-1": 2020})
+
+
 class PriceHistoryTests(unittest.TestCase):
     def test_records_unit_value_only_when_it_changes(self):
         sets = [

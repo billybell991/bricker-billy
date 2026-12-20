@@ -6,10 +6,12 @@ import { LIST_PRICE_PCT, listPrice } from "../lib/pricing.js";
 import { setCatalogUrl } from "../lib/usedParts.js";
 import { LocationTag } from "./LocationTag.jsx";
 import { PriceTrend } from "./PriceTrend.jsx";
+import { setAge } from "../lib/setAge.js";
 
 const LISTING_OPTIONS = ["LB", "FB", "Both"];
 
-export function SetCard({ set, onAdClick, onBrickLinkClick, onListingChange, onMetaChange, onSell, priceHistory }) {
+export function SetCard({ set, onAdClick, onBrickLinkClick, onListingChange, onMetaChange, onSell, priceHistory, year }) {
+  const age = setAge(year);
   const [listing, setListing] = useState(set.selling_on || "");
   const [notes, setNotes] = useState(set.notes || "");
   const notesTimeoutRef = useRef(null);
@@ -171,6 +173,11 @@ export function SetCard({ set, onAdClick, onBrickLinkClick, onListingChange, onM
 
         {/* Qty sold note */}
         <PriceTrend points={priceHistory} />
+        {age && (
+          <p className={`text-[11px] ${age.older ? "text-amber-300" : "text-slate-500"}`} title={age.older ? "A few years old: likely retired from LEGO's own shop" : "Recent release"}>
+            {age.text}
+          </p>
+        )}
         {set.qty_sold_6m > 0 && (
           <p className="text-xs text-slate-500">
             {set.qty_sold_6m} sold in last 6 months (BL)

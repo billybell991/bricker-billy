@@ -43,6 +43,8 @@ OUTPUT_PATH = "public/data.json"
 MANUAL_SETS_PATH = "public/manual_sets.json"
 SET_META_PATH = "public/set_meta.json"
 PRICE_HISTORY_PATH = "public/price_history.json"
+SET_YEARS_PATH = "public/set_years.json"
+MAX_YEAR_LOOKUPS = 60  # new sets looked up per sync, so a first run doesn't add minutes
 MAX_HISTORY_POINTS = 120
 # Maps a number used in the sheet (often LEGO's alternate item number) to the
 # item type/number BrickLink actually lists it under.
@@ -272,6 +274,39 @@ def _bl_price_request(item_type: str, item_no: str, guide_type: str, condition: 
         "min_price": float(price_data.get("min_price", 0) or 0),
         "max_price": float(price_data.get("max_price", 0) or 0),
     }
+
+
+def fetch_bl_year(set_id: str, auth: OAuth1) -> int | None:
+    """The year BrickLink says the set was released, or None when it has no such item or year."""
+    for item_type, item_no in bl_item_candidates(set_id):
+        try:
+            resp = requests.get(
+                f"https://api.bricklink.com/api/store/v1/items/{item_type}/{item_no}", auth=auth, timeout=15
+            )
+            if resp.status_code == 404:
+                continue
+            resp.raise_for_status()
+            year = int((resp.json().get("data") or {}).get("year_released") or 0)
+            return year if 1949 <= year <= 2100 else None
+        except Exception as exc:
+            print(f"  [BL] Could not read the year for {item_type} {item_no}: {exc}")
+            return None
+    return None
+
+
+def update_set_years(years: dict, sets: list[dict], lookup, limit: int = MAX_YEAR_LOOKUPS, pause=time.sleep) -> dict:
+    """Fills in the release year for sets not seen before, at most `limit` per run. lookup(set_id) returns a year or None."""
+    looked_up = 0
+    for s in sets:
+        set_id = s["set_id"]
+        if set_id in years or looked_up >= limit:
+            continue
+        looked_up += 1
+        year = lookup(set_id)
+        if year:
+            years[set_id] = year
+        pause(SLEEP_BETWEEN_CALLS)
+    return years
 
 
 def fetch_bl_price(set_id: str, auth: OAuth1, condition: str = BL_CONDITION) -> dict | None:
@@ -749,6 +784,11 @@ def main():
     )
     with open(PRICE_HISTORY_PATH, "w", encoding="utf-8") as f:
         json.dump(history, f, separators=(",", ":"), sort_keys=True)
+
+    # 11. Release years (for the age shown on each card); only sets not looked up before
+    years = update_set_years(_load_json(SET_YEARS_PATH, {}), sets, lambda sid: fetch_bl_year(sid, bl_auth))
+    with open(SET_YEARS_PATH, "w", encoding="utf-8") as f:
+        json.dump(years, f, separators=(",", ":"), sort_keys=True)
 
     print(f"\nSync complete. {len(sets)} sets written to {OUTPUT_PATH}")
     print(f"  Strong Sell: {strong_sell_count}  |  Consider: {consider_count}  |  Portfolio value: CAD ${total_value:,.2f}")
