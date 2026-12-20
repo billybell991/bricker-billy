@@ -4,6 +4,7 @@ import { SetCard } from "./components/SetCard.jsx";
 import { AdModal } from "./components/AdModal.jsx";
 import { AddToBrickLinkModal } from "./components/AddToBrickLinkModal.jsx";
 import { SummaryBar } from "./components/SummaryBar.jsx";
+import { TodayStrip } from "./components/TodayStrip.jsx";
 import { HoverTrigger } from "./components/SetHoverCard.jsx";
 import { ManualEntryModal } from "./components/ManualEntryModal.jsx";
 import { GitHubTokenModal } from "./components/GitHubTokenModal.jsx";
@@ -1782,6 +1783,16 @@ export default function App() {
       </header>
 
       <main className="max-w-screen-xl mx-auto px-6 py-8">
+        <TodayStrip
+          strongUnlisted={sets.filter((s) => s.signal === "Strong Sell" && isSetNumber(s.set_number) && s.selling_on !== "BL" && s.selling_on !== "Both").length}
+          looseLots={looseParts.stock.length}
+          wantedParts={countOutstanding(usedParts.sets)}
+          onOpenOrders={() => setShowOrders(true)}
+          onShowStrongSell={() => handleShowSignal("Strong Sell")}
+          onOpenLooseParts={() => setShowLooseParts(true)}
+          onOpenWanted={() => setShowUsedParts(true)}
+        />
+
         {/* ── Summary Stats ── */}
         <SummaryBar
           summary={summary}
