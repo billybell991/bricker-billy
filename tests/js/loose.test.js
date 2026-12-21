@@ -208,6 +208,17 @@ describe("Gemini proxy", () => {
     expect(fetchMock.mock.calls[0][0]).toContain("gemini-3.8-flash");
   });
 
+  it("falls back to the next model when the first is overloaded", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('{"error":{"message":"high demand"}}', { status: 503 }))
+      .mockResolvedValueOnce(new Response('{"candidates":[]}', { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const resp = await geminiProxy({ request: post({ contents: [{ parts: [] }] }), env: { GEMINI_API_KEY: "k" } });
+    expect(resp.status).toBe(200);
+    expect(fetchMock.mock.calls.map(([url]) => url.match(/models\/([^:]+):/)[1])).toEqual(["gemini-3.8-flash", "gemini-3.6-flash"]);
+  });
+
   it("answers 503 when the key isn't configured, without calling Gemini", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
