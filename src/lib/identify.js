@@ -11,6 +11,7 @@ const MAX_EDGE = 1600;
 const BRICKOGNIZE = "https://api.brickognize.com/predict";
 const MAX_OBJECTS = 40;
 const CONCURRENCY = 3;
+const DETECT_CONCURRENCY = 3; // photos sent to Gemini at once: faster than one by one, gentle on the free-tier rate limit
 
 const DETECT_PROMPT = `The photo shows loose LEGO pieces on a surface. Find every separate LEGO object.
 - A complete minifigure is one object (kind "minifig"). A loose head, torso or legs is a "part".
@@ -227,20 +228,28 @@ export function mergeRows(rows, { separate = false } = {}) {
  * (with their crops) so the user can add them by hand. `separate`: the photos show different pieces (see mergeRows).
  */
 export async function identifyPhotos(photos, onProgress = () => {}, { separate = false } = {}) {
-  const objects = [];
   const skipped = []; // photos that couldn't be read, by number; the rest still get identified
   let detectError = null;
-  for (let p = 0; p < photos.length; p++) {
-    onProgress(photos.length > 1 ? `Finding pieces in photo ${p + 1} of ${photos.length}…` : "Finding pieces in your photo…");
-    try {
-      const detections = await detectPieces(photos[p].base64);
-      const img = await loadImage(photos[p].preview);
-      for (const d of detections) objects.push({ ...d, photo: p, ...(await cropObject(img, d.box)) });
-    } catch (e) {
-      detectError ??= e;
-      skipped.push(p + 1);
+  const found = photos.map(() => []); // per photo, so the review list keeps photo order however the calls finish
+  const photoQueue = photos.map((_, p) => p);
+  let looked = 0;
+  const detectWorker = async () => {
+    for (let p = photoQueue.shift(); p !== undefined; p = photoQueue.shift()) {
+      try {
+        const detections = await detectPieces(photos[p].base64);
+        const img = await loadImage(photos[p].preview);
+        for (const d of detections) found[p].push({ ...d, photo: p, ...(await cropObject(img, d.box)) });
+      } catch (e) {
+        detectError ??= e;
+        skipped.push(p + 1);
+      }
+      onProgress(photos.length > 1 ? `Found pieces in ${++looked} of ${photos.length} photos…` : "Finding pieces in your photo…");
     }
-  }
+  };
+  onProgress(photos.length > 1 ? `Finding pieces in ${photos.length} photos…` : "Finding pieces in your photo…");
+  await Promise.all(Array.from({ length: Math.min(DETECT_CONCURRENCY, photos.length) }, detectWorker));
+  skipped.sort((a, b) => a - b);
+  const objects = found.flat();
   if (!objects.length && detectError) throw detectError;
   if (!objects.length) throw new Error("No LEGO pieces were found. Try a closer, brighter photo with the pieces spread out.");
 

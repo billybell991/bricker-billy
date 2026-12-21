@@ -1,6 +1,6 @@
 // Gemini calls go through /api/gemini, which adds the server's API key.
 
-const TIMEOUT_MS = 60000;
+const TIMEOUT_MS = 85000; // the server tries up to three models, 25 s each
 const RETRY_STATUSES = [500, 502, 503, 504];
 
 async function post(request) {
