@@ -21,6 +21,20 @@ export const priceKey = (lot) =>
 /** Identity of a lot for merging duplicates (price is deliberately not part of it). */
 export const lotKey = priceKey;
 
+/** Same item and color, either condition: how a missing set part is matched to loose stock. */
+export const looseKey = ({ type, item_no, color_id }) => `${type}|${String(item_no).trim()}|${type === "P" ? Number(color_id) || 0 : 0}`;
+
+/** { looseKey: { qty, note } }: pieces on hand per part/color, with the first private remark (where to find it). */
+export function looseCounts(stock) {
+  const counts = {};
+  for (const lot of stock) {
+    const entry = (counts[looseKey(lot)] ??= { qty: 0, note: "" });
+    entry.qty += lot.qty;
+    if (!entry.note && lot.note) entry.note = lot.note;
+  }
+  return counts;
+}
+
 export function createLot(fields = {}) {
   const price = fields.price === null || fields.price === undefined || fields.price === "" ? null : Number(fields.price);
   return {

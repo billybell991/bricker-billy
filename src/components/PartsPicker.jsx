@@ -5,6 +5,7 @@ import { colorName, itemKey, itemImageUrl, wantedLookup } from "../lib/usedParts
 import { fetchSetInventory } from "../lib/rebrickable.js";
 import { fetchMinifigParts, figPartItems } from "../lib/minifigParts.js";
 import { StoreCount, useStoreInventory } from "../lib/storeInventory.jsx";
+import { looseKey } from "../lib/looseParts.js";
 import { inputCls, Thumb, WantedBadge, RebrickableKeyForm } from "./usedPartsShared.jsx";
 import { FigToggle } from "./MinifigBreakdown.jsx";
 import { IntField } from "./NumberFields.jsx";
@@ -17,10 +18,26 @@ export const itemNote = (item) => (item.spare ? "spare" : item.fig ? `from ${ite
 
 const NO_TRACKED = new Set();
 
-// For a part you're short on: whether it's already in your BrickLink store (one shared lookup for the whole page).
-function ShortStock({ item }) {
+// For a part you're short on: whether it's already in your BrickLink store (one shared lookup for the whole page)
+// and whether you hold it as a loose part.
+function ShortStock({ item, short, loose }) {
   const store = useStoreInventory();
-  return <StoreCount item={item} store={store} className="block max-w-[170px] whitespace-normal leading-tight" />;
+  const have = loose?.[looseKey(item)];
+  return (
+    <>
+      <StoreCount item={item} store={store} className="block max-w-[170px] whitespace-normal leading-tight" />
+      {have && (
+        <span
+          className={`block text-[11px] font-bold leading-tight ${have.qty >= short ? "text-green-300" : "text-amber-300"}`}
+          title={have.note ? `Loose parts: ${have.note}` : "In your Loose Parts list"}
+        >
+          In loose parts: {have.qty}
+          {have.qty >= short ? " ✓ enough" : ` (need ${short})`}
+          {have.note ? ` · ${have.note}` : ""}
+        </span>
+      )}
+    </>
+  );
 }
 
 // Listed the way BrickLink's inventory is: figures first, then parts grouped by color, then by name.
@@ -82,7 +99,7 @@ export function missingFromHave(items, have) {
 // A minifigure row can be expanded into its own parts. Those parts are added to the inventory handed to onInventory,
 // so the parent treats them like any other row. In "missing" mode a figure and its parts are alternatives: picking one
 // clears the other.
-export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected, setSelected, onInventory, mode = "missing", verified, setVerified, resumeFor }) {
+export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected, setSelected, onInventory, mode = "missing", verified, setVerified, resumeFor, loose }) {
   const haveMode = mode === "have";
   const canVerify = haveMode && !!setVerified;
   const [state, setState] = useState({ loading: false, error: "", needsKey: false, inventory: null });
@@ -410,7 +427,7 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
           )}
           {haveMode && !isTracked && selectable(item) && (selected[key] ?? item.qty) < item.qty && (
             <div>
-              <ShortStock item={item} />
+              <ShortStock item={item} short={item.qty - (selected[key] ?? item.qty)} loose={loose} />
             </div>
           )}
         </td>

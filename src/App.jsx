@@ -2208,6 +2208,7 @@ export default function App() {
           onConnectToken={() => setShowTokenModal(true)}
           hasGhToken={Boolean(ghToken)}
           existingSets={sets}
+          looseStock={looseParts.stock}
         />
       )}
 

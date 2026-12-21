@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo } from "react";
 import { X, Plus, Loader2 } from "lucide-react";
 import { DecimalField, IntField } from "./NumberFields.jsx";
 import { PartsPicker, missingFromHave, itemNote } from "./PartsPicker.jsx";
+import { CompletionCheck } from "./CompletionCheck.jsx";
+import { looseCounts } from "../lib/looseParts.js";
 import { inputCls, labelCls } from "./usedPartsShared.jsx";
 import { createUsedSet, createPart, loadWantedItems, buildWantedIndex } from "../lib/usedParts.js";
 
@@ -57,7 +59,7 @@ function loadDrafts() {
 
 const hasSet = (d) => !!d.form.set_number.trim();
 
-export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken, hasGhToken, existingSets = [] }) {
+export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken, hasGhToken, existingSets = [], looseStock = [] }) {
   const [initial] = useState(loadDrafts);
   const [drafts, setDrafts] = useState(() => (initial.drafts.length ? initial.drafts : [newDraft()]));
   const [activeId, setActiveId] = useState(() => (initial.drafts.find((d) => d.id === initial.activeId) || initial.drafts[0] || {}).id);
@@ -132,6 +134,7 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
 
   const missingItems = useMemo(() => missingFromHave(inventory?.items || [], selected), [inventory, selected]);
   const missingPieces = missingItems.reduce((n, m) => n + m.qty, 0);
+  const loose = useMemo(() => looseCounts(looseStock), [looseStock]);
 
   const validate = () => {
     const e = {};
@@ -435,6 +438,7 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
                       setVerified={setField(active.id, "verified")}
                       resumeFor={progressFor}
                       mode="have"
+                      loose={loose}
                     />
                   ) : (
                     <p className="text-xs text-slate-500">Enter the set number to load its parts list, then tap − for anything that's short.</p>
@@ -447,6 +451,7 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
                       : "Nothing short: the set looks complete."}
                   </p>
                 )}
+                {lookupId && <CompletionCheck setId={lookupId} missing={missingItems} loose={loose} costPaid={parseFloat(form.cost) || 0} />}
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-300">
                 <input

@@ -86,6 +86,13 @@ describe("Brickognize matches", () => {
     expect(merged.map((r) => r.qty)).toEqual([3, 1]);
     expect(merged[0]).toMatchObject({ score: 0.9, key: "c" });
   });
+
+  it("adds counts across photos when each photo shows different pieces", () => {
+    const at = (key, photo, score) => ({ ...toRow(result, { isMinifig: false }, key), photo, score, color_id: 5 });
+    const merged = mergeRows([at("a", 0, 0.7), at("b", 0, 0.7), at("c", 1, 0.9), at("d", 1, 0.9), at("e", 1, 0.9)], { separate: true });
+    expect(merged.map((r) => r.qty)).toEqual([5]);
+    expect(merged[0]).toMatchObject({ score: 0.9, key: "c" });
+  });
 });
 
 describe("loose parts stock", () => {

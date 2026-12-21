@@ -10,7 +10,9 @@ import { QtyStepper, inputCls, labelCls, Thumb } from "./usedPartsShared.jsx";
 import { DecimalField } from "./NumberFields.jsx";
 import { FigureCheck } from "./FigureCheck.jsx";
 
-const MAX_PHOTOS = 4;
+const ANGLES_MAX_PHOTOS = 4; // the same pieces from different angles
+const SEPARATE_MAX_PHOTOS = 20; // a different handful in each photo
+const SEPARATE_KEY = "identify_separate";
 
 const pct = (score) => `${Math.round(score * 100)}%`;
 const money = (v) => `$${v.toFixed(2)}`;
@@ -232,6 +234,13 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
   const [prices, setPrices] = useState({}); // priceKey → { status: "loading" | "ok" | "error", entry?, error? }
   const [priceRound, setPriceRound] = useState(0); // bumped to re-run lookups that failed
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [separate, setSeparate] = useState(() => localStorage.getItem(SEPARATE_KEY) === "1"); // photos of different pieces, not angles
+  const maxPhotos = separate ? SEPARATE_MAX_PHOTOS : ANGLES_MAX_PHOTOS;
+  const chooseSeparate = (value) => {
+    setSeparate(value);
+    localStorage.setItem(SEPARATE_KEY, value ? "1" : "0");
+  };
   const fileRef = useRef(null);
   const cameraRef = useRef(null);
   // Phones and tablets get a "Take photo" button that opens the camera directly; desktops just choose a file.
@@ -283,10 +292,10 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
 
   const addFiles = async (fileList) => {
     setError("");
-    const files = [...fileList].slice(0, MAX_PHOTOS - photos.length);
+    const files = [...fileList].slice(0, Math.max(0, maxPhotos - photos.length));
     try {
       const prepared = await Promise.all(files.map(async (f) => ({ name: f.name, ...(await prepareImage(f)) })));
-      setPhotos((p) => [...p, ...prepared].slice(0, MAX_PHOTOS));
+      setPhotos((p) => [...p, ...prepared].slice(0, maxPhotos));
     } catch {
       setError("Couldn't read that image. Try a JPG or PNG photo.");
     }
@@ -294,13 +303,15 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
 
   const identify = async () => {
     setError("");
+    setNotice("");
     setRows([]);
     setUnmatched([]);
     try {
       setPhase({ kind: "working", msg: "Finding pieces in your photo…" });
-      const result = await identifyPhotos(photos, (msg) => setPhase({ kind: "working", msg }));
+      const result = await identifyPhotos(photos, (msg) => setPhase({ kind: "working", msg }), { separate });
       setRows(result.rows);
       setUnmatched(result.unmatched);
+      if (result.skipped.length) setNotice(`Couldn't read photo${result.skipped.length === 1 ? "" : "s"} ${result.skipped.join(", ")}: take ${result.skipped.length === 1 ? "it" : "them"} again in a separate run.`);
       setPhase({ kind: "idle", msg: "" });
     } catch (e) {
       setError(e.message || "Something went wrong.");
@@ -319,8 +330,29 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
     <div className="flex flex-col gap-4 overflow-y-auto flex-1 min-h-0">
       <div className="bg-white/5 border border-white/10 rounded-xl p-3 flex flex-col gap-3">
         <p className="text-xs text-slate-300">
-          Spread one handful of pieces out on a plain surface in good light, with nothing overlapping. Take a photo, then add more angles of the same pieces (up to {MAX_PHOTOS}) for a better match. Use a separate run for the next handful.
+          Spread the pieces out on a plain surface in good light, with nothing overlapping, and take a photo.
         </p>
+        <div className="flex gap-2 flex-wrap items-center text-xs">
+          {[
+            [false, `Same pieces, different angles (up to ${ANGLES_MAX_PHOTOS})`],
+            [true, `Different pieces in each photo (up to ${SEPARATE_MAX_PHOTOS})`],
+          ].map(([value, label]) => (
+            <button
+              key={String(value)}
+              type="button"
+              disabled={busy}
+              onClick={() => chooseSeparate(value)}
+              className={`font-bold px-3 py-1.5 rounded-xl border transition-colors ${
+                separate === value ? "bg-lego-blue/80 border-lego-blue text-white" : "bg-lego-accent/30 border-white/10 text-slate-400 hover:text-white"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+          <span className="basis-full text-[11px] text-slate-500">
+            {separate ? "Counts add up across photos, so don't photograph the same pieces twice." : "A part seen in several photos is counted once, at the highest count in any one photo."}
+          </span>
+        </div>
         <div className="flex gap-2 flex-wrap items-center">
           {photos.map((p, i) => (
             <div key={i} className="relative">
@@ -330,7 +362,7 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
               </button>
             </div>
           ))}
-          {photos.length < MAX_PHOTOS && canUseCamera && (
+          {photos.length < maxPhotos && canUseCamera && (
             <button
               type="button"
               onClick={() => cameraRef.current?.click()}
@@ -340,7 +372,7 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
               <Camera size={22} /> Take photo
             </button>
           )}
-          {photos.length < MAX_PHOTOS && (
+          {photos.length < maxPhotos && (
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
@@ -366,6 +398,7 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
           {busy && <p className="text-xs text-slate-400">{phase.msg}</p>}
         </div>
         {error && <p className="text-xs text-red-300" role="alert">{error}</p>}
+        {notice && <p className="text-xs text-amber-300">{notice}</p>}
         {store.error && <p className="text-xs text-red-300">{store.error}</p>}
       </div>
 

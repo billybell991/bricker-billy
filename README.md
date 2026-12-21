@@ -174,6 +174,18 @@ Cloudflare Pages Functions in `functions/` guard it:
 - **Already in your store**: both the photo results and the Stock list show how many of each part (same color,
   split New/Used) your BrickLink store already has, from `/api/bl-inventory` (all lots including stockrooms, cached
   10 minutes; **Recheck store** refreshes it).
+- **Loose parts for a used set**: when you add a used set and count down a part you are short on, the row also shows
+  **In loose parts: N** (any condition, same part and color; green when you hold enough, amber when not, with the lot's
+  private remark as a where-to-find hint). Nothing is deducted automatically.
+- **Complete or part it out**: under the short-parts count, **Worth completing?** compares what the complete used set sells
+  for (90% of its 6-month average sold, from `/api/bl-price` with type `S`, used) with what you'd have in it: the **Cost
+  Paid Each** you entered plus the cost of buying back the missing pieces (minifigures and parts priced the same way, used
+  condition). Pieces you hold as loose parts cost nothing. If the set wouldn't sell for at least 15% more than that
+  (`MARGIN_PCT` in `src/lib/setDecision.js`), it says to stop and part the set out. Lines with no BrickLink price are
+  flagged, because they understate the cost.
+- **Many photos of loose parts**: **Identify from photo** has two modes. *Same pieces, different angles* (up to 4) counts a
+  part once, at its highest count in any one photo. *Different pieces in each photo* (up to 20) adds the counts across
+  photos. A photo that can't be read is skipped and reported; the rest still go through.
 - **Add a set to BrickLink**: the **BL** button on each set (next to **Ad**) opens a review screen prefilled with the set
   number, condition, completeness, quantity (copies you own) and a price of 90% of the set's 6-month average, and shows
   whether your store already has it. **Add to BrickLink** creates the lot through `/api/bl-add-set` (admins only,
