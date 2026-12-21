@@ -194,6 +194,20 @@ describe("Gemini proxy", () => {
     expect(JSON.parse(init.body).contents[0].parts[0].text).toBe("hi");
   });
 
+  it("retries without thinkingConfig when the model refuses it", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('{"error":{"message":"thinking budget not supported"}}', { status: 400 }))
+      .mockResolvedValueOnce(new Response('{"candidates":[]}', { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const generationConfig = { temperature: 0.2, thinkingConfig: { thinkingBudget: 0 } };
+    const resp = await geminiProxy({ request: post({ contents: [{ parts: [] }], generationConfig }), env: { GEMINI_API_KEY: "k" } });
+    expect(resp.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).generationConfig).toEqual({ temperature: 0.2 });
+    expect(fetchMock.mock.calls[0][0]).toContain("gemini-3.8-flash");
+  });
+
   it("answers 503 when the key isn't configured, without calling Gemini", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
