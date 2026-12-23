@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, ImagePlus, Loader2, Plus, Trash2, X, Check, AlertTriangle } from "lucide-react";
-import { COLORS, itemCatalogUrl, itemImageUrl } from "../lib/usedParts.js";
+import { Camera, ImagePlus, Loader2, Plus, Trash2, X, Check, AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
+import { COLORS, colorName, itemCatalogUrl, itemImageUrl } from "../lib/usedParts.js";
 import { prepareImage, identifyPhotos } from "../lib/identify.js";
 import { createLot, priceKey } from "../lib/looseParts.js";
 import { LIST_PRICE_PCT, listPrice } from "../lib/pricing.js";
@@ -67,7 +67,7 @@ function MatchBadge({ score }) {
   );
 }
 
-function ResultRow({ row, price, store, onChange, onRemove, onRetryPrice, onAddWanted, onAddInventory }) {
+function ResultRow({ row, price, store, open, onToggle, onChange, onRemove, onRetryPrice, onAddWanted, onAddInventory }) {
   const patch = (fields) => onChange({ ...row, ...fields });
   const suggested = price?.status === "ok" ? listPrice(price.entry.avg) : 0;
   const pickAlternative = (alt) => {
@@ -81,6 +81,51 @@ function ResultRow({ row, price, store, onChange, onRemove, onRetryPrice, onAddW
       alternatives: [current, ...row.alternatives.filter((a) => a.item_no !== alt.item_no)].filter((a) => a.item_no && a.score != null),
     });
   };
+
+  if (!open) {
+    const link = row.item_no.trim() ? itemCatalogUrl({ ...row, item_no: row.item_no.trim() }) : "";
+    const lowMatch = row.score != null && row.score < 0.8;
+    return (
+      <div className="bg-white/5 border border-white/10 rounded-xl p-2 flex items-center gap-2">
+        <div className="flex items-center gap-1 shrink-0">
+          {row.crop && <img src={row.crop} alt="Your piece" className="w-12 h-12 object-contain bg-black/20 rounded-lg" />}
+          {link ? (
+            <a href={link} target="_blank" rel="noreferrer" title="Open on BrickLink">
+              <Thumb src={itemImageUrl(row)} fallback={row.img} className="w-12 h-12" />
+            </a>
+          ) : (
+            <Thumb src="" className="w-12 h-12" />
+          )}
+        </div>
+        <div className="flex-1 min-w-0 flex flex-col gap-1">
+          <p className="text-xs font-semibold text-sky-300 leading-tight line-clamp-2">
+            {lowMatch && <AlertTriangle size={11} className="inline text-amber-300 mr-1 -mt-0.5" aria-label="Low match" />}
+            {row.name || row.item_no || "Unnamed piece"}
+          </p>
+          <div className="flex items-center gap-2 flex-wrap">
+            {row.type === "P" && !row.color_id ? (
+              <select className={`${inputCls} text-xs py-1 max-w-[9rem] ring-1 ring-amber-500`} value={row.color_id} onChange={(e) => patch({ color_id: Number(e.target.value) })}>
+                <option value={0}>Pick a color</option>
+                {COLORS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            ) : (
+              row.type === "P" && <span className="text-xs text-slate-200">{colorName(row.color_id)}</span>
+            )}
+            {row.condition === "N" && <span className="text-[10px] font-bold text-sky-300 border border-sky-400/40 rounded px-1">New</span>}
+            <QtyStepper compact value={row.qty} onChange={(qty) => patch({ qty })} />
+          </div>
+        </div>
+        <div className="flex flex-col items-center shrink-0">
+          <button type="button" onClick={onToggle} className="p-1.5 text-slate-300 hover:text-white" title="Show details" aria-label="Show details" aria-expanded={false}>
+            <ChevronDown size={18} />
+          </button>
+          <button type="button" onClick={onRemove} className="p-1.5 text-slate-500 hover:text-red-400" title="Remove this row">
+            <Trash2 size={14} />
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-white/5 border border-white/10 rounded-xl p-3 flex flex-col gap-2">
@@ -216,9 +261,14 @@ function ResultRow({ row, price, store, onChange, onRemove, onRetryPrice, onAddW
             </div>
           )}
         </div>
-        <button type="button" onClick={onRemove} className="text-slate-500 hover:text-red-400 shrink-0" title="Remove this row">
-          <Trash2 size={15} />
-        </button>
+        <div className="flex flex-col items-center gap-2 shrink-0">
+          <button type="button" onClick={onToggle} className="text-slate-300 hover:text-white" title="Hide details" aria-label="Hide details" aria-expanded={true}>
+            <ChevronUp size={18} />
+          </button>
+          <button type="button" onClick={onRemove} className="text-slate-500 hover:text-red-400" title="Remove this row">
+            <Trash2 size={15} />
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -230,6 +280,13 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
   const [photos, setPhotos] = useState([]); // { name, base64, preview }
   const [phase, setPhase] = useState({ kind: "idle", msg: "" });
   const [rows, setRows] = useState([]);
+  const [expanded, setExpanded] = useState(() => new Set()); // row keys showing full details; the rest show the compact line
+  const toggleRow = (key) => setExpanded((s) => { const n = new Set(s); n.has(key) ? n.delete(key) : n.add(key); return n; });
+  const addBlankRow = (crop) => {
+    const row = blankRow(crop);
+    setRows((all) => [...all, row]);
+    setExpanded((s) => new Set(s).add(row.key));
+  };
   const [unmatched, setUnmatched] = useState([]); // { label, crop }
   const [prices, setPrices] = useState({}); // priceKey → { status: "loading" | "ok" | "error", entry?, error? }
   const [priceRound, setPriceRound] = useState(0); // bumped to re-run lookups that failed
@@ -305,6 +362,7 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
     setError("");
     setNotice("");
     setRows([]);
+    setExpanded(new Set());
     setUnmatched([]);
     try {
       setPhase({ kind: "working", msg: "Finding pieces in your photo…" });
@@ -404,14 +462,23 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
 
       {(rows.length > 0 || unmatched.length > 0) && (
         <>
-          <p className="text-xs text-slate-400">
-            Found {rows.length} kind{rows.length === 1 ? "" : "s"} of piece. The left picture is your piece, the right one is the catalog match:
-            compare them, tap a different match if it's off, and set New or Used.
-            {missingColor > 0 && <span className="text-amber-300"> {missingColor} still need a color.</span>}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs text-slate-400">
+              Found {rows.length} kind{rows.length === 1 ? "" : "s"} of piece. Check each picture pair (yours, then the catalog match), the name, color and quantity.
+              Tap the arrow for details.
+              {missingColor > 0 && <span className="text-amber-300"> {missingColor} still need a color.</span>}
+            </p>
+            <button
+              type="button"
+              onClick={() => setExpanded(expanded.size === rows.length ? new Set() : new Set(rows.map((r) => r.key)))}
+              className="shrink-0 text-xs font-bold text-sky-300 hover:text-white border border-white/10 rounded-lg px-2 py-1"
+            >
+              {expanded.size === rows.length ? "Collapse all" : "Expand all"}
+            </button>
+          </div>
           <div className="flex flex-col gap-2">
             {rows.map((r) => (
-              <ResultRow key={r.key} row={r} price={rowPrice(r)} store={store} onRetryPrice={retryFailedPrices} onAddWanted={onAddFigureToWanted} onAddInventory={onAddFigureToInventory} onChange={(next) => setRows((all) => all.map((x) => (x.key === r.key ? next : x)))} onRemove={() => setRows((all) => all.filter((x) => x.key !== r.key))} />
+              <ResultRow key={r.key} row={r} open={expanded.has(r.key)} onToggle={() => toggleRow(r.key)} price={rowPrice(r)} store={store} onRetryPrice={retryFailedPrices} onAddWanted={onAddFigureToWanted} onAddInventory={onAddFigureToInventory} onChange={(next) => setRows((all) => all.map((x) => (x.key === r.key ? next : x)))} onRemove={() => setRows((all) => all.filter((x) => x.key !== r.key))} />
             ))}
             {unmatched.length > 0 && (
               <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl p-3 flex flex-col gap-2">
@@ -423,7 +490,7 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
                       type="button"
                       title={u.label}
                       onClick={() => {
-                        setRows((all) => [...all, blankRow(u.crop)]);
+                        addBlankRow(u.crop);
                         setUnmatched((all) => all.filter((_, n) => n !== i));
                       }}
                       className="rounded-lg border border-white/10 hover:border-lego-blue"
@@ -436,7 +503,7 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
             )}
             <button
               type="button"
-              onClick={() => setRows((all) => [...all, blankRow()])}
+              onClick={() => addBlankRow()}
               className="self-start flex items-center gap-1.5 text-xs text-slate-300 hover:text-white"
             >
               <Plus size={13} /> Add a row by hand
