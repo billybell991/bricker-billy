@@ -24,14 +24,20 @@ export const lotKey = priceKey;
 /** Same item and color, either condition: how a missing set part is matched to loose stock. */
 export const looseKey = ({ type, item_no, color_id }) => `${type}|${String(item_no).trim()}|${type === "P" ? Number(color_id) || 0 : 0}`;
 
-/** { looseKey: { qty, note } }: pieces on hand per part/color, with the first private remark (where to find it). */
+/** { looseKey: { qty, note, where } }: pieces on hand per part/color, the first private remark (where to find it), and the
+ *  count in each collection ([{ name, qty }], biggest first) so a set's missing part can say which bin it's in. */
 export function looseCounts(stock) {
   const counts = {};
   for (const lot of stock) {
-    const entry = (counts[looseKey(lot)] ??= { qty: 0, note: "" });
+    const entry = (counts[looseKey(lot)] ??= { qty: 0, note: "", where: [] });
     entry.qty += lot.qty;
     if (!entry.note && lot.note) entry.note = lot.note;
+    const name = cleanCollection(lot.collection);
+    const spot = entry.where.find((w) => w.name.toLowerCase() === name.toLowerCase());
+    if (spot) spot.qty += lot.qty;
+    else entry.where.push({ name, qty: lot.qty });
   }
+  for (const entry of Object.values(counts)) entry.where.sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name));
   return counts;
 }
 

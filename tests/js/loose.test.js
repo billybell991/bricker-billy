@@ -12,6 +12,8 @@ import {
   buildStoreXml,
   collectionSummary,
   createLot,
+  looseCounts,
+  looseKey,
   lotPrice,
   mergeLooseParts,
   moveLots,
@@ -564,6 +566,17 @@ describe("live price lookup in the browser", () => {
 
 describe("collections", () => {
   const lot = (fields) => createLot({ type: "P", item_no: "3024", color_id: 11, qty: 1, ...fields });
+
+  it("lists which collections hold a part, biggest first", () => {
+    const counts = looseCounts([
+      createLot({ type: "P", item_no: "3024", color_id: 11, qty: 1, collection: "Random parts bin" }),
+      createLot({ type: "P", item_no: "3024", color_id: 11, qty: 2, collection: "Star Wars lot" }),
+      createLot({ type: "P", item_no: "3024", color_id: 11, qty: 1, condition: "N", collection: "star wars lot" }),
+    ]);
+    const entry = counts[looseKey({ type: "P", item_no: "3024", color_id: 11 })];
+    expect(entry.qty).toBe(4);
+    expect(entry.where).toEqual([{ name: "Star Wars lot", qty: 3 }, { name: "Random parts bin", qty: 1 }]);
+  });
 
   it("keeps the collection through save and load", () => {
     const [back] = sanitizeLooseParts([{ ...lot({ collection: "  Star   Wars lot " }) }]);

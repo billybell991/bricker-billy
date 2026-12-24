@@ -18,7 +18,7 @@ describe("loose parts matching a set's missing pieces", () => {
       createLot({ type: "P", item_no: "3001", color_id: 5, qty: 2, condition: "N", note: "other" }),
       createLot({ type: "P", item_no: "3001", color_id: 1, qty: 9 }),
     ]);
-    expect(counts[looseKey({ type: "P", item_no: "3001", color_id: 5 })]).toEqual({ qty: 5, note: "bin 4" });
+    expect(counts[looseKey({ type: "P", item_no: "3001", color_id: 5 })]).toEqual({ qty: 5, note: "bin 4", where: [{ name: "", qty: 5 }] });
     expect(counts[looseKey({ type: "P", item_no: "3001", color_id: 1 })].qty).toBe(9);
   });
 

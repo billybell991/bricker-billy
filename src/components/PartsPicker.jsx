@@ -5,7 +5,7 @@ import { colorName, itemKey, itemImageUrl, wantedLookup } from "../lib/usedParts
 import { fetchSetInventory } from "../lib/rebrickable.js";
 import { fetchMinifigParts, figPartItems } from "../lib/minifigParts.js";
 import { StoreCount, useStoreInventory } from "../lib/storeInventory.jsx";
-import { looseKey } from "../lib/looseParts.js";
+import { collectionLabel, looseKey } from "../lib/looseParts.js";
 import { compareInventory } from "../lib/blOrder.js";
 import { inputCls, Thumb, WantedBadge, RebrickableKeyForm } from "./usedPartsShared.jsx";
 import { FigToggle } from "./MinifigBreakdown.jsx";
@@ -18,6 +18,9 @@ export const inventoryRowKey = (item) => `${itemKey(item)}|${item.spare}${item.f
 export const itemNote = (item) => (item.spare ? "spare" : item.fig ? `from ${item.fig}` : "");
 
 const NO_TRACKED = new Set();
+
+// " · Star Wars lot 2, Random parts bin 1": which collections hold the part. Nothing when it's all in one unnamed pile.
+const whereText = (where = []) => (where.length === 1 && !where[0].name ? "" : ` · ${where.map((w) => `${collectionLabel(w.name)} ${w.qty}`).join(", ")}`);
 
 // For a part you're short on: whether it's already in your BrickLink store (one shared lookup for the whole page)
 // and whether you hold it as a loose part.
@@ -34,6 +37,7 @@ function ShortStock({ item, short, loose }) {
         >
           In loose parts: {have.qty}
           {have.qty >= short ? " ✓ enough" : ` (need ${short})`}
+          {whereText(have.where)}
           {have.note ? ` · ${have.note}` : ""}
         </span>
       )}
