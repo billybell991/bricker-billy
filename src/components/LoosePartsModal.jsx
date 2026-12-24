@@ -3,14 +3,15 @@ import { X, Download, RefreshCw, Trash2, Camera, Boxes, Upload, Search, Mic, Mic
 import { colorName, itemImageUrl, itemCatalogUrl } from "../lib/usedParts.js";
 import { compareInventory } from "../lib/blOrder.js";
 import { useVoicePaging } from "../lib/useVoicePaging.js";
-import { CONDITION_LABEL, addLots, buildStoreXml, lotPrice, priceKey, stockTotals } from "../lib/looseParts.js";
+import { CONDITION_LABEL, addLots, buildStoreXml, cleanCollection, collectionLabel, collectionSummary, lotPrice, moveLots, priceKey, stockTotals } from "../lib/looseParts.js";
 import { LIST_PRICE_PCT } from "../lib/pricing.js";
 import { fetchLivePrice } from "../lib/blPrice.js";
 import { StoreCount, useStoreInventory } from "../lib/storeInventory.jsx";
 import { IdentifyPanel } from "./IdentifyPanel.jsx";
 import { FigToggle, FigPartsRows } from "./MinifigBreakdown.jsx";
 import { AddLotsToBrickLinkModal } from "./AddLotsToBrickLinkModal.jsx";
-import { useConfirm } from "./ConfirmDialog.jsx";
+import { useConfirm, usePrompt } from "./ConfirmDialog.jsx";
+import { ALL, CollectionBar } from "./CollectionBar.jsx";
 import { QtyStepper, inputCls, Thumb } from "./usedPartsShared.jsx";
 import { DecimalField } from "./NumberFields.jsx";
 
@@ -19,7 +20,7 @@ const money = (n) => `$${n.toFixed(2)}`;
 // A part matches when every word typed is in its number, name, color or remarks.
 const matchesQuery = (lot, words) => {
   if (!words.length) return true;
-  const hay = [lot.item_no, lot.name, lot.type === "P" ? colorName(lot.color_id) : "minifig", lot.note, lot.description].join(" ").toLowerCase();
+  const hay = [lot.item_no, lot.name, lot.type === "P" ? colorName(lot.color_id) : "minifig", lot.note, lot.description, lot.collection].join(" ").toLowerCase();
   return words.every((w) => hay.includes(w));
 };
 
@@ -67,8 +68,21 @@ function useIsPhone() {
   return phone;
 }
 
+// Moves a lot to another collection.
+function MoveSelect({ lot, names, onMove, className }) {
+  if (names.length < 2) return null;
+  return (
+    <label className="text-[10px] uppercase tracking-wider text-slate-400">
+      Collection
+      <select value={cleanCollection(lot.collection)} onChange={(e) => onMove(lot, e.target.value)} className={className}>
+        {names.map((n) => <option key={n || "unsorted"} value={n}>{collectionLabel(n)}</option>)}
+      </select>
+    </label>
+  );
+}
+
 // One lot as a compact card for phones: picture, name, color and quantity up front; price and remarks behind the arrow.
-function StockCard({ lot, prices, store, patch, onRemove, onZoom, figOpen, onToggleFig }) {
+function StockCard({ lot, prices, store, patch, onRemove, onZoom, figOpen, onToggleFig, names, showCollection, onMove }) {
   const [open, setOpen] = useState(false);
   const { price, source, entry } = lotPrice(lot, prices);
   return (
@@ -81,6 +95,7 @@ function StockCard({ lot, prices, store, patch, onRemove, onZoom, figOpen, onTog
             <a href={itemCatalogUrl(lot)} target="_blank" rel="noreferrer" className="text-sky-300 font-mono">{lot.item_no}</a>
             <span> · {lot.type === "P" ? colorName(lot.color_id) || "No color" : "Minifig"}</span>
             {lot.condition === "N" && <span className="ml-1.5 text-[10px] font-bold text-sky-300 border border-sky-400/40 rounded px-1">New</span>}
+            {showCollection && <span className="ml-1.5 text-[10px] text-amber-300 border border-amber-400/30 rounded px-1">{collectionLabel(lot.collection)}</span>}
           </p>
           <div className="flex items-center gap-3 flex-wrap">
             <QtyStepper compact value={lot.qty} onChange={(qty) => patch(lot.id, { qty })} />
@@ -123,6 +138,7 @@ function StockCard({ lot, prices, store, patch, onRemove, onZoom, figOpen, onTog
           <p className="text-[10px] text-slate-500">{priceNote(source, entry)}</p>
           <input className={`${inputCls} w-full text-sm`} maxLength={255} value={lot.description || ""} onChange={(e) => patch(lot.id, { description: e.target.value })} placeholder="Remark for buyers" />
           <input className={`${inputCls} w-full text-sm`} maxLength={255} value={lot.note || ""} onChange={(e) => patch(lot.id, { note: e.target.value })} placeholder="My remark (private)" />
+          <MoveSelect lot={lot} names={names} onMove={onMove} className={`${inputCls} block mt-1 text-sm`} />
           {lot.type === "M" && (
             <>
               <div className="flex items-center gap-2 text-xs text-slate-300"><FigToggle open={figOpen} onClick={onToggleFig} /> Parts of this figure</div>
@@ -137,7 +153,7 @@ function StockCard({ lot, prices, store, patch, onRemove, onZoom, figOpen, onTog
   );
 }
 
-function StockPanel({ stock, update, prices, store }) {
+function StockPanel({ stock, update, prices, store, scope, names, showCollection }) {
   const [message, setMessage] = useState("");
   const [showAdd, setShowAdd] = useState(false);
   const [openFigs, setOpenFigs] = useState(() => new Set()); // lot ids of minifigures shown part by part
@@ -168,16 +184,21 @@ function StockPanel({ stock, update, prices, store }) {
     setMessage(`Downloaded ${count} lot${count === 1 ? "" : "s"}${skipped ? `; ${skipped} without a price were left out` : ""}. On BrickLink: Inventory → Upload.`);
   };
 
-  const clearAll = () =>
+  const clearAll = () => {
+    const ids = new Set(stock.map((l) => l.id));
+    const where = scope ? `“${collectionLabel(scope.name)}”` : "Loose Parts";
     ask(
       {
-        title: `Clear all ${stock.length} lot${stock.length === 1 ? "" : "s"}?`,
-        message: "This empties Loose Parts on every device. (Add to BrickLink removes added lots by itself; use this after an XML upload.)",
+        title: scope ? `Clear ${where}?` : `Clear all ${stock.length} lot${stock.length === 1 ? "" : "s"}?`,
+        message: `This removes ${stock.length} lot${stock.length === 1 ? "" : "s"} from ${where} on every device. (Add to BrickLink removes added lots by itself; use this after an XML upload.)`,
         yesLabel: "Yes, clear list",
         noLabel: "No, keep them",
       },
-      () => update(() => [])
+      () => update((all) => all.filter((l) => !ids.has(l.id)))
     );
+  };
+
+  const moveOne = (lot, name) => update((all) => moveLots(all, [lot.id], name));
 
   const removeLot = (lot) =>
     ask(
@@ -190,7 +211,7 @@ function StockPanel({ stock, update, prices, store }) {
       <div className="flex-1 flex items-center justify-center py-16 text-slate-500 text-center">
         <div>
           <div className="text-5xl mb-3">🔩</div>
-          <p className="font-semibold">No loose parts yet.</p>
+          <p className="font-semibold">{scope ? `Nothing in “${collectionLabel(scope.name)}” yet.` : "No loose parts yet."}</p>
           <p className="text-xs mt-1">Use <b>Identify from photo</b> to add pieces.</p>
         </div>
       </div>
@@ -267,6 +288,9 @@ function StockPanel({ stock, update, prices, store }) {
               onZoom={setZoom}
               figOpen={openFigs.has(lot.id)}
               onToggleFig={() => toggleFig(lot.id)}
+              names={names}
+              showCollection={showCollection}
+              onMove={moveOne}
             />
           ))}
         </div>
@@ -292,6 +316,7 @@ function StockPanel({ stock, update, prices, store }) {
                       <div className="min-w-0">
                         <a href={itemCatalogUrl(lot)} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline font-mono text-xs">{lot.item_no}</a>
                         <p className="text-[11px] text-slate-400 truncate max-w-[220px]">{lot.name}</p>
+                        {showCollection && <span className="inline-block text-[10px] text-amber-300 border border-amber-400/30 rounded px-1">{collectionLabel(lot.collection)}</span>}
                         <StoreCount item={lot} store={store} />
                         <input
                           className={`${inputCls} w-full max-w-[240px] mt-1 text-[11px] py-1`}
@@ -309,6 +334,7 @@ function StockPanel({ stock, update, prices, store }) {
                           placeholder="My remark (private)"
                           title="Only you see this (BrickLink's Remarks field): a hint for where to find it"
                         />
+                        <MoveSelect lot={lot} names={names} onMove={moveOne} className={`${inputCls} block mt-1 text-[11px] py-1 max-w-[240px]`} />
                       </div>
                     </div>
                   </td>
@@ -360,6 +386,59 @@ function StockPanel({ stock, update, prices, store }) {
 export function LoosePartsModal({ stock, update, status, onClose, onAddFigureToWanted, onAddFigureToInventory }) {
   const [tab, setTab] = useState(stock.length ? "stock" : "identify");
   const store = useStoreInventory();
+  const { askName, nameDialog } = usePrompt();
+
+  // Collections: named groups of lots (a bin, a purchase). Which one is open, which one new pieces go into, and the empty ones
+  // you've created are remembered on this device.
+  const [view, setView] = useState(() => localStorage.getItem("loose_view") ?? ALL);
+  const [addToChoice, setAddTo] = useState(() => localStorage.getItem("loose_add_to") ?? "");
+  const [extra, setExtra] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("loose_extra_collections")) || [];
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => localStorage.setItem("loose_view", view), [view]);
+  useEffect(() => localStorage.setItem("loose_add_to", addToChoice), [addToChoice]);
+  useEffect(() => localStorage.setItem("loose_extra_collections", JSON.stringify(extra)), [extra]);
+
+  const summary = useMemo(() => collectionSummary(stock), [stock]);
+  const names = useMemo(() => {
+    const byKey = new Map(summary.map((s) => [s.name.toLowerCase(), s.name]));
+    for (const n of extra) if (!byKey.has(n.toLowerCase())) byKey.set(n.toLowerCase(), n);
+    return [...byKey.values()].sort((a, b) => (a === "") - (b === "") || a.localeCompare(b, "en", { sensitivity: "base" }));
+  }, [summary, extra]);
+  const find = (name) => names.find((n) => n.toLowerCase() === String(name).toLowerCase());
+  const openView = view === ALL ? ALL : find(view) ?? ALL;
+  const addTo = find(addToChoice) ?? names[0] ?? "";
+  const scoped = useMemo(
+    () => (openView === ALL ? stock : stock.filter((l) => cleanCollection(l.collection).toLowerCase() === openView.toLowerCase())),
+    [stock, openView]
+  );
+
+  const chooseView = (name) => {
+    setView(name);
+    if (name !== ALL) setAddTo(name);
+  };
+  const newCollection = () =>
+    askName({ title: "New collection", message: "A name for this bin or lot, for example “Star Wars lot”.", okLabel: "Create", placeholder: "Collection name" }, (text) => {
+      const name = cleanCollection(text);
+      if (!name) return;
+      setExtra((e) => [...e.filter((x) => x.toLowerCase() !== name.toLowerCase()), name]);
+      setView(name);
+      setAddTo(name);
+    });
+  const renameCollection = (old) =>
+    askName({ title: "Rename collection", message: "Naming it the same as another collection joins them.", value: old, okLabel: "Rename" }, (text) => {
+      const name = cleanCollection(text);
+      if (!name || name === old) return;
+      const ids = stock.filter((l) => cleanCollection(l.collection).toLowerCase() === old.toLowerCase()).map((l) => l.id);
+      if (ids.length) update((all) => moveLots(all, ids, name));
+      setExtra((e) => [...e.filter((x) => x.toLowerCase() !== old.toLowerCase() && x.toLowerCase() !== name.toLowerCase()), name]);
+      if (view.toLowerCase() === old.toLowerCase()) setView(name);
+      if (addToChoice.toLowerCase() === old.toLowerCase()) setAddTo(name);
+    });
 
   // Automatic prices come live from BrickLink (cached on the server for a week).
   const [prices, setPrices] = useState({});
@@ -423,15 +502,36 @@ export function LoosePartsModal({ stock, update, status, onClose, onAddFigureToW
           ))}
         </div>
 
+        <CollectionBar
+          mode={tab}
+          names={tab === "identify" && !names.length ? [""] : names}
+          summary={summary}
+          value={tab === "stock" ? openView : addTo}
+          onChange={tab === "stock" ? chooseView : setAddTo}
+          onNew={newCollection}
+          onRename={renameCollection}
+          totalLots={stock.length}
+        />
+        {nameDialog}
+
         {tab === "stock" ? (
-          <StockPanel stock={stock} update={update} prices={prices} store={store} />
+          <StockPanel
+            stock={scoped}
+            update={update}
+            prices={prices}
+            store={store}
+            scope={openView === ALL ? null : { name: openView }}
+            names={names}
+            showCollection={openView === ALL && names.length > 1}
+          />
         ) : (
           <IdentifyPanel
             store={store}
             onAddFigureToWanted={onAddFigureToWanted}
             onAddFigureToInventory={onAddFigureToInventory}
             onAdd={(lots) => {
-              update((all) => addLots(all, lots));
+              update((all) => addLots(all, lots.map((l) => ({ ...l, collection: addTo }))));
+              setView(addTo);
               setTab("stock");
             }}
           />

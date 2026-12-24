@@ -2,7 +2,7 @@
 //
 // The stock is an array of lots, kept on the server (/api/loose-parts) so every device shares it:
 //   { id, type ("P" part | "M" minifig), item_no, color_id, name, qty, condition ("N" | "U"), price (null = automatic),
-//     note (private remark), description (shown to buyers on the BrickLink lot) }
+//     note (private remark), description (shown to buyers on the BrickLink lot), collection (name of the bin/lot it belongs to; "" = Unsorted) }
 // Automatic prices come live from BrickLink (/api/bl-price, see blPrice.js).
 
 import { newId } from "./usedParts.js";
@@ -48,7 +48,27 @@ export function createLot(fields = {}) {
     price: Number.isFinite(price) && price > 0 ? price : null,
     note: String(fields.note || "").trim(),
     description: String(fields.description || "").trim().slice(0, 255),
+    collection: cleanCollection(fields.collection),
   };
+}
+
+/** A collection is a named group of lots (one bin or one purchase). "" is the unnamed one, shown as "Unsorted". */
+export const UNSORTED = "Unsorted";
+export const cleanCollection = (name) => String(name ?? "").trim().replace(/\s+/g, " ").slice(0, 40);
+export const collectionLabel = (name) => name || UNSORTED;
+const sameCollection = (a, b) => cleanCollection(a).toLowerCase() === cleanCollection(b).toLowerCase();
+
+/** [{ name, lots, pieces }] for every collection that has lots, A-Z with Unsorted last. */
+export function collectionSummary(stock) {
+  const byName = new Map();
+  for (const lot of stock) {
+    const name = cleanCollection(lot.collection);
+    const entry = byName.get(name.toLowerCase()) ?? { name, lots: 0, pieces: 0 };
+    entry.lots += 1;
+    entry.pieces += lot.qty;
+    byName.set(name.toLowerCase(), entry);
+  }
+  return [...byName.values()].sort((a, b) => (a.name === "") - (b.name === "") || a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
 }
 
 export function sanitizeLooseParts(data) {
@@ -59,14 +79,18 @@ export function sanitizeLooseParts(data) {
 }
 
 /**
- * Adds lots to stock, folding quantities into an existing lot with the same part, color and condition.
+ * Adds lots to stock, folding quantities into an existing lot with the same part, color and condition in the same collection.
  * A lot with its own buyer remark or its own price stays separate: those describe that particular piece.
  */
 export function addLots(stock, incoming) {
   const next = stock.map((l) => ({ ...l }));
   for (const lot of incoming) {
     const existing = next.find(
-      (l) => lotKey(l) === lotKey(lot) && (l.description || "") === (lot.description || "") && (lot.price == null || lot.price === l.price)
+      (l) =>
+        lotKey(l) === lotKey(lot) &&
+        sameCollection(l.collection, lot.collection) &&
+        (l.description || "") === (lot.description || "") &&
+        (lot.price == null || lot.price === l.price)
     );
     if (existing) {
       existing.qty += lot.qty;
@@ -77,6 +101,15 @@ export function addLots(stock, incoming) {
     }
   }
   return next;
+}
+
+/** Moves lots (by id) into a collection, folding into matching lots already there. Same-named collections in any letter case are one. */
+export function moveLots(stock, ids, collection) {
+  const target = cleanCollection(collection);
+  const moving = new Set(ids);
+  const rest = stock.filter((l) => !moving.has(l.id));
+  const moved = stock.filter((l) => moving.has(l.id)).map((l) => ({ ...l, collection: target }));
+  return addLots(rest, moved);
 }
 
 /** The unit price to list at: your own override, else 90% of the 6-month average sold price (or the stock average). */

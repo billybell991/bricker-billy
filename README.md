@@ -197,6 +197,12 @@ Cloudflare Pages Functions in `functions/` guard it:
   backup (it always creates new lots).
 - **Store upload**: **Download store XML** produces a BrickLink inventory upload file (Inventory → Upload). Lots without
   a price are left out.
+- **Collections** (Loose Parts): every lot belongs to a collection, a named group such as "Star Wars lot" or "Garage tub" (lots
+  with no name show as "Unsorted"). The chips under the tabs pick the one you're looking at (**All** shows everything, with a
+  tag on each row); **New** makes a collection and **Rename** renames it (using an existing name joins the two). On the Identify
+  tab the chips choose where new pieces go. Search, totals, **Clear list**, **Add to BrickLink** and **Download XML** all work on
+  the open collection (All = everything). A lot's details have a **Collection** picker to move it. The same part in two
+  collections stays two lots, and "In loose parts: N" on a set still counts every collection.
 - **Loose Parts on a phone**: big tap targets for the tabs and buttons; the Stock tab is a card list (picture you can tap to enlarge,
   name, color, quantity; the arrow opens price and remarks) with a **search box** (part number, name, color or remark) that stays
   at the top. Photo results are one compact row per part, with **Expand all / Collapse all**. The trash cans and **Clear list** ask

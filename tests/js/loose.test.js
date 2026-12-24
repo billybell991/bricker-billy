@@ -10,9 +10,11 @@ import { onRequestGet as getLoose, onRequestPut as putLoose } from "../../functi
 import {
   addLots,
   buildStoreXml,
+  collectionSummary,
   createLot,
   lotPrice,
   mergeLooseParts,
+  moveLots,
   priceKey,
   sanitizeLooseParts,
   stockTotals,
@@ -557,5 +559,34 @@ describe("live price lookup in the browser", () => {
     const fetchImpl = vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: "BrickLink lookup failed." }), { status: 502 }));
     await expect(fetchLivePrice(item("retry-3"), { fetchImpl, retryDelays: [0, 0] })).rejects.toThrow("BrickLink lookup failed.");
     expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("collections", () => {
+  const lot = (fields) => createLot({ type: "P", item_no: "3024", color_id: 11, qty: 1, ...fields });
+
+  it("keeps the collection through save and load", () => {
+    const [back] = sanitizeLooseParts([{ ...lot({ collection: "  Star   Wars lot " }) }]);
+    expect(back.collection).toBe("Star Wars lot");
+    expect(sanitizeLooseParts([lot({})])[0].collection).toBe("");
+  });
+
+  it("only folds the same part into a lot in the same collection", () => {
+    const stock = addLots([], [lot({ collection: "Star Wars lot" })]);
+    const next = addLots(stock, [lot({ collection: "star wars LOT", qty: 2 }), lot({ collection: "Bin B" })]);
+    expect(next.map((l) => [l.collection, l.qty])).toEqual([["Star Wars lot", 3], ["Bin B", 1]]);
+  });
+
+  it("moves lots between collections, folding into a matching lot there", () => {
+    const a = lot({ collection: "A", qty: 2 });
+    const b = lot({ collection: "B", qty: 3 });
+    const other = lot({ item_no: "3023", collection: "A" });
+    const moved = moveLots([a, b, other], [a.id, other.id], "B");
+    expect(moved.map((l) => [l.item_no, l.collection, l.qty])).toEqual([["3024", "B", 5], ["3023", "B", 1]]);
+  });
+
+  it("lists collections A to Z with Unsorted last", () => {
+    const stock = [lot({ collection: "" }), lot({ item_no: "1", collection: "Zed" }), lot({ item_no: "2", collection: "alpha", qty: 4 }), lot({ item_no: "3", collection: "Alpha" })];
+    expect(collectionSummary(stock)).toEqual([{ name: "alpha", lots: 2, pieces: 5 }, { name: "Zed", lots: 1, pieces: 1 }, { name: "", lots: 1, pieces: 1 }]);
   });
 });
