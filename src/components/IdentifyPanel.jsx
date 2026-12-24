@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, ImagePlus, Loader2, Plus, Trash2, X, Check, AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
-import { COLORS, colorName, itemCatalogUrl, itemImageUrl } from "../lib/usedParts.js";
+import { colorName, itemCatalogUrl, itemImageUrl } from "../lib/usedParts.js";
+import { COLORS_A_Z } from "../lib/blOrder.js";
 import { prepareImage, identifyPhotos } from "../lib/identify.js";
 import { createLot, priceKey } from "../lib/looseParts.js";
 import { LIST_PRICE_PCT, listPrice } from "../lib/pricing.js";
@@ -9,6 +10,7 @@ import { StoreCount } from "../lib/storeInventory.jsx";
 import { QtyStepper, inputCls, labelCls, Thumb } from "./usedPartsShared.jsx";
 import { DecimalField } from "./NumberFields.jsx";
 import { FigureCheck } from "./FigureCheck.jsx";
+import { useConfirm } from "./ConfirmDialog.jsx";
 
 const ANGLES_MAX_PHOTOS = 4; // the same pieces from different angles
 const SEPARATE_MAX_PHOTOS = 20; // a different handful in each photo
@@ -88,13 +90,13 @@ function ResultRow({ row, price, store, open, onToggle, onChange, onRemove, onRe
     return (
       <div className="bg-white/5 border border-white/10 rounded-xl p-2 flex items-center gap-2">
         <div className="flex items-center gap-1 shrink-0">
-          {row.crop && <img src={row.crop} alt="Your piece" className="w-12 h-12 object-contain bg-black/20 rounded-lg" />}
+          {row.crop && <img src={row.crop} alt="Your piece" className="w-14 h-14 object-contain bg-black/20 rounded-lg" />}
           {link ? (
             <a href={link} target="_blank" rel="noreferrer" title="Open on BrickLink">
-              <Thumb src={itemImageUrl(row)} fallback={row.img} className="w-12 h-12" />
+              <Thumb src={itemImageUrl(row)} fallback={row.img} className="w-14 h-14" />
             </a>
           ) : (
-            <Thumb src="" className="w-12 h-12" />
+            <Thumb src="" className="w-14 h-14" />
           )}
         </div>
         <div className="flex-1 min-w-0 flex flex-col gap-1">
@@ -106,7 +108,7 @@ function ResultRow({ row, price, store, open, onToggle, onChange, onRemove, onRe
             {row.type === "P" && !row.color_id ? (
               <select className={`${inputCls} text-xs py-1 max-w-[9rem] ring-1 ring-amber-500`} value={row.color_id} onChange={(e) => patch({ color_id: Number(e.target.value) })}>
                 <option value={0}>Pick a color</option>
-                {COLORS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                {COLORS_A_Z.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             ) : (
               row.type === "P" && <span className="text-xs text-slate-200">{colorName(row.color_id)}</span>
@@ -115,12 +117,12 @@ function ResultRow({ row, price, store, open, onToggle, onChange, onRemove, onRe
             <QtyStepper compact value={row.qty} onChange={(qty) => patch({ qty })} />
           </div>
         </div>
-        <div className="flex flex-col items-center shrink-0">
+        <div className="flex flex-col items-center gap-3 shrink-0">
           <button type="button" onClick={onToggle} className="p-1.5 text-slate-300 hover:text-white" title="Show details" aria-label="Show details" aria-expanded={false}>
-            <ChevronDown size={18} />
+            <ChevronDown size={20} />
           </button>
-          <button type="button" onClick={onRemove} className="p-1.5 text-slate-500 hover:text-red-400" title="Remove this row">
-            <Trash2 size={14} />
+          <button type="button" onClick={onRemove} className="p-1.5 text-slate-500 hover:text-red-400" title="Remove this row" aria-label="Remove this row">
+            <Trash2 size={15} />
           </button>
         </div>
       </div>
@@ -171,7 +173,7 @@ function ResultRow({ row, price, store, open, onToggle, onChange, onRemove, onRe
                   onChange={(e) => patch({ color_id: Number(e.target.value) })}
                 >
                   <option value={0}>Pick a color</option>
-                  {COLORS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  {COLORS_A_Z.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </div>
             )}
@@ -265,8 +267,8 @@ function ResultRow({ row, price, store, open, onToggle, onChange, onRemove, onRe
           <button type="button" onClick={onToggle} className="text-slate-300 hover:text-white" title="Hide details" aria-label="Hide details" aria-expanded={true}>
             <ChevronUp size={18} />
           </button>
-          <button type="button" onClick={onRemove} className="text-slate-500 hover:text-red-400" title="Remove this row">
-            <Trash2 size={15} />
+          <button type="button" onClick={onRemove} className="text-slate-500 hover:text-red-400 p-1" title="Remove this row" aria-label="Remove this row">
+            <Trash2 size={16} />
           </button>
         </div>
       </div>
@@ -304,6 +306,12 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
   const [canUseCamera] = useState(() => !!window.matchMedia?.("(pointer: coarse)").matches);
   const busy = phase.kind === "working";
   const missingColor = rows.filter((r) => r.type === "P" && !r.color_id).length;
+  const { ask, dialog } = useConfirm();
+  const removeRow = (r) =>
+    ask(
+      { title: "Remove this piece?", message: `${r.name || r.item_no || "This row"}${r.type === "P" && r.color_id ? ` · ${colorName(r.color_id)}` : ""} will be taken off the list.` },
+      () => setRows((all) => all.filter((x) => x.key !== r.key))
+    );
   const ready = rows.filter((r) => priceable(r) && !r.inInventory); // a figure kept in the Minifigures inventory isn't also listed
 
   // Look up a price for every part/color/condition on the list. Debounced so typing a part number doesn't fire a lookup per key.
@@ -385,7 +393,8 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
   };
 
   return (
-    <div className="flex flex-col gap-4 overflow-y-auto flex-1 min-h-0">
+    <div data-voice-scroll className="flex flex-col gap-4 overflow-y-auto flex-1 min-h-0">
+      {dialog}
       <div className="bg-white/5 border border-white/10 rounded-xl p-3 flex flex-col gap-3">
         <p className="text-xs text-slate-300">
           Spread the pieces out on a plain surface in good light, with nothing overlapping, and take a photo.
@@ -425,9 +434,9 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
               type="button"
               onClick={() => cameraRef.current?.click()}
               disabled={busy}
-              className="w-24 h-24 flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-lego-blue/60 bg-lego-blue/10 text-sky-300 hover:text-white hover:border-lego-blue text-xs font-bold"
+              className="w-28 h-28 flex flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-lego-blue/60 bg-lego-blue/10 text-sky-300 hover:text-white hover:border-lego-blue text-sm font-bold"
             >
-              <Camera size={22} /> Take photo
+              <Camera size={28} /> Take photo
             </button>
           )}
           {photos.length < maxPhotos && (
@@ -435,9 +444,9 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
               type="button"
               onClick={() => fileRef.current?.click()}
               disabled={busy}
-              className="w-24 h-24 flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-white/20 text-slate-400 hover:text-white hover:border-white/40 text-xs"
+              className="w-28 h-28 flex flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-white/20 text-slate-400 hover:text-white hover:border-white/40 text-sm"
             >
-              <ImagePlus size={20} /> {photos.length ? "Add photo" : "Choose photo"}
+              <ImagePlus size={24} /> {photos.length ? "Add photo" : "Choose photo"}
             </button>
           )}
           <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
@@ -449,9 +458,9 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
             type="button"
             onClick={identify}
             disabled={!photos.length || busy}
-            className="flex items-center gap-1.5 bg-lego-blue hover:bg-blue-600 disabled:opacity-40 text-white text-sm font-bold px-4 py-2 rounded-xl"
+            className="flex items-center justify-center gap-2 w-full sm:w-auto min-h-[56px] bg-lego-blue hover:bg-blue-600 disabled:opacity-40 text-white text-base font-bold px-6 py-3 rounded-xl"
           >
-            {busy ? <Loader2 size={15} className="animate-spin" /> : <Camera size={15} />} Identify parts
+            {busy ? <Loader2 size={20} className="animate-spin" /> : <Camera size={20} />} Identify parts
           </button>
           {busy && <p className="text-xs text-slate-400">{phase.msg}</p>}
         </div>
@@ -471,14 +480,14 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
             <button
               type="button"
               onClick={() => setExpanded(expanded.size === rows.length ? new Set() : new Set(rows.map((r) => r.key)))}
-              className="shrink-0 text-xs font-bold text-sky-300 hover:text-white border border-white/10 rounded-lg px-2 py-1"
+              className="shrink-0 text-sm font-bold text-sky-300 hover:text-white border border-white/15 rounded-lg px-3 min-h-[44px]"
             >
               {expanded.size === rows.length ? "Collapse all" : "Expand all"}
             </button>
           </div>
           <div className="flex flex-col gap-2">
             {rows.map((r) => (
-              <ResultRow key={r.key} row={r} open={expanded.has(r.key)} onToggle={() => toggleRow(r.key)} price={rowPrice(r)} store={store} onRetryPrice={retryFailedPrices} onAddWanted={onAddFigureToWanted} onAddInventory={onAddFigureToInventory} onChange={(next) => setRows((all) => all.map((x) => (x.key === r.key ? next : x)))} onRemove={() => setRows((all) => all.filter((x) => x.key !== r.key))} />
+              <ResultRow key={r.key} row={r} open={expanded.has(r.key)} onToggle={() => toggleRow(r.key)} price={rowPrice(r)} store={store} onRetryPrice={retryFailedPrices} onAddWanted={onAddFigureToWanted} onAddInventory={onAddFigureToInventory} onChange={(next) => setRows((all) => all.map((x) => (x.key === r.key ? next : x)))}               onRemove={() => removeRow(r)} />
             ))}
             {unmatched.length > 0 && (
               <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl p-3 flex flex-col gap-2">
@@ -518,9 +527,9 @@ export function IdentifyPanel({ onAdd, store, onAddFigureToWanted, onAddFigureTo
               type="button"
               onClick={addToStock}
               disabled={!ready.length}
-              className="flex items-center gap-1.5 bg-green-600 hover:bg-green-500 disabled:opacity-40 text-white text-sm font-bold px-4 py-2 rounded-xl"
+              className="flex items-center justify-center gap-2 min-h-[52px] bg-green-600 hover:bg-green-500 disabled:opacity-40 text-white text-base font-bold px-5 py-3 rounded-xl"
             >
-              <Plus size={15} /> Add {ready.length || ""} to loose parts
+              <Plus size={18} /> Add {ready.length || ""} to loose parts
             </button>
           </div>
         </>

@@ -197,6 +197,15 @@ Cloudflare Pages Functions in `functions/` guard it:
   backup (it always creates new lots).
 - **Store upload**: **Download store XML** produces a BrickLink inventory upload file (Inventory → Upload). Lots without
   a price are left out.
+- **Loose Parts on a phone**: big tap targets for the tabs and buttons; the Stock tab is a card list (picture you can tap to enlarge,
+  name, color, quantity; the arrow opens price and remarks) with a **search box** (part number, name, color or remark) that stays
+  at the top. Photo results are one compact row per part, with **Expand all / Collapse all**. The trash cans and **Clear list** ask
+  "Are you sure?" first. Color pick lists are A to Z. The **Voice** button listens for "next", "previous", "top" and "bottom" and
+  scrolls the list (browser speech recognition, so Chrome; it asks for the microphone and only listens while switched on).
+- **Inventory order** (`src/lib/blOrder.js`): the Loose Parts stock and a set's parts picker list parts the way BrickLink's inventory
+  does: parts by color ("Not Applicable" first, then solid colors A to Z, then Trans-, Chrome, Pearl, Metallic and the other
+  special colors), name A to Z within a color (numbers in order: Plate 1 x 6 before Plate 1 x 10), then minifigures, with spares
+  last. Checked against 8 real BrickLink set inventories (4,693 neighbouring pairs, all in order); `tests/js/blOrder.test.js`.
 - **Minifigure breakdown**: every list that shows a minifigure (set parts picker, a used set's missing parts, the order list,
   Loose Parts stock, photo review and the Add to BrickLink screen) has a chevron on the figure to show its individual parts,
   collapsed by default. The parts come from BrickLink's own catalog (`/api/bl-minifig-parts`, cached on the server for 30 days),

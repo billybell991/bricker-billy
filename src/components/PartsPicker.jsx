@@ -6,6 +6,7 @@ import { fetchSetInventory } from "../lib/rebrickable.js";
 import { fetchMinifigParts, figPartItems } from "../lib/minifigParts.js";
 import { StoreCount, useStoreInventory } from "../lib/storeInventory.jsx";
 import { looseKey } from "../lib/looseParts.js";
+import { compareInventory } from "../lib/blOrder.js";
 import { inputCls, Thumb, WantedBadge, RebrickableKeyForm } from "./usedPartsShared.jsx";
 import { FigToggle } from "./MinifigBreakdown.jsx";
 import { IntField } from "./NumberFields.jsx";
@@ -40,15 +41,9 @@ function ShortStock({ item, short, loose }) {
   );
 }
 
-// Listed the way BrickLink's inventory is: figures first, then parts grouped by color, then by name.
-// Spares stay at the end. This only changes the order shown; counts and checks are stored per part and color.
-const colorOf = (i) => (i.type === "P" ? (i.colorUnmapped ? "~" : colorName(i.color_id) || i.color_name || "~") : "");
-const byColor = (a, b) =>
-  Number(a.spare) - Number(b.spare) ||
-  Number(b.type === "M") - Number(a.type === "M") ||
-  colorOf(a).localeCompare(colorOf(b)) ||
-  String(a.name).localeCompare(String(b.name)) ||
-  String(a.item_no).localeCompare(String(b.item_no));
+// Listed the way BrickLink's inventory is (see lib/blOrder.js): parts by color then name, then figures, spares last.
+// This only changes the order shown; counts and checks are stored per part and color.
+const byColor = compareInventory;
 
 // Bigger picture of a part or figure so it can be matched against the real piece. Click anywhere or press Esc to close.
 function ZoomedImage({ item, onClose }) {
