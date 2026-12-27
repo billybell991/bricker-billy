@@ -29,6 +29,7 @@ import { PostageModal } from "./components/PostageModal.jsx";
 import { StampInventoryModal } from "./components/StampInventoryModal.jsx";
 import { useAuth } from "./lib/auth.jsx";
 import { useLooseParts } from "./lib/useLooseParts.js";
+import { addLots } from "./lib/looseParts.js";
 import { useUsedParts } from "./lib/useUsedParts.js";
 import { LIST_PRICE_PCT, listPrice } from "./lib/pricing.js";
 import { persistUsedPartsRaw, countOutstanding, isSetNumber, setCatalogUrl, addFigureParts } from "./lib/usedParts.js";
@@ -2205,6 +2206,7 @@ export default function App() {
           onClose={() => setShowManualModal(false)}
           onAdd={handleAddManualBatch}
           onAddUsedSets={(added) => usedParts.update((all) => [...added, ...all])}
+          onPartOut={(lots) => looseParts.update((all) => addLots(all, lots))}
           onConnectToken={() => setShowTokenModal(true)}
           hasGhToken={Boolean(ghToken)}
           existingSets={sets}

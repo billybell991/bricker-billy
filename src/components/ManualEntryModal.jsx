@@ -1,9 +1,9 @@
 import { useState, useEffect, useMemo } from "react";
 import { X, Plus, Loader2 } from "lucide-react";
 import { DecimalField, IntField } from "./NumberFields.jsx";
-import { PartsPicker, missingFromHave, itemNote } from "./PartsPicker.jsx";
+import { PartsPicker, missingFromHave, itemNote, inventoryRowKey } from "./PartsPicker.jsx";
 import { CompletionCheck } from "./CompletionCheck.jsx";
-import { looseCounts } from "../lib/looseParts.js";
+import { looseCounts, partOutLots } from "../lib/looseParts.js";
 import { inputCls, labelCls } from "./usedPartsShared.jsx";
 import { createUsedSet, createPart, loadWantedItems, buildWantedIndex } from "../lib/usedParts.js";
 
@@ -59,7 +59,7 @@ function loadDrafts() {
 
 const hasSet = (d) => !!d.form.set_number.trim();
 
-export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken, hasGhToken, existingSets = [], looseStock = [] }) {
+export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onPartOut, onConnectToken, hasGhToken, existingSets = [], looseStock = [] }) {
   const [initial] = useState(loadDrafts);
   const [drafts, setDrafts] = useState(() => (initial.drafts.length ? initial.drafts : [newDraft()]));
   const [activeId, setActiveId] = useState(() => (initial.drafts.find((d) => d.id === initial.activeId) || initial.drafts[0] || {}).id);
@@ -73,6 +73,7 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState(null); // { kind: 'ok'|'warn'|'err', msg }
   const [confirmedDuplicate, setConfirmedDuplicate] = useState(false);
+  const [confirmPartOut, setConfirmPartOut] = useState(false);
   const isUsed = form.condition === "used";
 
   // Setters for one draft's field; they take a value or an updater like useState's.
@@ -89,6 +90,7 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
     setStatus(null);
     setConfirmedDuplicate(false);
     setConfirmRemoveId(null);
+    setConfirmPartOut(false);
   };
 
   const addAnother = () => {
@@ -135,6 +137,32 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
   const missingItems = useMemo(() => missingFromHave(inventory?.items || [], selected), [inventory, selected]);
   const missingPieces = missingItems.reduce((n, m) => n + m.qty, 0);
   const loose = useMemo(() => looseCounts(looseStock), [looseStock]);
+
+  // Checked rows with a count above zero are the parts to keep; nothing else from the set is saved.
+  const partOutRows = useMemo(
+    () =>
+      (inventory?.items || [])
+        .filter((item) => verified[inventoryRowKey(item)] && !item.colorUnmapped)
+        .map((item) => ({ item, qty: Math.min(item.qty, selected[inventoryRowKey(item)] ?? item.qty) })),
+    [inventory, verified, selected]
+  );
+  const partOutPieces = partOutRows.reduce((n, r) => n + r.qty, 0);
+
+  const handlePartOut = () => {
+    const setId = normalizeSetId(form.set_number);
+    const lots = partOutLots(setId, inventory?.name || "", partOutRows);
+    onPartOut(lots);
+    setConfirmPartOut(false);
+    const others = drafts.filter((d) => d.id !== active.id && hasSet(d));
+    removeDraft(active.id);
+    if (others.length) {
+      switchTo(others[0].id);
+      setStatus({ kind: "ok", msg: `${setId} parted out: ${lots.length} lots in Loose Parts. ${others.length} more in progress.` });
+    } else {
+      setStatus({ kind: "ok", msg: `${setId} parted out: ${lots.length} lots (${partOutPieces} pieces) are in Loose Parts, in the collection "${setId} ${inventory?.name || ""}".` });
+      setTimeout(() => onClose(), 2500);
+    }
+  };
 
   const validate = () => {
     const e = {};
@@ -540,6 +568,32 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
               </>
             )}
           </button>
+
+          {isUsed && onPartOut && lookupId && inventory && (
+            <div className="border-t border-white/10 pt-3 flex flex-col gap-2">
+              {confirmPartOut ? (
+                <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-xs text-amber-200">
+                    Send {partOutRows.filter((r) => r.qty > 0).length} checked parts ({partOutPieces} pieces) to Loose Parts as “{normalizeSetId(form.set_number)} {inventory.name}”? The set itself won't be added.
+                  </p>
+                  <span className="flex gap-2">
+                    <button type="button" onClick={() => setConfirmPartOut(false)} className="text-xs font-bold px-3 py-1.5 rounded-lg border border-white/10 text-slate-300 hover:text-white">Cancel</button>
+                    <button type="button" onClick={handlePartOut} className="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-500/30 border border-amber-500/50 text-amber-100 hover:bg-amber-500/40">Yes, part it out</button>
+                  </span>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={partOutPieces === 0}
+                  onClick={() => setConfirmPartOut(true)}
+                  title={partOutPieces ? "Give up on completing this set: the parts you've checked go to Loose Parts" : "Check the parts you have first"}
+                  className="text-sm font-bold py-2.5 rounded-xl border border-amber-500/40 text-amber-300 hover:bg-amber-500/10 disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  Give up on this set: part it out{partOutPieces ? ` (${partOutPieces} checked pieces → Loose Parts)` : ""}
+                </button>
+              )}
+            </div>
+          )}
         </form>
       </div>
     </div>

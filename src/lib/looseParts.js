@@ -58,6 +58,21 @@ export function createLot(fields = {}) {
   };
 }
 
+/** BrickLink caps a lot's internal remark at 50 characters. */
+export const BL_REMARK_MAX = 50;
+
+/**
+ * Lots for a set being parted out: one per checked part with a count above zero, all in one collection named after the set.
+ * The private remark says which set (number and name) so the baggie it's stored in can be found from the BrickLink lot.
+ * rows: [{ item: { type, item_no, color_id, name }, qty }]
+ */
+export function partOutLots(setNumber, setName, rows) {
+  const label = [setNumber, setName].filter(Boolean).join(" ");
+  return rows
+    .filter(({ qty, item }) => qty > 0 && item.item_no)
+    .map(({ item, qty }) => createLot({ type: item.type, item_no: item.item_no, color_id: item.color_id, name: item.name, qty, condition: "U", note: label.slice(0, BL_REMARK_MAX), collection: label }));
+}
+
 /** A collection is a named group of lots (one bin or one purchase). "" is the unnamed one, shown as "Unsorted". */
 export const UNSORTED = "Unsorted";
 export const cleanCollection = (name) => String(name ?? "").trim().replace(/\s+/g, " ").slice(0, 40);
