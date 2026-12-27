@@ -125,7 +125,12 @@ function StockCard({ lot, prices, store, patch, onRemove, onZoom, figOpen, onTog
           </div>
           <p className="text-[10px] text-slate-500">{priceNote(source, entry)}</p>
           <input className={`${inputCls} w-full text-sm`} maxLength={255} value={lot.description || ""} onChange={(e) => patch(lot.id, { description: e.target.value })} placeholder="Remark for buyers" />
-          <input className={`${inputCls} w-full text-sm`} maxLength={255} value={lot.note || ""} onChange={(e) => patch(lot.id, { note: e.target.value })} placeholder="My remark (private)" />
+          <div className="relative">
+            <input className={`${inputCls} w-full text-sm ${lot.note ? "pr-9" : ""}`} maxLength={255} value={lot.note || ""} onChange={(e) => patch(lot.id, { note: e.target.value })} placeholder="My remark (private)" />
+            {lot.note && (
+              <button type="button" onClick={() => patch(lot.id, { note: "" })} className="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-white" aria-label="Clear my remark"><X size={16} /></button>
+            )}
+          </div>
           {lot.type === "M" && (
             <>
               <div className="flex items-center gap-2 text-xs text-slate-300"><FigToggle open={figOpen} onClick={onToggleFig} /> Parts of this figure</div>
@@ -245,6 +250,14 @@ function StockPanel({ stock, update, prices, store, scope, showCollection }) {
     );
   };
 
+  const clearShownRemarks = () => {
+    const ids = new Set(shown.filter((l) => l.note).map((l) => l.id));
+    ask(
+      { title: "Clear my remarks?", message: `This empties “My remark (private)” on ${ids.size} lot${ids.size === 1 ? "" : "s"} shown. Buyer remarks are not touched.`, yesLabel: "Yes, clear them", noLabel: "No, keep them" },
+      () => update((all) => all.map((l) => (ids.has(l.id) ? { ...l, note: "" } : l)))
+    );
+  };
+
   const removeLot = (lot) =>
     ask(
       { title: "Remove this lot?", message: `${lot.name || lot.item_no}${lot.type === "P" && lot.color_id ? ` · ${colorName(lot.color_id)}` : ""} (${lot.qty}) will be removed from Loose Parts on every device.` },
@@ -310,6 +323,7 @@ function StockPanel({ stock, update, prices, store, scope, showCollection }) {
         <label className="flex items-center gap-1.5 text-slate-300"><input type="checkbox" checked={hideChecked} onChange={(e) => setHideChecked(e.target.checked)} /> Hide checked</label>
         <button type="button" onClick={() => setChecked(shown.map((l) => l.id), true)} className="text-slate-300 hover:text-white underline">Check all shown</button>
         <button type="button" onClick={() => setChecked(shown.map((l) => l.id), false)} className="text-slate-300 hover:text-white underline">Uncheck all shown</button>
+        <button type="button" onClick={clearShownRemarks} disabled={!shown.some((l) => l.note)} className="text-slate-300 hover:text-white underline disabled:opacity-40 disabled:no-underline" title="Empty “My remark” on every lot shown (use the search or Hide checked to pick which)">Clear my remarks on shown</button>
         {!isPhone && <span className="basis-full text-[11px] text-slate-500">Press Space to check the outlined row and move to the next. Backspace undoes the last one.</span>}
       </div>
       {words.length > 0 && (
@@ -421,14 +435,21 @@ function StockPanel({ stock, update, prices, store, scope, showCollection }) {
                     />
                   </td>
                   <td className="py-1 pr-2" onClick={(e) => e.stopPropagation()}>
-                    <input
-                      className={`${inputCls} w-full min-w-[150px] text-xs py-1`}
-                      maxLength={255}
-                      value={lot.note || ""}
-                      onChange={(e) => patch(lot.id, { note: e.target.value })}
-                      placeholder="My remark (private)"
-                      title="Only you see this (BrickLink's Remarks field): where to find it, e.g. a bin or the part-out bag"
-                    />
+                    <div className="relative">
+                      <input
+                        className={`${inputCls} w-full min-w-[150px] text-xs py-1 ${lot.note ? "pr-7" : ""}`}
+                        maxLength={255}
+                        value={lot.note || ""}
+                        onChange={(e) => patch(lot.id, { note: e.target.value })}
+                        placeholder="My remark (private)"
+                        title="Only you see this (BrickLink's Remarks field): where to find it, e.g. a bin or the part-out bag"
+                      />
+                      {lot.note && (
+                        <button type="button" onClick={() => patch(lot.id, { note: "" })} className="absolute right-1 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white" title="Clear my remark (it goes in a bin)" aria-label="Clear my remark">
+                          <X size={14} />
+                        </button>
+                      )}
+                    </div>
                   </td>
                   <td className="py-1 pr-2 text-right font-bold text-white whitespace-nowrap">{price > 0 ? money(price * lot.qty) : "—"}</td>
                   <td className="py-1 text-right" onClick={(e) => e.stopPropagation()}>
