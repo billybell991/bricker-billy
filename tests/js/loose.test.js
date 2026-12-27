@@ -17,6 +17,7 @@ import {
   lotPrice,
   mergeLooseParts,
   moveLots,
+  partOutLots,
   priceKey,
   sanitizeLooseParts,
   stockTotals,
@@ -601,5 +602,27 @@ describe("collections", () => {
   it("lists collections A to Z with Unsorted last", () => {
     const stock = [lot({ collection: "" }), lot({ item_no: "1", collection: "Zed" }), lot({ item_no: "2", collection: "alpha", qty: 4 }), lot({ item_no: "3", collection: "Alpha" })];
     expect(collectionSummary(stock)).toEqual([{ name: "alpha", lots: 2, pieces: 5 }, { name: "Zed", lots: 1, pieces: 1 }, { name: "", lots: 1, pieces: 1 }]);
+  });
+});
+
+describe("parting out a set", () => {
+  const rows = [
+    { item: { type: "P", item_no: "3001", color_id: 5, name: "Brick 2 x 4" }, qty: 3 },
+    { item: { type: "P", item_no: "3002", color_id: 5, name: "Brick 2 x 3" }, qty: 0 },
+  ];
+
+  it("makes a used lot per kept part, filed and remarked with the set number and name", () => {
+    const lots = partOutLots("75345-1", "501st Clone Troopers Battle Pack", rows);
+    expect(lots).toHaveLength(1);
+    expect(lots[0]).toMatchObject({ item_no: "3001", qty: 3, condition: "U", collection: "75345-1 501st Clone Troopers Battle Pack", note: "75345-1 501st Clone Troopers Battle Pack" });
+  });
+
+  it("keeps the private remark within BrickLink's 50 characters", () => {
+    expect(partOutLots("75345-1", "A very long set name that goes on and on forever", rows)[0].note).toHaveLength(50);
+  });
+
+  it("remembers a lot as checked only when it is", () => {
+    expect(createLot({ item_no: "1" })).not.toHaveProperty("checked");
+    expect(sanitizeLooseParts([{ ...createLot({ item_no: "1" }), checked: true }])[0].checked).toBe(true);
   });
 });

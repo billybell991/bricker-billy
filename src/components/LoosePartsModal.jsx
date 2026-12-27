@@ -13,7 +13,7 @@ import { AddLotsToBrickLinkModal } from "./AddLotsToBrickLinkModal.jsx";
 import { useConfirm, usePrompt } from "./ConfirmDialog.jsx";
 import { ALL, CollectionBar } from "./CollectionBar.jsx";
 import { QtyStepper, inputCls, Thumb } from "./usedPartsShared.jsx";
-import { DecimalField } from "./NumberFields.jsx";
+import { DecimalField, IntField } from "./NumberFields.jsx";
 
 const money = (n) => `$${n.toFixed(2)}`;
 
@@ -68,26 +68,14 @@ function useIsPhone() {
   return phone;
 }
 
-// Moves a lot to another collection.
-function MoveSelect({ lot, names, onMove, className }) {
-  if (names.length < 2) return null;
-  return (
-    <label className="text-[10px] uppercase tracking-wider text-slate-400">
-      Collection
-      <select value={cleanCollection(lot.collection)} onChange={(e) => onMove(lot, e.target.value)} className={className}>
-        {names.map((n) => <option key={n || "unsorted"} value={n}>{collectionLabel(n)}</option>)}
-      </select>
-    </label>
-  );
-}
-
 // One lot as a compact card for phones: picture, name, color and quantity up front; price and remarks behind the arrow.
-function StockCard({ lot, prices, store, patch, onRemove, onZoom, figOpen, onToggleFig, names, showCollection, onMove }) {
+function StockCard({ lot, prices, store, patch, onRemove, onZoom, figOpen, onToggleFig, showCollection }) {
   const [open, setOpen] = useState(false);
   const { price, source, entry } = lotPrice(lot, prices);
   return (
-    <div className="border-t border-white/5 py-2.5">
+    <div className={`border-t border-white/5 py-2.5 ${lot.checked ? "bg-green-500/10" : ""}`}>
       <div className="flex items-start gap-3">
+        <button type="button" onClick={() => patch(lot.id, { checked: !lot.checked })} className={`self-center p-1 text-xl font-black ${lot.checked ? "text-green-400" : "text-white/20"}`} aria-pressed={!!lot.checked} aria-label="Mark as checked">✓</button>
         <LotImage lot={lot} onZoom={onZoom} />
         <div className="flex-1 min-w-0 flex flex-col gap-1">
           <p className="text-sm font-semibold text-white leading-tight line-clamp-2">{lot.name || lot.item_no}</p>
@@ -138,7 +126,6 @@ function StockCard({ lot, prices, store, patch, onRemove, onZoom, figOpen, onTog
           <p className="text-[10px] text-slate-500">{priceNote(source, entry)}</p>
           <input className={`${inputCls} w-full text-sm`} maxLength={255} value={lot.description || ""} onChange={(e) => patch(lot.id, { description: e.target.value })} placeholder="Remark for buyers" />
           <input className={`${inputCls} w-full text-sm`} maxLength={255} value={lot.note || ""} onChange={(e) => patch(lot.id, { note: e.target.value })} placeholder="My remark (private)" />
-          <MoveSelect lot={lot} names={names} onMove={onMove} className={`${inputCls} block mt-1 text-sm`} />
           {lot.type === "M" && (
             <>
               <div className="flex items-center gap-2 text-xs text-slate-300"><FigToggle open={figOpen} onClick={onToggleFig} /> Parts of this figure</div>
@@ -153,7 +140,7 @@ function StockCard({ lot, prices, store, patch, onRemove, onZoom, figOpen, onTog
   );
 }
 
-function StockPanel({ stock, update, prices, store, scope, names, showCollection }) {
+function StockPanel({ stock, update, prices, store, scope, showCollection }) {
   const [message, setMessage] = useState("");
   const [showAdd, setShowAdd] = useState(false);
   const [openFigs, setOpenFigs] = useState(() => new Set()); // lot ids of minifigures shown part by part
@@ -169,9 +156,69 @@ function StockPanel({ stock, update, prices, store, scope, names, showCollection
   const [zoom, setZoom] = useState(null);
   const { ask, dialog } = useConfirm();
   const isPhone = useIsPhone();
+  const [hideChecked, setHideChecked] = useState(false);
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const shown = useMemo(() => sorted.filter((l) => matchesQuery(l, words)), [sorted, query]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = useMemo(() => sorted.filter((l) => matchesQuery(l, words) && !(hideChecked && l.checked)), [sorted, query, hideChecked]); // eslint-disable-line react-hooks/exhaustive-deps
   const patch = (id, fields) => update((all) => all.map((l) => (l.id === id ? { ...l, ...fields } : l)));
+  const checkedCount = stock.filter((l) => l.checked).length;
+  const setChecked = (ids, checked) => {
+    const set = new Set(ids);
+    update((all) => all.map((l) => (set.has(l.id) && !!l.checked !== checked ? { ...l, checked } : l)));
+  };
+
+  // Space checks the outlined row (the first unchecked one) and the outline moves to the next; Backspace takes the last one back.
+  // Typing in a remark or price box is left alone; the quantity box doesn't count as typing, so Space works from it.
+  const currentId = shown.find((l) => !l.checked)?.id;
+  const rootRef = useRef(null);
+  const keyRef = useRef({});
+  keyRef.current = { currentId, blocked: showAdd || !!zoom };
+  const historyRef = useRef([]);
+  const scrollNextRef = useRef(false);
+  useEffect(() => {
+    const isTextField = (t) =>
+      (t.tagName === "INPUT" && !["checkbox", "radio", "button", "submit", "reset"].includes(t.type)) || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable;
+    let swallowKeyUp = false;
+    const onKey = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || keyRef.current.blocked) return;
+      if (e.key !== " " && e.key !== "Backspace") return;
+      const t = e.target;
+      const scope = rootRef.current?.closest(".card");
+      if (!(t === document.body || scope?.contains(t)) || t.closest?.("[role=alertdialog],[role=dialog]")) return;
+      if (isTextField(t) && !(e.key === " " && t.closest?.("[data-loose-counter]"))) return;
+      if (e.key === " ") {
+        e.preventDefault();
+        const id = keyRef.current.currentId;
+        if (!id) return;
+        historyRef.current.push(id);
+        update((all) => all.map((l) => (l.id === id ? { ...l, checked: true } : l)));
+      } else {
+        const id = historyRef.current.pop();
+        if (!id) return;
+        e.preventDefault();
+        update((all) => all.map((l) => (l.id === id ? { ...l, checked: false } : l)));
+      }
+      swallowKeyUp = e.key === " ";
+      if (t !== document.body && !isTextField(t)) t.blur();
+      scrollNextRef.current = true;
+    };
+    const onKeyUp = (e) => {
+      if (swallowKeyUp && e.key === " ") {
+        swallowKeyUp = false;
+        e.preventDefault();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKeyUp);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKeyUp);
+    };
+  }, [update]);
+  useEffect(() => {
+    if (!scrollNextRef.current) return;
+    scrollNextRef.current = false;
+    rootRef.current?.querySelector("[data-current-row]")?.scrollIntoView({ block: "nearest" });
+  }, [currentId]);
 
   const download = () => {
     const { xml, count, skipped } = buildStoreXml(stock, prices);
@@ -198,8 +245,6 @@ function StockPanel({ stock, update, prices, store, scope, names, showCollection
     );
   };
 
-  const moveOne = (lot, name) => update((all) => moveLots(all, [lot.id], name));
-
   const removeLot = (lot) =>
     ask(
       { title: "Remove this lot?", message: `${lot.name || lot.item_no}${lot.type === "P" && lot.color_id ? ` · ${colorName(lot.color_id)}` : ""} (${lot.qty}) will be removed from Loose Parts on every device.` },
@@ -219,7 +264,7 @@ function StockPanel({ stock, update, prices, store, scope, names, showCollection
   }
 
   return (
-    <div data-voice-scroll className="flex flex-col gap-3 min-h-0 flex-1 overflow-y-auto">
+    <div ref={rootRef} data-voice-scroll className="flex flex-col gap-3 min-h-0 flex-1 overflow-y-auto">
       {dialog}
       {zoom && <ZoomedLot lot={zoom} onClose={() => setZoom(null)} />}
       <p className="text-xs text-slate-300 shrink-0">
@@ -257,6 +302,16 @@ function StockPanel({ stock, update, prices, store, scope, names, showCollection
           </button>
         )}
       </div></div>
+      <div className="flex items-center gap-2 flex-wrap text-xs shrink-0">
+        <span className={`font-bold ${checkedCount === stock.length ? "text-green-300" : "text-slate-300"}`}>Checked {checkedCount} / {stock.length}</span>
+        <div className="flex-1 min-w-[80px] h-1.5 rounded-full bg-white/10 overflow-hidden">
+          <div className="h-full bg-green-500 transition-all" style={{ width: `${stock.length ? (checkedCount / stock.length) * 100 : 0}%` }} />
+        </div>
+        <label className="flex items-center gap-1.5 text-slate-300"><input type="checkbox" checked={hideChecked} onChange={(e) => setHideChecked(e.target.checked)} /> Hide checked</label>
+        <button type="button" onClick={() => setChecked(shown.map((l) => l.id), true)} className="text-slate-300 hover:text-white underline">Check all shown</button>
+        <button type="button" onClick={() => setChecked(shown.map((l) => l.id), false)} className="text-slate-300 hover:text-white underline">Uncheck all shown</button>
+        {!isPhone && <span className="basis-full text-[11px] text-slate-500">Press Space to check the outlined row and move to the next. Backspace undoes the last one.</span>}
+      </div>
       {words.length > 0 && (
         <p className="text-xs text-slate-400">
           {shown.length ? `${shown.length} of ${sorted.length} lots match` : "No lots match that. Check the spelling or try the part number."}
@@ -288,87 +343,99 @@ function StockPanel({ stock, update, prices, store, scope, names, showCollection
               onZoom={setZoom}
               figOpen={openFigs.has(lot.id)}
               onToggleFig={() => toggleFig(lot.id)}
-              names={names}
               showCollection={showCollection}
-              onMove={moveOne}
             />
           ))}
         </div>
       ) : (
       <div className="overflow-x-auto shrink-0">
-        <table className="w-full text-sm min-w-[720px]">
+        <table className="w-full text-sm min-w-[960px]">
           <thead className="bg-lego-card">
             <tr className="text-left text-[10px] uppercase tracking-wider text-slate-500 border-b border-white/10">
-              <th className="pb-2">Part</th><th className="pb-2">Color</th><th className="pb-2">Cond.</th>
-              <th className="pb-2">Qty</th><th className="pb-2">Price each</th><th className="pb-2 text-right pr-2">Lot</th><th />
+              <th className="pb-2 w-6" /><th className="pb-2">Part</th><th className="pb-2">In my store</th><th className="pb-2">Qty</th><th className="pb-2">Cond.</th>
+              <th className="pb-2">Price each</th><th className="pb-2">Remark for buyers</th><th className="pb-2">My remark (private)</th><th className="pb-2 text-right pr-2">Lot</th><th />
             </tr>
           </thead>
           <tbody>
             {shown.map((lot) => {
               const { price, source, entry } = lotPrice(lot, prices);
+              const current = lot.id === currentId;
               return (
                 <Fragment key={lot.id}>
-                <tr className="border-t border-white/5">
-                  <td className="py-1.5 pr-2">
-                    <div className="flex items-center gap-2">
+                <tr
+                  data-current-row={current ? "" : undefined}
+                  onClick={() => patch(lot.id, { checked: !lot.checked })}
+                  className={`border-t border-white/5 cursor-pointer select-none hover:bg-white/5 ${lot.checked ? "bg-green-500/10" : ""} ${current ? "outline outline-2 -outline-offset-2 outline-lego-blue/70" : ""}`}
+                >
+                  <td className="py-1 pr-1 w-6 text-center" title={lot.checked ? "Checked: tap the row to undo" : "Tap the row to mark as checked"}>
+                    <span className={`text-base font-black ${lot.checked ? "text-green-400" : "text-white/15"}`}>✓</span>
+                  </td>
+                  <td className="py-1 pr-2">
+                    <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                       {lot.type === "M" && <FigToggle open={openFigs.has(lot.id)} onClick={() => toggleFig(lot.id)} />}
-                      <LotImage lot={lot} onZoom={setZoom} />
+                      <button type="button" onClick={() => setZoom(lot)} className="shrink-0 cursor-zoom-in rounded-lg hover:ring-2 hover:ring-lego-blue transition" title="Click to enlarge" aria-label={`Enlarge ${lot.item_no}`}>
+                        <Thumb src={itemImageUrl(lot)} className="w-9 h-9" />
+                      </button>
                       <div className="min-w-0">
-                        <a href={itemCatalogUrl(lot)} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline font-mono text-xs">{lot.item_no}</a>
-                        <p className="text-[11px] text-slate-400 truncate max-w-[220px]">{lot.name}</p>
-                        {showCollection && <span className="inline-block text-[10px] text-amber-300 border border-amber-400/30 rounded px-1">{collectionLabel(lot.collection)}</span>}
-                        <StoreCount item={lot} store={store} />
-                        <input
-                          className={`${inputCls} w-full max-w-[240px] mt-1 text-[11px] py-1`}
-                          maxLength={255}
-                          value={lot.description || ""}
-                          onChange={(e) => patch(lot.id, { description: e.target.value })}
-                          placeholder="Remark for buyers"
-                          title="Shown to buyers on the BrickLink listing. A lot with a remark is listed on its own."
-                        />
-                        <input
-                          className={`${inputCls} w-full max-w-[240px] mt-1 text-[11px] py-1`}
-                          maxLength={255}
-                          value={lot.note || ""}
-                          onChange={(e) => patch(lot.id, { note: e.target.value })}
-                          placeholder="My remark (private)"
-                          title="Only you see this (BrickLink's Remarks field): a hint for where to find it"
-                        />
-                        <MoveSelect lot={lot} names={names} onMove={moveOne} className={`${inputCls} block mt-1 text-[11px] py-1 max-w-[240px]`} />
+                        <p className="text-xs text-white truncate max-w-[260px]" title={lot.name}>{lot.name || lot.item_no}</p>
+                        <p className="text-[11px] text-slate-400 truncate max-w-[260px]">
+                          <a href={itemCatalogUrl(lot)} target="_blank" rel="noreferrer" className="text-sky-300 hover:underline font-mono">{lot.item_no}</a>
+                          {` · ${lot.type === "P" ? colorName(lot.color_id) || "No color" : "Minifig"}`}
+                          {showCollection && <span className="ml-1.5 text-[10px] text-amber-300 border border-amber-400/30 rounded px-1">{collectionLabel(lot.collection)}</span>}
+                        </p>
                       </div>
                     </div>
                   </td>
-                  <td className="py-1.5 pr-2 text-xs text-slate-300">{lot.type === "P" ? colorName(lot.color_id) || "—" : "Minifig"}</td>
-                  <td className="py-1.5 pr-2">
-                    <select value={lot.condition} onChange={(e) => patch(lot.id, { condition: e.target.value })} className={`${inputCls} text-xs`}>
+                  <td className="py-1 pr-2 w-44 leading-tight" onClick={(e) => e.stopPropagation()}>
+                    <StoreCount item={lot} store={store} />
+                  </td>
+                  <td className="py-1 pr-2 w-28" data-loose-counter onClick={(e) => e.stopPropagation()}>
+                    <IntField min={1} height="h-8" value={lot.qty} onChange={(qty) => patch(lot.id, { qty })} onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} />
+                  </td>
+                  <td className="py-1 pr-2" onClick={(e) => e.stopPropagation()}>
+                    <select value={lot.condition} onChange={(e) => patch(lot.id, { condition: e.target.value })} className={`${inputCls} text-xs py-1`}>
                       {Object.entries(CONDITION_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                     </select>
                   </td>
-                  <td className="py-1.5 pr-2">
-                    <QtyStepper value={lot.qty} onChange={(qty) => patch(lot.id, { qty })} />
+                  <td className="py-1 pr-2 w-24" onClick={(e) => e.stopPropagation()}>
+                    <DecimalField
+                      value={lot.price}
+                      placeholder={price > 0 && source !== "manual" ? price.toFixed(2) : "price"}
+                      onChange={(text) => {
+                        const n = parseFloat(text);
+                        if (text === "") patch(lot.id, { price: null });
+                        else if (!isNaN(n)) patch(lot.id, { price: n });
+                      }}
+                      className={`${inputCls} w-full py-1 ${lot.price ? "text-green-300 font-bold" : ""}`}
+                      title={`${priceNote(source, entry)}. Type a price to override it; clear it to go back to automatic.`}
+                    />
                   </td>
-                  <td className="py-1.5 pr-2">
-                    <div className="flex items-center gap-2">
-                      <DecimalField
-                        value={lot.price}
-                        placeholder={price > 0 && source !== "manual" ? price.toFixed(2) : "price"}
-                        onChange={(text) => {
-                          const n = parseFloat(text);
-                          if (text === "") patch(lot.id, { price: null });
-                          else if (!isNaN(n)) patch(lot.id, { price: n });
-                        }}
-                        className={`${inputCls} w-24 ${lot.price ? "text-green-300 font-bold" : ""}`}
-                        title="Type a price to override the automatic one; clear it to go back to automatic"
-                      />
-                    </div>
-                    <p className="text-[10px] text-slate-500 mt-0.5 max-w-[210px]">{priceNote(source, entry)}</p>
+                  <td className="py-1 pr-2" onClick={(e) => e.stopPropagation()}>
+                    <input
+                      className={`${inputCls} w-full min-w-[150px] text-xs py-1`}
+                      maxLength={255}
+                      value={lot.description || ""}
+                      onChange={(e) => patch(lot.id, { description: e.target.value })}
+                      placeholder="Remark for buyers"
+                      title="Shown to buyers on the BrickLink listing. A lot with a remark is listed on its own."
+                    />
                   </td>
-                  <td className="py-1.5 pr-2 text-right font-bold text-white">{price > 0 ? money(price * lot.qty) : "—"}</td>
-                  <td className="py-1.5 text-right">
-                    <button onClick={() => removeLot(lot)} className="p-2 text-slate-500 hover:text-red-400" title="Remove" aria-label="Remove this lot"><Trash2 size={18} /></button>
+                  <td className="py-1 pr-2" onClick={(e) => e.stopPropagation()}>
+                    <input
+                      className={`${inputCls} w-full min-w-[150px] text-xs py-1`}
+                      maxLength={255}
+                      value={lot.note || ""}
+                      onChange={(e) => patch(lot.id, { note: e.target.value })}
+                      placeholder="My remark (private)"
+                      title="Only you see this (BrickLink's Remarks field): where to find it, e.g. a bin or the part-out bag"
+                    />
+                  </td>
+                  <td className="py-1 pr-2 text-right font-bold text-white whitespace-nowrap">{price > 0 ? money(price * lot.qty) : "—"}</td>
+                  <td className="py-1 text-right" onClick={(e) => e.stopPropagation()}>
+                    <button onClick={() => removeLot(lot)} className="p-2 text-slate-500 hover:text-red-400" title="Remove" aria-label="Remove this lot"><Trash2 size={16} /></button>
                   </td>
                 </tr>
-                {lot.type === "M" && openFigs.has(lot.id) && <FigPartsRows itemNo={lot.item_no} count={lot.qty} colSpan={7} />}
+                {lot.type === "M" && openFigs.has(lot.id) && <FigPartsRows itemNo={lot.item_no} count={lot.qty} colSpan={10} />}
                 </Fragment>
               );
             })}
@@ -521,7 +588,6 @@ export function LoosePartsModal({ stock, update, status, onClose, onAddFigureToW
             prices={prices}
             store={store}
             scope={openView === ALL ? null : { name: openView }}
-            names={names}
             showCollection={openView === ALL && names.length > 1}
           />
         ) : (

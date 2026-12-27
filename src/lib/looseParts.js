@@ -2,7 +2,8 @@
 //
 // The stock is an array of lots, kept on the server (/api/loose-parts) so every device shares it:
 //   { id, type ("P" part | "M" minifig), item_no, color_id, name, qty, condition ("N" | "U"), price (null = automatic),
-//     note (private remark), description (shown to buyers on the BrickLink lot), collection (name of the bin/lot it belongs to; "" = Unsorted) }
+//     note (private remark), description (shown to buyers on the BrickLink lot), collection (name of the bin/lot it belongs to; "" = Unsorted),
+//     checked (true once reviewed in the list; only present when true) }
 // Automatic prices come live from BrickLink (/api/bl-price, see blPrice.js).
 
 import { newId } from "./usedParts.js";
@@ -55,6 +56,7 @@ export function createLot(fields = {}) {
     note: String(fields.note || "").trim(),
     description: String(fields.description || "").trim().slice(0, 255),
     collection: cleanCollection(fields.collection),
+    ...(fields.checked ? { checked: true } : {}),
   };
 }
 
