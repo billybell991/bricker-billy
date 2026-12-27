@@ -18,7 +18,7 @@ export function StampInventoryModal({ onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/70 backdrop-blur-sm" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="card w-full max-w-lg max-h-full flex flex-col animate-fade-in">
+      <div className="card w-full max-w-2xl max-h-full flex flex-col animate-fade-in">
         <div className="flex items-center justify-between p-4 pb-3 border-b border-white/10">
           <div>
             <h2 className="text-lg font-black text-white">Stamp inventory</h2>

@@ -35,7 +35,7 @@ export function SalesReportModal({ soldSets, stock, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="card w-full max-w-3xl max-h-[92vh] overflow-y-auto p-6 flex flex-col gap-5">
+      <div className="card w-full max-w-5xl max-h-[92vh] overflow-y-auto p-6 flex flex-col gap-5">
         <div className="flex items-start gap-3">
           <div className="flex-1">
             <p className="text-xs font-semibold text-lego-yellow uppercase tracking-widest">Sales report</p>

@@ -360,7 +360,7 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onConnectToken
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className={`card w-full ${isUsed ? "max-w-2xl" : "max-w-md"} max-h-[92vh] overflow-y-auto relative animate-fade-in`}>
+      <div className={`card w-full ${isUsed ? "max-w-5xl" : "max-w-xl"} max-h-[92vh] overflow-y-auto relative animate-fade-in`}>
         {/* Header */}
         <div className="flex items-center justify-between p-6 pb-4 border-b border-white/10">
           <div>

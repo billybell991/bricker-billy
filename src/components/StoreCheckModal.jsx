@@ -105,7 +105,7 @@ export function StoreCheckModal({ onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={(e) => e.target === e.currentTarget && !applying && onClose()}>
-      <div className="card w-full max-w-3xl max-h-[92vh] flex flex-col">
+      <div className="card w-full max-w-5xl max-h-[92vh] flex flex-col">
         <div className="flex items-start gap-3 p-5 pb-3">
           <div className="flex-1">
             <p className="text-xs font-semibold text-lego-yellow uppercase tracking-widest">Store check</p>

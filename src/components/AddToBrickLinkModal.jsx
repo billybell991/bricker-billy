@@ -48,7 +48,7 @@ export function AddToBrickLinkModal({ set, copies, onListed, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={(e) => e.target === e.currentTarget && phase.kind !== "adding" && onClose()}>
-      <div className="card w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 flex flex-col gap-4">
+      <div className="card w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 flex flex-col gap-4">
         <div className="flex items-start gap-3">
           <img src={set.image_url} alt="" referrerPolicy="no-referrer" className="w-16 h-16 object-contain bg-black/20 rounded-lg shrink-0" onError={(e) => (e.target.style.visibility = "hidden")} />
           <div className="flex-1 min-w-0">

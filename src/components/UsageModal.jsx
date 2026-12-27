@@ -27,7 +27,7 @@ export function UsageModal({ onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="card w-full max-w-4xl max-h-[88vh] flex flex-col gap-4 p-4 sm:p-6">
+      <div className="card w-full max-w-6xl max-h-[88vh] flex flex-col gap-4 p-4 sm:p-6">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-xl font-black text-white">Sign-in Activity</h2>

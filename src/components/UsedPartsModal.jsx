@@ -720,7 +720,7 @@ export function UsedPartsModal({ sets, update, status, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="card w-full max-w-5xl h-[88vh] flex flex-col gap-4 p-4 sm:p-6">
+      <div className="card w-full max-w-7xl h-[88vh] flex flex-col gap-4 p-4 sm:p-6">
         <datalist id="bl-colors">
           {COLORS.map((c) => <option key={c.id} value={c.name} />)}
         </datalist>

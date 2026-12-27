@@ -200,7 +200,7 @@ export function SetLabelsModal({ onClose, sets, usedSets }) {
         className="shipping-label-modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
         onClick={(event) => event.target === event.currentTarget && onClose()}
       >
-        <div className="card w-full max-w-5xl max-h-[92vh] overflow-y-auto animate-fade-in">
+        <div className="card w-full max-w-7xl max-h-[92vh] overflow-y-auto animate-fade-in">
           <div className="shipping-label-controls flex items-center justify-between px-6 py-4 border-b border-white/10">
             <div>
               <h2 className="text-lg font-black text-white">Set Labels</h2>

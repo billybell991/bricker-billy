@@ -88,7 +88,7 @@ export function EstimatorModal({ onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="card w-full max-w-md max-h-full overflow-y-auto relative animate-fade-in">
+      <div className="card w-full max-w-xl max-h-full overflow-y-auto relative animate-fade-in">
         <div className="flex items-center justify-between p-5 pb-4 border-b border-white/10">
           <div>
             <h2 className="text-lg font-black text-white">Estimator</h2>

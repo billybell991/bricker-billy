@@ -80,7 +80,7 @@ export function AddLotsToBrickLinkModal({ stock, prices, store, onDone, onClose 
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={(e) => e.target === e.currentTarget && phase !== "adding" && onClose()}>
-      <div className="card w-full max-w-2xl max-h-[88vh] flex flex-col gap-3 p-5">
+      <div className="card w-full max-w-4xl max-h-[88vh] flex flex-col gap-3 p-5">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold text-lego-yellow uppercase tracking-widest">Add to BrickLink</p>

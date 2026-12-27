@@ -459,7 +459,7 @@ export function LoosePartsModal({ stock, update, status, onClose, onAddFigureToW
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={rootRef} className="card w-full max-w-5xl h-[88vh] flex flex-col gap-4 p-4 sm:p-6">
+      <div ref={rootRef} className="card w-full max-w-7xl h-[88vh] flex flex-col gap-4 p-4 sm:p-6">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <h2 className="text-xl font-black text-white">Loose Parts</h2>
