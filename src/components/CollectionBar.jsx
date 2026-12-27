@@ -1,4 +1,4 @@
-import { Pencil, Plus } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { UNSORTED, collectionLabel } from "../lib/looseParts.js";
 
 export const ALL = "__all__";
@@ -7,7 +7,7 @@ export const ALL = "__all__";
  * The collections as big tappable chips. On the Stock tab "All" is one of them; on the Identify tab it is the "Adding to" choice.
  * `names` are every collection (with or without lots); `summary` has the lot counts.
  */
-export function CollectionBar({ mode, names, summary, value, onChange, onNew, onRename, totalLots }) {
+export function CollectionBar({ mode, names, summary, value, onChange, onNew, onRename, onDelete, totalLots }) {
   const count = (name) => summary.find((s) => s.name.toLowerCase() === name.toLowerCase())?.lots ?? 0;
   const chip = (active) =>
     `shrink-0 min-h-[44px] px-3.5 rounded-full border-2 text-sm font-bold transition-colors ${
@@ -34,6 +34,11 @@ export function CollectionBar({ mode, names, summary, value, onChange, onNew, on
         {canRename && (
           <button type="button" onClick={() => onRename(value)} className="shrink-0 min-h-[44px] px-3 rounded-full text-slate-400 hover:text-white flex items-center gap-1 text-sm" aria-label={`Rename ${collectionLabel(value)}`}>
             <Pencil size={15} /> Rename
+          </button>
+        )}
+        {canRename && onDelete && value !== "" && (
+          <button type="button" onClick={() => onDelete(value)} className="shrink-0 min-h-[44px] px-3 rounded-full text-slate-400 hover:text-red-300 flex items-center gap-1 text-sm" aria-label={`Delete ${collectionLabel(value)}`}>
+            <Trash2 size={15} /> Delete
           </button>
         )}
       </div>

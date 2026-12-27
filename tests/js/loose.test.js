@@ -7,6 +7,7 @@ import { addPartLot, lookupPrice, oauthHeader, partLotFromRequest, setLotFromReq
 import { onRequestPost as addSet } from "../../functions/api/bl-add-set.js";
 import { onRequestPost as addLot } from "../../functions/api/bl-add-lot.js";
 import { onRequestGet as getLoose, onRequestPut as putLoose } from "../../functions/api/loose-parts.js";
+import { onRequestGet as getItem } from "../../functions/api/bl-item.js";
 import {
   addLots,
   buildStoreXml,
@@ -624,5 +625,23 @@ describe("parting out a set", () => {
   it("remembers a lot as checked only when it is", () => {
     expect(createLot({ item_no: "1" })).not.toHaveProperty("checked");
     expect(sanitizeLooseParts([{ ...createLot({ item_no: "1" }), checked: true }])[0].checked).toBe(true);
+  });
+});
+
+describe("looking up a part number typed by hand", () => {
+  const creds = { BL_CONSUMER_KEY: "ck", BL_CONSUMER_SECRET: "cs", BL_TOKEN: "t", BL_TOKEN_SECRET: "ts", DASHBOARD_KV: { get: async () => ({ name: "Brick 2 x 4", image_url: "" }), put: async () => {} } };
+  const call = (env, query) => getItem({ request: new Request(`https://x/api/bl-item?${query}`), env });
+
+  it("returns the catalog name", async () => {
+    const resp = await call(creds, "type=P&item_no=3001");
+    expect(await resp.json()).toEqual({ name: "Brick 2 x 4" });
+  });
+
+  it("rejects numbers that can't be part numbers before asking BrickLink", async () => {
+    expect((await call(creds, "type=P&item_no=../etc")).status).toBe(400);
+  });
+
+  it("says so when BrickLink isn't set up", async () => {
+    expect((await call({ DASHBOARD_KV: creds.DASHBOARD_KV }, "type=M&item_no=sw1077")).status).toBe(503);
   });
 });

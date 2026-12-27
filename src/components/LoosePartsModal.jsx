@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import { X, Download, RefreshCw, Trash2, Camera, Boxes, Upload, Search, Mic, MicOff, ChevronDown, ChevronUp } from "lucide-react";
+import { X, Download, RefreshCw, Trash2, Camera, Boxes, Upload, Search, Mic, MicOff, ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { colorName, itemImageUrl, itemCatalogUrl } from "../lib/usedParts.js";
 import { compareInventory } from "../lib/blOrder.js";
 import { useVoicePaging } from "../lib/useVoicePaging.js";
@@ -12,6 +12,7 @@ import { FigToggle, FigPartsRows } from "./MinifigBreakdown.jsx";
 import { AddLotsToBrickLinkModal } from "./AddLotsToBrickLinkModal.jsx";
 import { useConfirm, usePrompt } from "./ConfirmDialog.jsx";
 import { ALL, CollectionBar } from "./CollectionBar.jsx";
+import { ManualAddLot } from "./ManualAddLot.jsx";
 import { QtyStepper, inputCls, Thumb } from "./usedPartsShared.jsx";
 import { DecimalField, IntField } from "./NumberFields.jsx";
 
@@ -188,7 +189,7 @@ function StockPanel({ stock, update, prices, store, scope, showCollection }) {
       if (e.key !== " " && e.key !== "Backspace") return;
       const t = e.target;
       const scope = rootRef.current?.closest(".card");
-      if (!(t === document.body || scope?.contains(t)) || t.closest?.("[role=alertdialog],[role=dialog]")) return;
+      if (!(t === document.body || scope?.contains(t)) || t.closest?.("[role=alertdialog],[role=dialog],form")) return;
       if (isTextField(t) && !(e.key === " " && t.closest?.("[data-loose-counter]"))) return;
       if (e.key === " ") {
         e.preventDefault();
@@ -270,7 +271,7 @@ function StockPanel({ stock, update, prices, store, scope, showCollection }) {
         <div>
           <div className="text-5xl mb-3">🔩</div>
           <p className="font-semibold">{scope ? `Nothing in “${collectionLabel(scope.name)}” yet.` : "No loose parts yet."}</p>
-          <p className="text-xs mt-1">Use <b>Identify from photo</b> to add pieces.</p>
+          <p className="text-xs mt-1">Use <b>Identify from photo</b> or <b>Add a part or minifigure by number</b>.</p>
         </div>
       </div>
     );
@@ -475,6 +476,8 @@ export function LoosePartsModal({ stock, update, status, onClose, onAddFigureToW
   const [tab, setTab] = useState(stock.length ? "stock" : "identify");
   const store = useStoreInventory();
   const { askName, nameDialog } = usePrompt();
+  const { ask: askYesNo, dialog: yesNoDialog } = useConfirm();
+  const [showManual, setShowManual] = useState(false);
 
   // Collections: named groups of lots (a bin, a purchase). Which one is open, which one new pieces go into, and the empty ones
   // you've created are remembered on this device.
@@ -517,6 +520,29 @@ export function LoosePartsModal({ stock, update, status, onClose, onAddFigureToW
       setView(name);
       setAddTo(name);
     });
+  const deleteCollection = (name) => {
+    const ids = stock.filter((l) => cleanCollection(l.collection).toLowerCase() === name.toLowerCase()).map((l) => l.id);
+    const pieces = stock.filter((l) => ids.includes(l.id)).reduce((n, l) => n + l.qty, 0);
+    askYesNo(
+      {
+        title: `Delete “${name}”?`,
+        message: ids.length
+          ? `This deletes the list and its ${ids.length} lot${ids.length === 1 ? "" : "s"} (${pieces} pieces) from Loose Parts on every device. This can't be undone from here.`
+          : "This list is empty. It will be removed.",
+        yesLabel: ids.length ? "Yes, delete list and lots" : "Yes, delete list",
+        noLabel: "No, keep it",
+      },
+      () => {
+        if (ids.length) {
+          const gone = new Set(ids);
+          update((all) => all.filter((l) => !gone.has(l.id)));
+        }
+        setExtra((e) => e.filter((x) => x.toLowerCase() !== name.toLowerCase()));
+        setView(ALL);
+        if (addToChoice.toLowerCase() === name.toLowerCase()) setAddTo("");
+      }
+    );
+  };
   const renameCollection = (old) =>
     askName({ title: "Rename collection", message: "Naming it the same as another collection joins them.", value: old, okLabel: "Rename" }, (text) => {
       const name = cleanCollection(text);
@@ -598,9 +624,24 @@ export function LoosePartsModal({ stock, update, status, onClose, onAddFigureToW
           onChange={tab === "stock" ? chooseView : setAddTo}
           onNew={newCollection}
           onRename={renameCollection}
+          onDelete={deleteCollection}
           totalLots={stock.length}
         />
         {nameDialog}
+        {yesNoDialog}
+        {tab === "stock" && (showManual ? (
+          <ManualAddLot
+            names={names}
+            collection={addTo}
+            onCollection={setAddTo}
+            onAdd={(lot) => update((all) => addLots(all, [lot]))}
+            onClose={() => setShowManual(false)}
+          />
+        ) : (
+          <button type="button" onClick={() => setShowManual(true)} className="self-start flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl border-2 border-dashed border-white/20 text-slate-200 hover:text-white hover:border-white/40 text-sm font-bold">
+            <Plus size={16} /> Add a part or minifigure by number
+          </button>
+        ))}
 
         {tab === "stock" ? (
           <StockPanel
