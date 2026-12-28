@@ -38,6 +38,23 @@ function load(fresh) {
 /** Same item and color, either condition. Must match stockKey() in functions/_lib/bricklink.js. */
 export const stockKey = ({ type, item_no, color_id }) => `${type}|${String(item_no).trim()}|${type === "P" ? Number(color_id) || 0 : 0}`;
 
+const moldBase = (no) => String(no).trim().toLowerCase().replace(/^(.*\d)[a-z]$/, "$1");
+
+/** Same part and color listed under a neighbouring mold letter (4589 vs 4589b). Returns [{ item_no, N, U }]. */
+export function moldSiblings(items, { type, item_no, color_id }) {
+  if (type !== "P" || !item_no) return [];
+  const self = String(item_no).trim().toLowerCase();
+  const base = moldBase(self);
+  const color = Number(color_id) || 0;
+  const found = [];
+  for (const [key, entry] of Object.entries(items || {})) {
+    const [t, no, c] = key.split("|");
+    if (t !== "P" || Number(c) !== color || no.toLowerCase() === self || moldBase(no) !== base) continue;
+    if (entry.N || entry.U) found.push({ item_no: no, N: entry.N || 0, U: entry.U || 0 });
+  }
+  return found;
+}
+
 /** { inventory: { items } | null, error, loading, refresh } */
 export function useStoreInventory() {
   const [state, setState] = useState({ inventory: null, error: "", loading: true });
@@ -58,7 +75,14 @@ export function StoreCount({ item, store, className = "" }) {
   if (!store.inventory) return null;
   const have = store.inventory.items?.[stockKey(item)];
   const where = <LocationTag item={{ ...item, remarks: have?.remarks, color_name: item.color_name || colorName(item.color_id) }} className="block" />;
-  if (!have) return <><span className={`text-[11px] text-slate-500 ${className}`}>Not in your store</span>{where}</>;
+  if (!have) {
+    const alt = moldSiblings(store.inventory.items, item);
+    if (alt.length) {
+      const text = alt.map((a) => `${a.item_no}: ${[a.U && `${a.U} used`, a.N && `${a.N} new`].filter(Boolean).join(", ")}`).join("; ");
+      return <><span className={`text-[11px] font-bold text-amber-300 ${className}`} title="Your store lists this part under a different mold letter, which is usually the same piece">Not as {item.item_no}, but listed as {text}</span>{where}</>;
+    }
+    return <><span className={`text-[11px] text-slate-500 ${className}`}>Not in your store</span>{where}</>;
+  }
   const links = [["U", "used"], ["N", "new"]].filter(([c]) => have[c]);
   const lotLink = (cond, label, children) =>
     have.lot?.[cond] ? (
