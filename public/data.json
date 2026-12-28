@@ -1,12 +1,12 @@
 {
-  "last_synced": "2026-12-28T16:42:12.815897+00:00",
+  "last_synced": "2026-12-28T19:27:16.216534+00:00",
   "currency": "CAD",
   "summary": {
-    "total_sets": 431,
-    "total_cost": 14809.73,
-    "total_market_value": 21773.22,
-    "total_profit_potential": 8294.64,
-    "strong_sell_count": 49,
+    "total_sets": 432,
+    "total_cost": 14839.73,
+    "total_market_value": 21830.26,
+    "total_profit_potential": 8322.24,
+    "strong_sell_count": 50,
     "consider_count": 164,
     "hold_count": 215
   },
@@ -28,8 +28,8 @@
       "selling_on": "",
       "notes": "Retired - Display in nerd cave",
       "image_url": "images/21045.png",
-      "ad_copy": "",
-      "last_updated": "2026-12-28T15:41:59.177196+00:00"
+      "ad_copy": "This is a new LEGO Architecture Trafalgar Square set (21045).\n\nIt also includes small brick-built versions of London's red double-decker buses and black cabs along the street sections. If you enjoy the LEGO Architecture series, travel-themed builds, or London history, this set offers a detailed and focused building experience. The finished model has a clean, compact footprint that fits well as a display piece on a desk, bookshelf, or tabletop.",
+      "last_updated": "2026-12-28T18:41:42.307532+00:00"
     },
     {
       "id": "21028-1_1",
@@ -38,18 +38,18 @@
       "name": "New York City",
       "theme": "Architecture",
       "cost": 65.0,
-      "current_value": 56.5,
-      "profit": -8.5,
-      "roi": -13.07,
+      "current_value": 56.44,
+      "profit": -8.56,
+      "roi": -13.17,
       "signal": "Hold",
-      "qty_sold_6m": 29,
+      "qty_sold_6m": 30,
       "bl_min_price": 26.76,
       "bl_max_price": 101.65,
       "selling_on": "",
       "notes": "",
       "image_url": "images/21028.png",
-      "ad_copy": "",
-      "last_updated": "2026-12-28T15:48:21.926982+00:00"
+      "ad_copy": "This is a new LEGO Architecture New York City set (21028).\n\nThe set captures the recognizable skyline of New York City, featuring models of the Flatiron Building, Chrysler Building, Empire State Building, One World Trade Center, and the Statue of Liberty. It offers an enjoyable build for anyone interested in architecture, travel, or city history. The finished model sits on a tiled base with a New York City nameplate, making it a great display piece for a desk, bookshelf, or office.",
+      "last_updated": "2026-12-28T18:43:12.831039+00:00"
     },
     {
       "id": "21028-1_2",
@@ -58,18 +58,18 @@
       "name": "New York City",
       "theme": "Architecture",
       "cost": 33.9,
-      "current_value": 56.5,
-      "profit": 22.6,
-      "roi": 66.68,
+      "current_value": 56.44,
+      "profit": 22.54,
+      "roi": 66.49,
       "signal": "Strong Sell",
-      "qty_sold_6m": 29,
+      "qty_sold_6m": 30,
       "bl_min_price": 26.76,
       "bl_max_price": 101.65,
       "selling_on": "",
       "notes": "",
       "image_url": "images/21028.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T15:58:23.287271+00:00"
+      "last_updated": "2026-12-28T18:43:15.574218+00:00"
     },
     {
       "id": "21034-1_3",
@@ -89,7 +89,7 @@
       "notes": "",
       "image_url": "images/21034.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T15:58:26.538739+00:00"
+      "last_updated": "2026-12-28T18:43:18.911200+00:00"
     },
     {
       "id": "21034-1_4",
@@ -108,8 +108,8 @@
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/21034.png",
-      "ad_copy": "",
-      "last_updated": "2026-12-28T15:58:29.235370+00:00"
+      "ad_copy": "This is a new LEGO Architecture London Skyline set (21034).\n\nThe set features several of the city's most recognizable landmarks, including the National Gallery, Nelson's Column, the London Eye, Big Ben, and Tower Bridge. The models are designed to give an accurate representation of the comparative size of each structure, finished with realistic colors. It is a great building project for anyone interested in architecture, travel, history, or design. Once finished, the skyline makes a clean, compact display piece that fits well on a desk, bookshelf, or credenza.",
+      "last_updated": "2026-12-28T18:43:54.518140+00:00"
     },
     {
       "id": "21057-1_5",
@@ -128,8 +128,8 @@
       "selling_on": "",
       "notes": "",
       "image_url": "images/21057.png",
-      "ad_copy": "",
-      "last_updated": "2026-12-28T16:01:52.941878+00:00"
+      "ad_copy": "This is a new LEGO Architecture Singapore set (number 21057).\n\nPart of the LEGO Architecture Skyline Collection, this model captures several of the city's most recognizable landmarks. The build brings together Marina Bay Sands, the OCBC Centre, One Raffles Place, the Lau Pa Sat food market, The Fullerton Hotel Singapore, and the Supertree Grove at Gardens by the Bay, along with details representing the Singapore River. It is a great choice if you enjoy architectural models, urban design, or have an interest in Singapore. The build process offers an engaging look at how different structural techniques recreate the city's skyline, and the finished piece has a compact footprint that displays easily on a desk, bookshelf, or tabletop.",
+      "last_updated": "2026-12-28T18:44:37.741981+00:00"
     },
     {
       "id": "21057-1_6",
@@ -149,7 +149,7 @@
       "notes": "",
       "image_url": "images/21057.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:02:05.600390+00:00"
+      "last_updated": "2026-12-28T18:44:40.482024+00:00"
     },
     {
       "id": "21044-1_7",
@@ -169,7 +169,7 @@
       "notes": "",
       "image_url": "images/21044.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:02:10.151443+00:00"
+      "last_updated": "2026-12-28T18:44:43.753038+00:00"
     },
     {
       "id": "21042-1_8",
@@ -188,8 +188,8 @@
       "selling_on": "",
       "notes": "",
       "image_url": "images/21042.png",
-      "ad_copy": "",
-      "last_updated": "2026-12-28T16:02:14.211779+00:00"
+      "ad_copy": "This is a new LEGO Architecture Statue of Liberty set (Set #21042).\n\nThis set recreates the famous monument located in New York Harbor. The build features the statue itself, including the flowing robes, broken shackles, seven-point crown, signature tablet, and raised torch. It also includes the detailed pedestal with columned balconies and shield detailing. If you are interested in architecture, travel, or history, this set offers an engaging building experience. Once finished, it works well as a clean, recognizable display piece for an office desk, bookshelf, or living space.",
+      "last_updated": "2026-12-28T18:46:47.162293+00:00"
     },
     {
       "id": "31199-1_9",
@@ -208,8 +208,8 @@
       "selling_on": "",
       "notes": "Open in Nerd Cave",
       "image_url": "images/31199.png",
-      "ad_copy": "",
-      "last_updated": "2026-12-28T16:02:17.846073+00:00"
+      "ad_copy": "This is a new LEGO Marvel Studios Iron Man set (31199).\n\nThis LEGO Art project lets you assemble a display portrait of the iconic Marvel superhero. The build allows you to choose one of three different Iron Man suits to create: the Mark III, the Hulkbuster Mark I, or the Mark LXXXV. It makes for an engaging, focused build that is well suited for Marvel fans or anyone who enjoys artistic projects. Once finished, the piece is designed to be displayed on a shelf or hung directly on your wall.",
+      "last_updated": "2026-12-28T18:48:27.612326+00:00"
     },
     {
       "id": "31205-1_10",
@@ -229,7 +229,7 @@
       "notes": "Open in Nerd Cave",
       "image_url": "images/31205.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:02:21.311447+00:00"
+      "last_updated": "2026-12-28T18:48:30.908209+00:00"
     },
     {
       "id": "31202-1_11",
@@ -248,8 +248,8 @@
       "selling_on": "",
       "notes": "",
       "image_url": "images/31202.png",
-      "ad_copy": "This is a new LEGO Disney Mickey Mouse building set (31202).\n\nThis LEGO Art set allows you to assemble a mosaic portrait of classic Disney character Mickey Mouse. The design can also be configured to create Minnie Mouse instead, giving you an option between the two characters. The finished build is designed to be hung on a wall or displayed on a shelf. It offers a calm, hands-on project for Disney fans, art enthusiasts, or anyone who enjoys mosaic-style building. When paired with a second copy of the set, the pieces can also be combined to create a single display featuring both Mickey and Minnie together.",
-      "last_updated": "2026-12-28T16:08:05.668025+00:00"
+      "ad_copy": "",
+      "last_updated": "2026-12-28T18:48:34.249120+00:00"
     },
     {
       "id": "10281-1_12",
@@ -269,7 +269,7 @@
       "notes": "",
       "image_url": "images/10281.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:08:08.752174+00:00"
+      "last_updated": "2026-12-28T18:48:37.733692+00:00"
     },
     {
       "id": "10281-1_13",
@@ -289,7 +289,7 @@
       "notes": "",
       "image_url": "images/10281.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:08:11.453620+00:00"
+      "last_updated": "2026-12-28T18:48:40.474710+00:00"
     },
     {
       "id": "10280-1_14",
@@ -309,7 +309,7 @@
       "notes": "",
       "image_url": "images/10280.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:08:14.461996+00:00"
+      "last_updated": "2026-12-28T18:48:43.748483+00:00"
     },
     {
       "id": "40495-1_15",
@@ -329,7 +329,7 @@
       "notes": "",
       "image_url": "images/40495.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:08:24.561532+00:00"
+      "last_updated": "2026-12-28T18:48:46.982893+00:00"
     },
     {
       "id": "75317-1_16",
@@ -349,7 +349,7 @@
       "notes": "",
       "image_url": "images/75317.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:08:27.639444+00:00"
+      "last_updated": "2026-12-28T18:48:50.366400+00:00"
     },
     {
       "id": "75317-1_17",
@@ -369,7 +369,7 @@
       "notes": "",
       "image_url": "images/75317.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:08:30.344834+00:00"
+      "last_updated": "2026-12-28T18:48:53.101454+00:00"
     },
     {
       "id": "75317-1_18",
@@ -389,7 +389,7 @@
       "notes": "",
       "image_url": "images/75317.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:08:33.074246+00:00"
+      "last_updated": "2026-12-28T18:48:55.843215+00:00"
     },
     {
       "id": "75317-1_19",
@@ -409,7 +409,7 @@
       "notes": "",
       "image_url": "images/75317.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:08:35.779721+00:00"
+      "last_updated": "2026-12-28T18:48:58.577761+00:00"
     },
     {
       "id": "75317-1_20",
@@ -429,7 +429,7 @@
       "notes": "",
       "image_url": "images/75317.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:08:47.300452+00:00"
+      "last_updated": "2026-12-28T18:49:01.318220+00:00"
     },
     {
       "id": "75317-1_21",
@@ -449,7 +449,7 @@
       "notes": "",
       "image_url": "images/75317.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:08:50.014602+00:00"
+      "last_updated": "2026-12-28T18:49:04.040953+00:00"
     },
     {
       "id": "75317-1_22",
@@ -469,7 +469,7 @@
       "notes": "",
       "image_url": "images/75317.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:08:52.708731+00:00"
+      "last_updated": "2026-12-28T18:49:06.772740+00:00"
     },
     {
       "id": "40490-1_23",
@@ -489,7 +489,7 @@
       "notes": "",
       "image_url": "images/40490.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:08:55.714595+00:00"
+      "last_updated": "2026-12-28T18:49:10.051728+00:00"
     },
     {
       "id": "40623-1_24",
@@ -509,7 +509,7 @@
       "notes": "",
       "image_url": "images/40623.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:09:02.541436+00:00"
+      "last_updated": "2026-12-28T18:49:13.368775+00:00"
     },
     {
       "id": "40623-1_25",
@@ -529,7 +529,7 @@
       "notes": "",
       "image_url": "images/40623.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:09:05.191361+00:00"
+      "last_updated": "2026-12-28T18:49:16.115198+00:00"
     },
     {
       "id": "40619-1_26",
@@ -549,7 +549,7 @@
       "notes": "",
       "image_url": "images/40619.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:09:08.215858+00:00"
+      "last_updated": "2026-12-28T18:49:19.363005+00:00"
     },
     {
       "id": "40619-1_27",
@@ -569,7 +569,7 @@
       "notes": "",
       "image_url": "images/40619.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:09:10.891502+00:00"
+      "last_updated": "2026-12-28T18:49:22.092988+00:00"
     },
     {
       "id": "40619-1_28",
@@ -589,7 +589,7 @@
       "notes": "",
       "image_url": "images/40619.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:09:13.603457+00:00"
+      "last_updated": "2026-12-28T18:49:24.837056+00:00"
     },
     {
       "id": "40622-1_29",
@@ -609,7 +609,7 @@
       "notes": "",
       "image_url": "images/40622.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:09:16.684505+00:00"
+      "last_updated": "2026-12-28T18:49:28.138820+00:00"
     },
     {
       "id": "10305-1_30",
@@ -629,7 +629,7 @@
       "notes": "",
       "image_url": "images/10305.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:09:19.640517+00:00"
+      "last_updated": "2026-12-28T18:49:31.398252+00:00"
     },
     {
       "id": "60320-1_31",
@@ -648,8 +648,8 @@
       "selling_on": "BL, FB, Kijiji",
       "notes": "",
       "image_url": "images/60320.png",
-      "ad_copy": "",
-      "last_updated": "2026-12-28T16:09:34.776623+00:00"
+      "ad_copy": "This LEGO City Fire Station set (60320) is new.\n\nThe set features a three-level fire station that includes a reception area, firefighters' quarters, a control room, and a garage. It also comes with a fire engine that launches LEGO water elements, a fire rescue helicopter, five minifigures, and dog and cat figures. It is an entertaining set to assemble if you enjoy the LEGO City theme or want to add an active emergency services hub to a city layout. The finished station and vehicles look great set up on a shelf or table, offering plenty of moving parts and details to arrange once the build is finished.",
+      "last_updated": "2026-12-28T18:51:35.047894+00:00"
     },
     {
       "id": "60320-1_32",
@@ -669,7 +669,7 @@
       "notes": "",
       "image_url": "images/60320.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:09:37.399287+00:00"
+      "last_updated": "2026-12-28T18:51:37.788436+00:00"
     },
     {
       "id": "60320-1_33",
@@ -689,7 +689,7 @@
       "notes": "",
       "image_url": "images/60320.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:09:40.099107+00:00"
+      "last_updated": "2026-12-28T18:51:40.701046+00:00"
     },
     {
       "id": "60295-1_34",
@@ -709,7 +709,7 @@
       "notes": "",
       "image_url": "images/60295.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:09:48.804455+00:00"
+      "last_updated": "2026-12-28T18:51:43.951603+00:00"
     },
     {
       "id": "60295-1_35",
@@ -729,7 +729,7 @@
       "notes": "",
       "image_url": "images/60295.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:09:51.510890+00:00"
+      "last_updated": "2026-12-28T18:51:46.681345+00:00"
     },
     {
       "id": "60310-1_36",
@@ -749,7 +749,7 @@
       "notes": "",
       "image_url": "images/60310.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:09:54.544697+00:00"
+      "last_updated": "2026-12-28T18:51:49.949283+00:00"
     },
     {
       "id": "60309-1_37",
@@ -769,7 +769,7 @@
       "notes": "",
       "image_url": "images/60309.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:09:57.615836+00:00"
+      "last_updated": "2026-12-28T18:51:53.196025+00:00"
     },
     {
       "id": "60299-1_38",
@@ -789,7 +789,7 @@
       "notes": "",
       "image_url": "images/60299.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:10:00.582654+00:00"
+      "last_updated": "2026-12-28T18:51:56.326830+00:00"
     },
     {
       "id": "60299-1_39",
@@ -809,7 +809,7 @@
       "notes": "",
       "image_url": "images/60299.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:10:03.244475+00:00"
+      "last_updated": "2026-12-28T18:51:59.070858+00:00"
     },
     {
       "id": "71022-1_40",
@@ -829,7 +829,7 @@
       "notes": "",
       "image_url": "images/71022.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:10:06.227050+00:00"
+      "last_updated": "2026-12-28T18:52:02.409185+00:00"
     },
     {
       "id": "10274-1_41",
@@ -849,7 +849,7 @@
       "notes": "Display in nerd cave",
       "image_url": "images/10274.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:10:09.363648+00:00"
+      "last_updated": "2026-12-28T18:52:05.740078+00:00"
     },
     {
       "id": "10274-1_42",
@@ -869,7 +869,7 @@
       "notes": "",
       "image_url": "images/10274.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:10:12.075899+00:00"
+      "last_updated": "2026-12-28T18:52:08.475363+00:00"
     },
     {
       "id": "10300-1_43",
@@ -889,7 +889,7 @@
       "notes": "",
       "image_url": "images/10300.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:10:15.057713+00:00"
+      "last_updated": "2026-12-28T18:52:11.751250+00:00"
     },
     {
       "id": "40220-1_44",
@@ -909,7 +909,7 @@
       "notes": "",
       "image_url": "images/40220.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:10:18.099403+00:00"
+      "last_updated": "2026-12-28T18:52:14.895496+00:00"
     },
     {
       "id": "40220-1_45",
@@ -929,7 +929,7 @@
       "notes": "",
       "image_url": "images/40220.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:10:20.780738+00:00"
+      "last_updated": "2026-12-28T18:52:17.642220+00:00"
     },
     {
       "id": "10306-1_46",
@@ -949,7 +949,7 @@
       "notes": "",
       "image_url": "images/10306.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:10:23.824688+00:00"
+      "last_updated": "2026-12-28T18:52:20.982284+00:00"
     },
     {
       "id": "31133-1_47",
@@ -969,7 +969,7 @@
       "notes": "",
       "image_url": "images/31133.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:10:26.828594+00:00"
+      "last_updated": "2026-12-28T18:52:24.265134+00:00"
     },
     {
       "id": "31131-1_48",
@@ -978,18 +978,18 @@
       "name": "Downtown Noodle Shop",
       "theme": "Creator",
       "cost": 67.79,
-      "current_value": 71.62,
-      "profit": 3.83,
-      "roi": 5.65,
+      "current_value": 71.58,
+      "profit": 3.79,
+      "roi": 5.59,
       "signal": "Hold",
-      "qty_sold_6m": 15,
+      "qty_sold_6m": 14,
       "bl_min_price": 56.98,
       "bl_max_price": 83.53,
       "selling_on": "",
       "notes": "",
       "image_url": "images/31131.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:10:29.794016+00:00"
+      "last_updated": "2026-12-28T18:52:27.578762+00:00"
     },
     {
       "id": "31131-1_49",
@@ -998,18 +998,18 @@
       "name": "Downtown Noodle Shop",
       "theme": "Creator",
       "cost": 67.79,
-      "current_value": 71.62,
-      "profit": 3.83,
-      "roi": 5.65,
+      "current_value": 71.58,
+      "profit": 3.79,
+      "roi": 5.59,
       "signal": "Hold",
-      "qty_sold_6m": 15,
+      "qty_sold_6m": 14,
       "bl_min_price": 56.98,
       "bl_max_price": 83.53,
       "selling_on": "",
       "notes": "",
       "image_url": "images/31131.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:10:32.527404+00:00"
+      "last_updated": "2026-12-28T18:52:30.303344+00:00"
     },
     {
       "id": "76139-1_50",
@@ -1029,7 +1029,7 @@
       "notes": "Display in nerd cave",
       "image_url": "images/76139.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:10:35.606178+00:00"
+      "last_updated": "2026-12-28T18:52:33.571050+00:00"
     },
     {
       "id": "40428-1_51",
@@ -1049,7 +1049,7 @@
       "notes": "Built in nerd cave",
       "image_url": "images/40428.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:10:38.588198+00:00"
+      "last_updated": "2026-12-28T18:52:36.888788+00:00"
     },
     {
       "id": "40386-1_52",
@@ -1069,7 +1069,7 @@
       "notes": "Built in nerd cave",
       "image_url": "images/40386.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:10:47.410315+00:00"
+      "last_updated": "2026-12-28T18:52:40.187725+00:00"
     },
     {
       "id": "40386-1_53",
@@ -1089,7 +1089,7 @@
       "notes": "",
       "image_url": "images/40386.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:10:50.067981+00:00"
+      "last_updated": "2026-12-28T18:52:42.932648+00:00"
     },
     {
       "id": "76179-1_54",
@@ -1109,7 +1109,7 @@
       "notes": "",
       "image_url": "images/76179.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:10:53.045743+00:00"
+      "last_updated": "2026-12-28T18:52:46.101957+00:00"
     },
     {
       "id": "76183-1_55",
@@ -1129,7 +1129,7 @@
       "notes": "",
       "image_url": "images/76183.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:10:56.052522+00:00"
+      "last_updated": "2026-12-28T18:52:49.399167+00:00"
     },
     {
       "id": "76183-1_56",
@@ -1149,7 +1149,7 @@
       "notes": "",
       "image_url": "images/76183.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:10:58.707644+00:00"
+      "last_updated": "2026-12-28T18:52:52.136338+00:00"
     },
     {
       "id": "76183-1_57",
@@ -1169,7 +1169,7 @@
       "notes": "",
       "image_url": "images/76183.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:01.380598+00:00"
+      "last_updated": "2026-12-28T18:52:54.883605+00:00"
     },
     {
       "id": "76183-1_58",
@@ -1189,7 +1189,7 @@
       "notes": "",
       "image_url": "images/76183.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:04.098888+00:00"
+      "last_updated": "2026-12-28T18:52:57.630861+00:00"
     },
     {
       "id": "76183-1_59",
@@ -1209,7 +1209,7 @@
       "notes": "",
       "image_url": "images/76183.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:06.799330+00:00"
+      "last_updated": "2026-12-28T18:53:00.371122+00:00"
     },
     {
       "id": "76183-1_60",
@@ -1229,7 +1229,7 @@
       "notes": "",
       "image_url": "images/76183.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:09.445712+00:00"
+      "last_updated": "2026-12-28T18:53:03.113778+00:00"
     },
     {
       "id": "76183-1_61",
@@ -1249,7 +1249,7 @@
       "notes": "",
       "image_url": "images/76183.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:12.151117+00:00"
+      "last_updated": "2026-12-28T18:53:05.866488+00:00"
     },
     {
       "id": "30455-1_62",
@@ -1269,7 +1269,7 @@
       "notes": "",
       "image_url": "images/30455.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:15.143551+00:00"
+      "last_updated": "2026-12-28T18:53:09.164210+00:00"
     },
     {
       "id": "30455-1_63",
@@ -1289,7 +1289,7 @@
       "notes": "",
       "image_url": "images/30455.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:17.813014+00:00"
+      "last_updated": "2026-12-28T18:53:11.889405+00:00"
     },
     {
       "id": "30455-1_64",
@@ -1309,7 +1309,7 @@
       "notes": "",
       "image_url": "images/30455.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:20.459456+00:00"
+      "last_updated": "2026-12-28T18:53:14.615540+00:00"
     },
     {
       "id": "30558-1_65",
@@ -1329,7 +1329,7 @@
       "notes": "",
       "image_url": "images/30558.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:23.544610+00:00"
+      "last_updated": "2026-12-28T18:53:17.890985+00:00"
     },
     {
       "id": "30558-1_66",
@@ -1349,7 +1349,7 @@
       "notes": "",
       "image_url": "images/30558.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:26.262646+00:00"
+      "last_updated": "2026-12-28T18:53:20.630489+00:00"
     },
     {
       "id": "30558-1_67",
@@ -1369,7 +1369,7 @@
       "notes": "",
       "image_url": "images/30558.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:28.905715+00:00"
+      "last_updated": "2026-12-28T18:53:23.376423+00:00"
     },
     {
       "id": "30558-1_68",
@@ -1389,7 +1389,7 @@
       "notes": "",
       "image_url": "images/30558.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:31.618855+00:00"
+      "last_updated": "2026-12-28T18:53:26.133321+00:00"
     },
     {
       "id": "40521-1_69",
@@ -1409,7 +1409,7 @@
       "notes": "",
       "image_url": "images/40521.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:34.690316+00:00"
+      "last_updated": "2026-12-28T18:53:29.395175+00:00"
     },
     {
       "id": "40521-1_70",
@@ -1429,7 +1429,7 @@
       "notes": "",
       "image_url": "images/40521.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:37.330957+00:00"
+      "last_updated": "2026-12-28T18:53:32.128886+00:00"
     },
     {
       "id": "40521-1_71",
@@ -1449,7 +1449,7 @@
       "notes": "",
       "image_url": "images/40521.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:39.985154+00:00"
+      "last_updated": "2026-12-28T18:53:34.858472+00:00"
     },
     {
       "id": "43217-1_72",
@@ -1469,7 +1469,7 @@
       "notes": "",
       "image_url": "images/43217.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:43.042523+00:00"
+      "last_updated": "2026-12-28T18:53:38.111119+00:00"
     },
     {
       "id": "43229-1_73",
@@ -1489,7 +1489,7 @@
       "notes": "",
       "image_url": "images/43229.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:46.006451+00:00"
+      "last_updated": "2026-12-28T18:53:41.454605+00:00"
     },
     {
       "id": "43212-1_74",
@@ -1509,7 +1509,7 @@
       "notes": "",
       "image_url": "images/43212.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:49.028168+00:00"
+      "last_updated": "2026-12-28T18:53:44.702895+00:00"
     },
     {
       "id": "10998-1_75",
@@ -1529,7 +1529,7 @@
       "notes": "",
       "image_url": "images/10998.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:52.070201+00:00"
+      "last_updated": "2026-12-28T18:53:47.964165+00:00"
     },
     {
       "id": "10998-1_76",
@@ -1549,7 +1549,7 @@
       "notes": "",
       "image_url": "images/10998.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:54.728491+00:00"
+      "last_updated": "2026-12-28T18:53:50.715100+00:00"
     },
     {
       "id": "43227-1_77",
@@ -1569,7 +1569,7 @@
       "notes": "",
       "image_url": "images/43227.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:11:57.849417+00:00"
+      "last_updated": "2026-12-28T18:53:54.089740+00:00"
     },
     {
       "id": "5005888-1_78",
@@ -1589,7 +1589,7 @@
       "notes": "",
       "image_url": "images/5005888.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:01.304379+00:00"
+      "last_updated": "2026-12-28T18:53:57.822005+00:00"
     },
     {
       "id": "5005888-1_79",
@@ -1609,7 +1609,7 @@
       "notes": "",
       "image_url": "images/5005888.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:04.176101+00:00"
+      "last_updated": "2026-12-28T18:54:00.824659+00:00"
     },
     {
       "id": "75955-1_80",
@@ -1629,7 +1629,7 @@
       "notes": "",
       "image_url": "images/75955.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:07.253450+00:00"
+      "last_updated": "2026-12-28T18:54:04.290587+00:00"
     },
     {
       "id": "75955-1_81",
@@ -1649,7 +1649,7 @@
       "notes": "",
       "image_url": "images/75955.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:09.908938+00:00"
+      "last_updated": "2026-12-28T18:54:07.031045+00:00"
     },
     {
       "id": "75979-1_82",
@@ -1669,7 +1669,7 @@
       "notes": "",
       "image_url": "images/75979.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:12.952193+00:00"
+      "last_updated": "2026-12-28T18:54:10.308304+00:00"
     },
     {
       "id": "75979-1_83",
@@ -1689,7 +1689,7 @@
       "notes": "",
       "image_url": "images/75979.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:15.615383+00:00"
+      "last_updated": "2026-12-28T18:54:13.032466+00:00"
     },
     {
       "id": "76385-1_84",
@@ -1709,7 +1709,7 @@
       "notes": "",
       "image_url": "images/76385.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:18.688042+00:00"
+      "last_updated": "2026-12-28T18:54:16.477887+00:00"
     },
     {
       "id": "76383-1_85",
@@ -1729,7 +1729,7 @@
       "notes": "",
       "image_url": "images/76383.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:21.666310+00:00"
+      "last_updated": "2026-12-28T18:54:19.849594+00:00"
     },
     {
       "id": "76383-1_86",
@@ -1749,7 +1749,7 @@
       "notes": "",
       "image_url": "images/76383.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:24.331867+00:00"
+      "last_updated": "2026-12-28T18:54:22.606290+00:00"
     },
     {
       "id": "76383-1_87",
@@ -1769,7 +1769,7 @@
       "notes": "",
       "image_url": "images/76383.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:27.032042+00:00"
+      "last_updated": "2026-12-28T18:54:25.333959+00:00"
     },
     {
       "id": "76382-1_88",
@@ -1789,7 +1789,7 @@
       "notes": "",
       "image_url": "images/76382.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:30.091061+00:00"
+      "last_updated": "2026-12-28T18:54:28.662363+00:00"
     },
     {
       "id": "76382-1_89",
@@ -1809,7 +1809,7 @@
       "notes": "",
       "image_url": "images/76382.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:32.774742+00:00"
+      "last_updated": "2026-12-28T18:54:31.400945+00:00"
     },
     {
       "id": "76382-1_90",
@@ -1829,7 +1829,7 @@
       "notes": "",
       "image_url": "images/76382.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:35.486322+00:00"
+      "last_updated": "2026-12-28T18:54:34.132682+00:00"
     },
     {
       "id": "75969-1_91",
@@ -1849,7 +1849,7 @@
       "notes": "",
       "image_url": "images/75969.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:38.440261+00:00"
+      "last_updated": "2026-12-28T18:54:37.385264+00:00"
     },
     {
       "id": "75969-1_92",
@@ -1869,7 +1869,7 @@
       "notes": "",
       "image_url": "images/75969.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:41.126845+00:00"
+      "last_updated": "2026-12-28T18:54:40.116743+00:00"
     },
     {
       "id": "76392-1_93",
@@ -1889,7 +1889,7 @@
       "notes": "",
       "image_url": "images/76392.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:44.140996+00:00"
+      "last_updated": "2026-12-28T18:54:43.320294+00:00"
     },
     {
       "id": "76399-1_94",
@@ -1909,7 +1909,7 @@
       "notes": "",
       "image_url": "images/76399.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:47.137687+00:00"
+      "last_updated": "2026-12-28T18:54:46.616023+00:00"
     },
     {
       "id": "75968-1_95",
@@ -1929,7 +1929,7 @@
       "notes": "",
       "image_url": "images/75968.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:50.212893+00:00"
+      "last_updated": "2026-12-28T18:54:49.965392+00:00"
     },
     {
       "id": "76388-1_96",
@@ -1949,7 +1949,7 @@
       "notes": "",
       "image_url": "images/76388.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:53.272402+00:00"
+      "last_updated": "2026-12-28T18:54:53.309936+00:00"
     },
     {
       "id": "76388-1_97",
@@ -1969,7 +1969,7 @@
       "notes": "",
       "image_url": "images/76388.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:55.936626+00:00"
+      "last_updated": "2026-12-28T18:54:56.035616+00:00"
     },
     {
       "id": "76388-1_98",
@@ -1989,7 +1989,7 @@
       "notes": "",
       "image_url": "images/76388.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:12:58.589756+00:00"
+      "last_updated": "2026-12-28T18:54:58.744533+00:00"
     },
     {
       "id": "76388-1_99",
@@ -2009,7 +2009,7 @@
       "notes": "",
       "image_url": "images/76388.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:13:01.271926+00:00"
+      "last_updated": "2026-12-28T18:55:01.474751+00:00"
     },
     {
       "id": "76397-1_100",
@@ -2029,7 +2029,7 @@
       "notes": "",
       "image_url": "images/76397.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:13:04.423235+00:00"
+      "last_updated": "2026-12-28T18:55:04.802216+00:00"
     },
     {
       "id": "30392-1_101",
@@ -2049,7 +2049,7 @@
       "notes": "",
       "image_url": "images/30392.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:13:07.503522+00:00"
+      "last_updated": "2026-12-28T18:55:08.011789+00:00"
     },
     {
       "id": "76406-1_102",
@@ -2069,7 +2069,7 @@
       "notes": "",
       "image_url": "images/76406.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:13:10.597959+00:00"
+      "last_updated": "2026-12-28T18:55:11.316151+00:00"
     },
     {
       "id": "76416-1_103",
@@ -2089,7 +2089,7 @@
       "notes": "",
       "image_url": "images/76416.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:13:13.693389+00:00"
+      "last_updated": "2026-12-28T18:55:14.616249+00:00"
     },
     {
       "id": "40197-1_104",
@@ -2109,7 +2109,7 @@
       "notes": "",
       "image_url": "images/40197.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:13:16.767476+00:00"
+      "last_updated": "2026-12-28T18:55:17.886441+00:00"
     },
     {
       "id": "40499-1_105",
@@ -2129,7 +2129,7 @@
       "notes": "",
       "image_url": "images/40499.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:13:19.763531+00:00"
+      "last_updated": "2026-12-28T18:55:21.097443+00:00"
     },
     {
       "id": "40573-1_106",
@@ -2149,7 +2149,7 @@
       "notes": "",
       "image_url": "images/40573.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:13:22.788387+00:00"
+      "last_updated": "2026-12-28T18:55:24.305042+00:00"
     },
     {
       "id": "40573-1_107",
@@ -2169,7 +2169,7 @@
       "notes": "",
       "image_url": "images/40573.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:13:25.551520+00:00"
+      "last_updated": "2026-12-28T18:55:27.043643+00:00"
     },
     {
       "id": "10308-1_108",
@@ -2189,7 +2189,7 @@
       "notes": "",
       "image_url": "images/10308.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:18:13.063609+00:00"
+      "last_updated": "2026-12-28T18:55:30.409879+00:00"
     },
     {
       "id": "21315-1_109",
@@ -2209,7 +2209,7 @@
       "notes": "",
       "image_url": "images/21315.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:18:16.299271+00:00"
+      "last_updated": "2026-12-28T18:55:33.665177+00:00"
     },
     {
       "id": "21329-1_110",
@@ -2229,7 +2229,7 @@
       "notes": "",
       "image_url": "images/21329.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:18:19.338460+00:00"
+      "last_updated": "2026-12-28T18:55:36.809922+00:00"
     },
     {
       "id": "21329-1_111",
@@ -2249,7 +2249,7 @@
       "notes": "",
       "image_url": "images/21329.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:18:24.615209+00:00"
+      "last_updated": "2026-12-28T18:55:39.535237+00:00"
     },
     {
       "id": "21329-1_112",
@@ -2269,7 +2269,7 @@
       "notes": "",
       "image_url": "images/21329.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:18:27.371124+00:00"
+      "last_updated": "2026-12-28T18:55:42.275077+00:00"
     },
     {
       "id": "21331-1_113",
@@ -2289,7 +2289,7 @@
       "notes": "",
       "image_url": "images/21331.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:18:30.400520+00:00"
+      "last_updated": "2026-12-28T18:55:45.616247+00:00"
     },
     {
       "id": "21331-1_114",
@@ -2309,7 +2309,7 @@
       "notes": "",
       "image_url": "images/21331.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:18:33.131019+00:00"
+      "last_updated": "2026-12-28T18:55:48.370735+00:00"
     },
     {
       "id": "21342-1_115",
@@ -2328,8 +2328,8 @@
       "selling_on": "",
       "notes": "",
       "image_url": "images/21342.png",
-      "ad_copy": "This is a new LEGO Ideas The Insect Collection set (21342).\n\nThe set features three life-size insects: the Blue Morpho Butterfly, the Hercules Beetle, and the Chinese Mantis. Each model rests on its own buildable nature stand with plant elements, so they can be arranged together or displayed separately around a room or office. The builds incorporate movable elements, including adjustable wings on the butterfly, poseable legs and arms on the mantis, and removable wing covers on the beetle. It provides a focused, hands-on building experience and makes an interesting display piece for anyone interested in nature, science, or unique LEGO designs.",
-      "last_updated": "2026-12-28T16:22:17.510717+00:00"
+      "ad_copy": "",
+      "last_updated": "2026-12-28T18:55:51.656756+00:00"
     },
     {
       "id": "21342-1_116",
@@ -2349,7 +2349,7 @@
       "notes": "",
       "image_url": "images/21342.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:22:20.285506+00:00"
+      "last_updated": "2026-12-28T18:55:54.382266+00:00"
     },
     {
       "id": "21342-1_117",
@@ -2369,7 +2369,7 @@
       "notes": "",
       "image_url": "images/21342.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:22:22.974767+00:00"
+      "last_updated": "2026-12-28T18:55:57.121844+00:00"
     },
     {
       "id": "76942-1_118",
@@ -2389,7 +2389,7 @@
       "notes": "",
       "image_url": "images/76942.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:22:26.017998+00:00"
+      "last_updated": "2026-12-28T18:56:00.333613+00:00"
     },
     {
       "id": "76942-1_119",
@@ -2409,7 +2409,7 @@
       "notes": "",
       "image_url": "images/76942.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:22:28.687238+00:00"
+      "last_updated": "2026-12-28T18:56:03.082368+00:00"
     },
     {
       "id": "76956-1_120",
@@ -2429,7 +2429,7 @@
       "notes": "",
       "image_url": "images/76956.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:22:31.667761+00:00"
+      "last_updated": "2026-12-28T18:56:06.302938+00:00"
     },
     {
       "id": "76162-1_121",
@@ -2449,7 +2449,7 @@
       "notes": "",
       "image_url": "images/76162.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:22:34.648157+00:00"
+      "last_updated": "2026-12-28T18:56:09.488958+00:00"
     },
     {
       "id": "76185-1_122",
@@ -2469,7 +2469,7 @@
       "notes": "",
       "image_url": "images/76185.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:22:37.690010+00:00"
+      "last_updated": "2026-12-28T18:56:12.761457+00:00"
     },
     {
       "id": "40454-1_123",
@@ -2489,7 +2489,7 @@
       "notes": "",
       "image_url": "images/40454.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:22:40.679948+00:00"
+      "last_updated": "2026-12-28T18:56:15.981409+00:00"
     },
     {
       "id": "40454-1_124",
@@ -2509,7 +2509,7 @@
       "notes": "",
       "image_url": "images/40454.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:22:43.332084+00:00"
+      "last_updated": "2026-12-28T18:56:18.716669+00:00"
     },
     {
       "id": "40454-1_125",
@@ -2529,7 +2529,7 @@
       "notes": "",
       "image_url": "images/40454.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:22:46.037527+00:00"
+      "last_updated": "2026-12-28T18:56:21.466951+00:00"
     },
     {
       "id": "40454-1_126",
@@ -2549,7 +2549,7 @@
       "notes": "",
       "image_url": "images/40454.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:22:48.753329+00:00"
+      "last_updated": "2026-12-28T18:56:24.221020+00:00"
     },
     {
       "id": "40454-1_127",
@@ -2569,7 +2569,7 @@
       "notes": "",
       "image_url": "images/40454.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:22:51.487726+00:00"
+      "last_updated": "2026-12-28T18:56:26.966702+00:00"
     },
     {
       "id": "76205-1_128",
@@ -2589,7 +2589,7 @@
       "notes": "",
       "image_url": "images/76205.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:22:54.507896+00:00"
+      "last_updated": "2026-12-28T18:56:30.164815+00:00"
     },
     {
       "id": "76205-1_129",
@@ -2609,7 +2609,7 @@
       "notes": "",
       "image_url": "images/76205.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:22:57.166595+00:00"
+      "last_updated": "2026-12-28T18:56:32.897175+00:00"
     },
     {
       "id": "76156-1_130",
@@ -2629,7 +2629,7 @@
       "notes": "",
       "image_url": "images/76156.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:00.145020+00:00"
+      "last_updated": "2026-12-28T18:56:36.136283+00:00"
     },
     {
       "id": "66711-1_131",
@@ -2649,7 +2649,7 @@
       "notes": "",
       "image_url": "images/66711.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:03.167555+00:00"
+      "last_updated": "2026-12-28T18:56:39.517767+00:00"
     },
     {
       "id": "66711-1_132",
@@ -2669,7 +2669,7 @@
       "notes": "",
       "image_url": "images/66711.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:05.834059+00:00"
+      "last_updated": "2026-12-28T18:56:42.239931+00:00"
     },
     {
       "id": "30652-1_133",
@@ -2689,7 +2689,7 @@
       "notes": "",
       "image_url": "images/30652.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:08.848911+00:00"
+      "last_updated": "2026-12-28T18:56:45.691179+00:00"
     },
     {
       "id": "30652-1_134",
@@ -2709,7 +2709,7 @@
       "notes": "",
       "image_url": "images/30652.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:11.568656+00:00"
+      "last_updated": "2026-12-28T18:56:48.484250+00:00"
     },
     {
       "id": "30652-1_135",
@@ -2729,7 +2729,7 @@
       "notes": "",
       "image_url": "images/30652.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:14.290278+00:00"
+      "last_updated": "2026-12-28T18:56:51.309619+00:00"
     },
     {
       "id": "242104-1_136",
@@ -2749,7 +2749,7 @@
       "notes": "",
       "image_url": "images/242104.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:17.339820+00:00"
+      "last_updated": "2026-12-28T18:56:54.768946+00:00"
     },
     {
       "id": "30443-1_137",
@@ -2769,7 +2769,7 @@
       "notes": "",
       "image_url": "images/30443.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:20.387134+00:00"
+      "last_updated": "2026-12-28T18:56:58.033412+00:00"
     },
     {
       "id": "76244-1_138",
@@ -2789,7 +2789,7 @@
       "notes": "",
       "image_url": "images/76244.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:23.444589+00:00"
+      "last_updated": "2026-12-28T18:57:01.302341+00:00"
     },
     {
       "id": "71374-1_139",
@@ -2798,18 +2798,18 @@
       "name": "Nintendo Entertainment System",
       "theme": "Nintendo",
       "cost": 339.0,
-      "current_value": 512.21,
-      "profit": 173.21,
-      "roi": 51.09,
+      "current_value": 513.46,
+      "profit": 174.46,
+      "roi": 51.46,
       "signal": "Strong Sell",
-      "qty_sold_6m": 19,
+      "qty_sold_6m": 20,
       "bl_min_price": 421.82,
       "bl_max_price": 577.54,
       "selling_on": "",
       "notes": "",
       "image_url": "images/71374.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:26.490419+00:00"
+      "last_updated": "2026-12-28T18:57:04.558875+00:00"
     },
     {
       "id": "71360-1_140",
@@ -2829,7 +2829,7 @@
       "notes": "",
       "image_url": "images/71360.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:29.474524+00:00"
+      "last_updated": "2026-12-28T18:57:07.808222+00:00"
     },
     {
       "id": "71360-1_141",
@@ -2849,7 +2849,7 @@
       "notes": "",
       "image_url": "images/71360.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:32.134727+00:00"
+      "last_updated": "2026-12-28T18:57:10.531711+00:00"
     },
     {
       "id": "5007029-1_142",
@@ -2869,7 +2869,7 @@
       "notes": "",
       "image_url": "https://img.bricklink.com/ItemImage/SN/0/5007029-1.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:34.207338+00:00"
+      "last_updated": "2026-12-28T18:57:13.159305+00:00"
     },
     {
       "id": "66648-1_143",
@@ -2889,7 +2889,7 @@
       "notes": "",
       "image_url": "images/66648.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:37.435779+00:00"
+      "last_updated": "2026-12-28T18:57:16.698317+00:00"
     },
     {
       "id": "66650-1_144",
@@ -2909,7 +2909,7 @@
       "notes": "",
       "image_url": "images/66650.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:40.673425+00:00"
+      "last_updated": "2026-12-28T18:57:20.356215+00:00"
     },
     {
       "id": "5007840-1_145",
@@ -2929,7 +2929,7 @@
       "notes": "",
       "image_url": "images/5007840.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:43.905612+00:00"
+      "last_updated": "2026-12-28T18:57:23.903643+00:00"
     },
     {
       "id": "5007840-1_146",
@@ -2949,7 +2949,7 @@
       "notes": "",
       "image_url": "images/5007840.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:46.606478+00:00"
+      "last_updated": "2026-12-28T18:57:26.623281+00:00"
     },
     {
       "id": "5007403-1_147",
@@ -2969,7 +2969,7 @@
       "notes": "",
       "image_url": "images/5007403.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:49.749311+00:00"
+      "last_updated": "2026-12-28T18:57:30.144695+00:00"
     },
     {
       "id": "5007403-1_148",
@@ -2989,7 +2989,7 @@
       "notes": "",
       "image_url": "images/5007403.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:52.467207+00:00"
+      "last_updated": "2026-12-28T18:57:32.866504+00:00"
     },
     {
       "id": "5007403-1_149",
@@ -3009,7 +3009,7 @@
       "notes": "",
       "image_url": "images/5007403.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:55.224420+00:00"
+      "last_updated": "2026-12-28T18:57:35.604590+00:00"
     },
     {
       "id": "5007089-1_150",
@@ -3029,7 +3029,7 @@
       "notes": "",
       "image_url": "images/5007089.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:23:58.373223+00:00"
+      "last_updated": "2026-12-28T18:57:39.170390+00:00"
     },
     {
       "id": "40529-1_151",
@@ -3049,7 +3049,7 @@
       "notes": "",
       "image_url": "images/40529.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:01.318094+00:00"
+      "last_updated": "2026-12-28T18:57:42.508080+00:00"
     },
     {
       "id": "40417-1_152",
@@ -3058,18 +3058,18 @@
       "name": "Year of the Ox",
       "theme": "Promo",
       "cost": 10.0,
-      "current_value": 12.29,
-      "profit": 2.29,
-      "roi": 22.95,
+      "current_value": 12.37,
+      "profit": 2.37,
+      "roi": 23.66,
       "signal": "Consider",
-      "qty_sold_6m": 28,
+      "qty_sold_6m": 29,
       "bl_min_price": 5.0,
       "bl_max_price": 19.11,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/40417.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:04.366419+00:00"
+      "last_updated": "2026-12-28T18:57:45.763063+00:00"
     },
     {
       "id": "5006746-1_153",
@@ -3089,7 +3089,7 @@
       "notes": "",
       "image_url": "images/5006746.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:07.341265+00:00"
+      "last_updated": "2026-12-28T18:57:48.975279+00:00"
     },
     {
       "id": "6346109-1_154",
@@ -3109,7 +3109,7 @@
       "notes": "",
       "image_url": "images/6346109.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:10.322373+00:00"
+      "last_updated": "2026-12-28T18:57:52.239245+00:00"
     },
     {
       "id": "6427896-1_155",
@@ -3129,7 +3129,7 @@
       "notes": "",
       "image_url": "images/6427896.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:13.296304+00:00"
+      "last_updated": "2026-12-28T18:57:55.470212+00:00"
     },
     {
       "id": "6427896-1_156",
@@ -3149,7 +3149,7 @@
       "notes": "",
       "image_url": "images/6427896.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:15.964150+00:00"
+      "last_updated": "2026-12-28T18:57:58.199533+00:00"
     },
     {
       "id": "6427896-1_157",
@@ -3169,7 +3169,7 @@
       "notes": "",
       "image_url": "images/6427896.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:18.665096+00:00"
+      "last_updated": "2026-12-28T18:58:00.942684+00:00"
     },
     {
       "id": "6427896-1_158",
@@ -3189,7 +3189,7 @@
       "notes": "",
       "image_url": "images/6427896.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:21.317456+00:00"
+      "last_updated": "2026-12-28T18:58:03.659916+00:00"
     },
     {
       "id": "40563-1_159",
@@ -3209,7 +3209,7 @@
       "notes": "",
       "image_url": "images/40563.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:24.391168+00:00"
+      "last_updated": "2026-12-28T18:58:06.917186+00:00"
     },
     {
       "id": "5007428-1_160",
@@ -3229,7 +3229,7 @@
       "notes": "",
       "image_url": "images/5007428.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:27.401693+00:00"
+      "last_updated": "2026-12-28T18:58:10.209179+00:00"
     },
     {
       "id": "5007427-1_161",
@@ -3249,7 +3249,7 @@
       "notes": "",
       "image_url": "images/5007427.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:30.348834+00:00"
+      "last_updated": "2026-12-28T18:58:13.378751+00:00"
     },
     {
       "id": "5006085-1_162",
@@ -3269,7 +3269,7 @@
       "notes": "",
       "image_url": "images/5006085.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:33.368119+00:00"
+      "last_updated": "2026-12-28T18:58:16.661404+00:00"
     },
     {
       "id": "6346101-1_163",
@@ -3289,7 +3289,7 @@
       "notes": "",
       "image_url": "images/6346101.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:36.323609+00:00"
+      "last_updated": "2026-12-28T18:58:19.950885+00:00"
     },
     {
       "id": "5007622-1_164",
@@ -3309,7 +3309,7 @@
       "notes": "",
       "image_url": "images/5007622.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:39.499600+00:00"
+      "last_updated": "2026-12-28T18:58:23.510531+00:00"
     },
     {
       "id": "40407-1_165",
@@ -3329,7 +3329,7 @@
       "notes": "",
       "image_url": "images/40407.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:42.498368+00:00"
+      "last_updated": "2026-12-28T18:58:26.774417+00:00"
     },
     {
       "id": "40407-1_166",
@@ -3349,7 +3349,7 @@
       "notes": "",
       "image_url": "images/40407.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:45.163854+00:00"
+      "last_updated": "2026-12-28T18:58:29.496979+00:00"
     },
     {
       "id": "40407-1_167",
@@ -3369,7 +3369,7 @@
       "notes": "",
       "image_url": "images/40407.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:47.886632+00:00"
+      "last_updated": "2026-12-28T18:58:32.240718+00:00"
     },
     {
       "id": "40600-1_168",
@@ -3389,7 +3389,7 @@
       "notes": "",
       "image_url": "images/40600.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:50.891071+00:00"
+      "last_updated": "2026-12-28T18:58:35.492238+00:00"
     },
     {
       "id": "40600-1_169",
@@ -3409,7 +3409,7 @@
       "notes": "",
       "image_url": "images/40600.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:53.556044+00:00"
+      "last_updated": "2026-12-28T18:58:38.260907+00:00"
     },
     {
       "id": "40600-1_170",
@@ -3429,7 +3429,7 @@
       "notes": "",
       "image_url": "images/40600.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:56.278176+00:00"
+      "last_updated": "2026-12-28T18:58:40.976990+00:00"
     },
     {
       "id": "40600-1_171",
@@ -3449,7 +3449,7 @@
       "notes": "",
       "image_url": "images/40600.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:24:59.037259+00:00"
+      "last_updated": "2026-12-28T18:58:43.709984+00:00"
     },
     {
       "id": "40600-1_172",
@@ -3469,7 +3469,7 @@
       "notes": "",
       "image_url": "images/40600.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:01.788873+00:00"
+      "last_updated": "2026-12-28T18:58:46.448133+00:00"
     },
     {
       "id": "6471612-1_173",
@@ -3489,7 +3489,7 @@
       "notes": "",
       "image_url": "images/6471612.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:04.757962+00:00"
+      "last_updated": "2026-12-28T18:58:49.658976+00:00"
     },
     {
       "id": "30668-1_174",
@@ -3509,7 +3509,7 @@
       "notes": "",
       "image_url": "images/30668.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:07.801892+00:00"
+      "last_updated": "2026-12-28T18:58:52.955413+00:00"
     },
     {
       "id": "40703-1_175",
@@ -3529,7 +3529,7 @@
       "notes": "",
       "image_url": "images/40703.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:10.837842+00:00"
+      "last_updated": "2026-12-28T18:58:56.208213+00:00"
     },
     {
       "id": "5009044-1_176",
@@ -3549,7 +3549,7 @@
       "notes": "",
       "image_url": "images/5009044.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:13.848257+00:00"
+      "last_updated": "2026-12-28T18:58:59.510376+00:00"
     },
     {
       "id": "76991-1_177",
@@ -3569,7 +3569,7 @@
       "notes": "",
       "image_url": "images/76991.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:16.862325+00:00"
+      "last_updated": "2026-12-28T18:59:02.931094+00:00"
     },
     {
       "id": "76990-1_178",
@@ -3589,7 +3589,7 @@
       "notes": "",
       "image_url": "images/76990.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:19.869510+00:00"
+      "last_updated": "2026-12-28T18:59:06.275067+00:00"
     },
     {
       "id": "75254-1_179",
@@ -3609,7 +3609,7 @@
       "notes": "",
       "image_url": "images/75254.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:22.819070+00:00"
+      "last_updated": "2026-12-28T18:59:09.512655+00:00"
     },
     {
       "id": "75267-1_180",
@@ -3629,7 +3629,7 @@
       "notes": "",
       "image_url": "images/75267.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:25.969523+00:00"
+      "last_updated": "2026-12-28T18:59:12.803985+00:00"
     },
     {
       "id": "75267-1_181",
@@ -3649,7 +3649,7 @@
       "notes": "",
       "image_url": "images/75267.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:28.632463+00:00"
+      "last_updated": "2026-12-28T18:59:15.544673+00:00"
     },
     {
       "id": "75267-1_182",
@@ -3669,7 +3669,7 @@
       "notes": "",
       "image_url": "images/75267.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:31.291363+00:00"
+      "last_updated": "2026-12-28T18:59:18.271404+00:00"
     },
     {
       "id": "75267-1_183",
@@ -3689,7 +3689,7 @@
       "notes": "",
       "image_url": "images/75267.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:33.977197+00:00"
+      "last_updated": "2026-12-28T18:59:20.999281+00:00"
     },
     {
       "id": "75267-1_184",
@@ -3709,7 +3709,7 @@
       "notes": "",
       "image_url": "images/75267.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:36.641557+00:00"
+      "last_updated": "2026-12-28T18:59:23.752100+00:00"
     },
     {
       "id": "75267-1_185",
@@ -3729,7 +3729,7 @@
       "notes": "",
       "image_url": "images/75267.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:39.356315+00:00"
+      "last_updated": "2026-12-28T18:59:26.475799+00:00"
     },
     {
       "id": "40407-1_186",
@@ -3749,7 +3749,7 @@
       "notes": "",
       "image_url": "images/40407.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:42.099052+00:00"
+      "last_updated": "2026-12-28T18:59:29.230679+00:00"
     },
     {
       "id": "40407-1_187",
@@ -3769,7 +3769,7 @@
       "notes": "",
       "image_url": "images/40407.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:44.754759+00:00"
+      "last_updated": "2026-12-28T18:59:31.963149+00:00"
     },
     {
       "id": "40407-1_188",
@@ -3789,7 +3789,7 @@
       "notes": "",
       "image_url": "images/40407.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:47.469592+00:00"
+      "last_updated": "2026-12-28T18:59:34.696949+00:00"
     },
     {
       "id": "75292-1_189",
@@ -3809,7 +3809,7 @@
       "notes": "",
       "image_url": "images/75292.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:50.521616+00:00"
+      "last_updated": "2026-12-28T18:59:38.040341+00:00"
     },
     {
       "id": "40391-1_190",
@@ -3829,7 +3829,7 @@
       "notes": "Built in nerd cave",
       "image_url": "images/40391.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:53.526865+00:00"
+      "last_updated": "2026-12-28T18:59:41.373432+00:00"
     },
     {
       "id": "40431-1_191",
@@ -3849,7 +3849,7 @@
       "notes": "Built in nerd cave",
       "image_url": "images/40431.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:56.560403+00:00"
+      "last_updated": "2026-12-28T18:59:44.622038+00:00"
     },
     {
       "id": "75299-1_192",
@@ -3869,7 +3869,7 @@
       "notes": "",
       "image_url": "images/75299.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:25:59.625427+00:00"
+      "last_updated": "2026-12-28T18:59:47.889391+00:00"
     },
     {
       "id": "75270-1_193",
@@ -3889,7 +3889,7 @@
       "notes": "",
       "image_url": "images/75270.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:02.598612+00:00"
+      "last_updated": "2026-12-28T18:59:51.112949+00:00"
     },
     {
       "id": "75270-1_194",
@@ -3909,7 +3909,7 @@
       "notes": "",
       "image_url": "images/75270.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:05.284790+00:00"
+      "last_updated": "2026-12-28T18:59:53.846519+00:00"
     },
     {
       "id": "75304-1_195",
@@ -3929,7 +3929,7 @@
       "notes": "",
       "image_url": "images/75304.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:08.216363+00:00"
+      "last_updated": "2026-12-28T18:59:57.047369+00:00"
     },
     {
       "id": "75304-1_196",
@@ -3949,7 +3949,7 @@
       "notes": "",
       "image_url": "images/75304.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:10.919899+00:00"
+      "last_updated": "2026-12-28T18:59:59.810024+00:00"
     },
     {
       "id": "75266-1_197",
@@ -3969,7 +3969,7 @@
       "notes": "",
       "image_url": "images/75266.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:13.896895+00:00"
+      "last_updated": "2026-12-28T19:00:03.123018+00:00"
     },
     {
       "id": "30384-1_198",
@@ -3989,7 +3989,7 @@
       "notes": "",
       "image_url": "images/30384.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:16.880413+00:00"
+      "last_updated": "2026-12-28T19:00:06.402789+00:00"
     },
     {
       "id": "40539-1_199",
@@ -4009,7 +4009,7 @@
       "notes": "Retiring Soon",
       "image_url": "images/40539.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:19.906281+00:00"
+      "last_updated": "2026-12-28T19:00:09.687077+00:00"
     },
     {
       "id": "40539-1_200",
@@ -4029,7 +4029,7 @@
       "notes": "Retiring Soon",
       "image_url": "images/40539.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:22.590319+00:00"
+      "last_updated": "2026-12-28T19:00:12.414648+00:00"
     },
     {
       "id": "40539-1_201",
@@ -4049,7 +4049,7 @@
       "notes": "Retiring Soon",
       "image_url": "images/40539.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:25.241604+00:00"
+      "last_updated": "2026-12-28T19:00:15.173720+00:00"
     },
     {
       "id": "40539-1_202",
@@ -4069,7 +4069,7 @@
       "notes": "Retiring Soon",
       "image_url": "images/40539.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:27.877959+00:00"
+      "last_updated": "2026-12-28T19:00:17.914344+00:00"
     },
     {
       "id": "40539-1_203",
@@ -4089,7 +4089,7 @@
       "notes": "Retiring Soon",
       "image_url": "images/40539.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:30.631789+00:00"
+      "last_updated": "2026-12-28T19:00:20.628698+00:00"
     },
     {
       "id": "75320-1_204",
@@ -4109,7 +4109,7 @@
       "notes": "",
       "image_url": "images/75320.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:33.737166+00:00"
+      "last_updated": "2026-12-28T19:00:23.894053+00:00"
     },
     {
       "id": "75320-1_205",
@@ -4129,7 +4129,7 @@
       "notes": "",
       "image_url": "images/75320.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:36.415952+00:00"
+      "last_updated": "2026-12-28T19:00:26.653758+00:00"
     },
     {
       "id": "75321-1_206",
@@ -4149,7 +4149,7 @@
       "notes": "",
       "image_url": "images/75321.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:39.339958+00:00"
+      "last_updated": "2026-12-28T19:00:29.884469+00:00"
     },
     {
       "id": "75321-1_207",
@@ -4169,7 +4169,7 @@
       "notes": "",
       "image_url": "images/75321.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:42.034298+00:00"
+      "last_updated": "2026-12-28T19:00:32.643908+00:00"
     },
     {
       "id": "75324-1_208",
@@ -4178,18 +4178,18 @@
       "name": "Dark Trooper Attack",
       "theme": "Star Wars",
       "cost": 30.0,
-      "current_value": 42.56,
-      "profit": 12.56,
-      "roi": 41.88,
+      "current_value": 42.31,
+      "profit": 12.31,
+      "roi": 41.02,
       "signal": "Consider",
-      "qty_sold_6m": 49,
+      "qty_sold_6m": 48,
       "bl_min_price": 27.01,
       "bl_max_price": 68.28,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/75324.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:45.068169+00:00"
+      "last_updated": "2026-12-28T19:00:35.911882+00:00"
     },
     {
       "id": "75324-1_209",
@@ -4198,18 +4198,18 @@
       "name": "Dark Trooper Attack",
       "theme": "Star Wars",
       "cost": 45.19,
-      "current_value": 42.56,
-      "profit": -2.63,
-      "roi": -5.81,
+      "current_value": 42.31,
+      "profit": -2.88,
+      "roi": -6.38,
       "signal": "Hold",
-      "qty_sold_6m": 49,
+      "qty_sold_6m": 48,
       "bl_min_price": 27.01,
       "bl_max_price": 68.28,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/75324.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:47.731752+00:00"
+      "last_updated": "2026-12-28T19:00:38.651017+00:00"
     },
     {
       "id": "75324-1_210",
@@ -4218,18 +4218,18 @@
       "name": "Dark Trooper Attack",
       "theme": "Star Wars",
       "cost": 45.19,
-      "current_value": 42.56,
-      "profit": -2.63,
-      "roi": -5.81,
+      "current_value": 42.31,
+      "profit": -2.88,
+      "roi": -6.38,
       "signal": "Hold",
-      "qty_sold_6m": 49,
+      "qty_sold_6m": 48,
       "bl_min_price": 27.01,
       "bl_max_price": 68.28,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/75324.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:50.424716+00:00"
+      "last_updated": "2026-12-28T19:00:41.386755+00:00"
     },
     {
       "id": "75324-1_211",
@@ -4238,18 +4238,18 @@
       "name": "Dark Trooper Attack",
       "theme": "Star Wars",
       "cost": 20.0,
-      "current_value": 42.56,
-      "profit": 22.56,
-      "roi": 112.82,
+      "current_value": 42.31,
+      "profit": 22.31,
+      "roi": 111.54,
       "signal": "Consider",
-      "qty_sold_6m": 49,
+      "qty_sold_6m": 48,
       "bl_min_price": 27.01,
       "bl_max_price": 68.28,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/75324.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:53.126055+00:00"
+      "last_updated": "2026-12-28T19:00:44.105275+00:00"
     },
     {
       "id": "75324-1_212",
@@ -4258,18 +4258,18 @@
       "name": "Dark Trooper Attack",
       "theme": "Star Wars",
       "cost": 20.0,
-      "current_value": 42.56,
-      "profit": 22.56,
-      "roi": 112.82,
+      "current_value": 42.31,
+      "profit": 22.31,
+      "roi": 111.54,
       "signal": "Consider",
-      "qty_sold_6m": 49,
+      "qty_sold_6m": 48,
       "bl_min_price": 27.01,
       "bl_max_price": 68.28,
       "selling_on": "BL",
       "notes": "",
       "image_url": "images/75324.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:55.795395+00:00"
+      "last_updated": "2026-12-28T19:00:46.845480+00:00"
     },
     {
       "id": "75316-1_213",
@@ -4289,7 +4289,7 @@
       "notes": "",
       "image_url": "images/75316.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:26:58.779052+00:00"
+      "last_updated": "2026-12-28T19:00:50.161113+00:00"
     },
     {
       "id": "75302-1_214",
@@ -4309,7 +4309,7 @@
       "notes": "",
       "image_url": "images/75302.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:01.788961+00:00"
+      "last_updated": "2026-12-28T19:00:53.304551+00:00"
     },
     {
       "id": "75302-1_215",
@@ -4329,7 +4329,7 @@
       "notes": "",
       "image_url": "images/75302.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:04.447906+00:00"
+      "last_updated": "2026-12-28T19:00:56.024629+00:00"
     },
     {
       "id": "75302-1_216",
@@ -4349,7 +4349,7 @@
       "notes": "",
       "image_url": "images/75302.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:07.844834+00:00"
+      "last_updated": "2026-12-28T19:00:58.745875+00:00"
     },
     {
       "id": "75302-1_217",
@@ -4369,7 +4369,7 @@
       "notes": "",
       "image_url": "images/75302.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:10.511925+00:00"
+      "last_updated": "2026-12-28T19:01:01.507102+00:00"
     },
     {
       "id": "75312-1_218",
@@ -4389,7 +4389,7 @@
       "notes": "",
       "image_url": "images/75312.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:13.526958+00:00"
+      "last_updated": "2026-12-28T19:01:04.838894+00:00"
     },
     {
       "id": "75330-1_219",
@@ -4409,7 +4409,7 @@
       "notes": "Lego.com",
       "image_url": "images/75330.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:16.584138+00:00"
+      "last_updated": "2026-12-28T19:01:08.231930+00:00"
     },
     {
       "id": "75330-1_220",
@@ -4429,7 +4429,7 @@
       "notes": "Lego.com",
       "image_url": "images/75330.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:19.250716+00:00"
+      "last_updated": "2026-12-28T19:01:10.967330+00:00"
     },
     {
       "id": "75339-1_221",
@@ -4449,7 +4449,7 @@
       "notes": "Lego.com",
       "image_url": "images/75339.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:22.265073+00:00"
+      "last_updated": "2026-12-28T19:01:14.362947+00:00"
     },
     {
       "id": "75339-1_222",
@@ -4469,7 +4469,7 @@
       "notes": "Lego.com",
       "image_url": "images/75339.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:24.980241+00:00"
+      "last_updated": "2026-12-28T19:01:17.100668+00:00"
     },
     {
       "id": "75329-1_223",
@@ -4489,7 +4489,7 @@
       "notes": "Lego.com",
       "image_url": "images/75329.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:28.046367+00:00"
+      "last_updated": "2026-12-28T19:01:20.454645+00:00"
     },
     {
       "id": "75329-1_224",
@@ -4509,7 +4509,7 @@
       "notes": "Lego.com",
       "image_url": "images/75329.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:30.703052+00:00"
+      "last_updated": "2026-12-28T19:01:23.176312+00:00"
     },
     {
       "id": "75298-1_225",
@@ -4529,7 +4529,7 @@
       "notes": "Lego.com",
       "image_url": "images/75298.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:33.661619+00:00"
+      "last_updated": "2026-12-28T19:01:26.471824+00:00"
     },
     {
       "id": "75322-1_226",
@@ -4549,7 +4549,7 @@
       "notes": "",
       "image_url": "images/75322.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:36.693974+00:00"
+      "last_updated": "2026-12-28T19:01:29.660742+00:00"
     },
     {
       "id": "75294-1_227",
@@ -4569,7 +4569,7 @@
       "notes": "",
       "image_url": "images/75294.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:39.691661+00:00"
+      "last_updated": "2026-12-28T19:01:32.927799+00:00"
     },
     {
       "id": "75353-1_228",
@@ -4589,7 +4589,7 @@
       "notes": "",
       "image_url": "images/75353.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:42.730725+00:00"
+      "last_updated": "2026-12-28T19:01:36.248144+00:00"
     },
     {
       "id": "75352-1_229",
@@ -4609,7 +4609,7 @@
       "notes": "",
       "image_url": "images/75352.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:45.875801+00:00"
+      "last_updated": "2026-12-28T19:01:39.642878+00:00"
     },
     {
       "id": "75352-1_230",
@@ -4629,7 +4629,7 @@
       "notes": "",
       "image_url": "images/75352.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:48.526464+00:00"
+      "last_updated": "2026-12-28T19:01:42.372523+00:00"
     },
     {
       "id": "30654-1_231",
@@ -4649,7 +4649,7 @@
       "notes": "",
       "image_url": "images/30654.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:51.525905+00:00"
+      "last_updated": "2026-12-28T19:01:45.667000+00:00"
     },
     {
       "id": "75323-1_232",
@@ -4669,7 +4669,7 @@
       "notes": "",
       "image_url": "images/75323.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:54.542037+00:00"
+      "last_updated": "2026-12-28T19:01:48.958960+00:00"
     },
     {
       "id": "75342-1_233",
@@ -4678,18 +4678,18 @@
       "name": "Republic Fighter Tank",
       "theme": "Star Wars",
       "cost": 56.49,
-      "current_value": 64.83,
-      "profit": 8.34,
-      "roi": 14.76,
+      "current_value": 64.74,
+      "profit": 8.25,
+      "roi": 14.6,
       "signal": "Hold",
-      "qty_sold_6m": 83,
+      "qty_sold_6m": 84,
       "bl_min_price": 40.49,
       "bl_max_price": 84.52,
       "selling_on": "",
       "notes": "",
       "image_url": "images/75342.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:27:57.533402+00:00"
+      "last_updated": "2026-12-28T19:01:52.320028+00:00"
     },
     {
       "id": "40623-1_234",
@@ -4709,7 +4709,7 @@
       "notes": "",
       "image_url": "images/40623.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:00.193735+00:00"
+      "last_updated": "2026-12-28T19:01:55.057860+00:00"
     },
     {
       "id": "40623-1_235",
@@ -4729,7 +4729,7 @@
       "notes": "",
       "image_url": "images/40623.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:02.868632+00:00"
+      "last_updated": "2026-12-28T19:01:57.804636+00:00"
     },
     {
       "id": "75372-1_236",
@@ -4749,7 +4749,7 @@
       "notes": "",
       "image_url": "images/75372.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:05.924378+00:00"
+      "last_updated": "2026-12-28T19:02:01.075077+00:00"
     },
     {
       "id": "75372-1_237",
@@ -4769,7 +4769,7 @@
       "notes": "",
       "image_url": "images/75372.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:08.561180+00:00"
+      "last_updated": "2026-12-28T19:02:03.830494+00:00"
     },
     {
       "id": "75372-1_238",
@@ -4789,7 +4789,7 @@
       "notes": "",
       "image_url": "images/75372.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:11.246557+00:00"
+      "last_updated": "2026-12-28T19:02:06.565693+00:00"
     },
     {
       "id": "75372-1_239",
@@ -4809,7 +4809,7 @@
       "notes": "",
       "image_url": "images/75372.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:13.962319+00:00"
+      "last_updated": "2026-12-28T19:02:09.293733+00:00"
     },
     {
       "id": "75372-1_240",
@@ -4829,7 +4829,7 @@
       "notes": "",
       "image_url": "images/75372.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:16.638165+00:00"
+      "last_updated": "2026-12-28T19:02:12.032333+00:00"
     },
     {
       "id": "75372-1_241",
@@ -4849,7 +4849,7 @@
       "notes": "",
       "image_url": "images/75372.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:19.325793+00:00"
+      "last_updated": "2026-12-28T19:02:14.769083+00:00"
     },
     {
       "id": "75359-1_242",
@@ -4869,7 +4869,7 @@
       "notes": "",
       "image_url": "images/75359.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:22.448342+00:00"
+      "last_updated": "2026-12-28T19:02:18.098361+00:00"
     },
     {
       "id": "75347-1_243",
@@ -4889,7 +4889,7 @@
       "notes": "",
       "image_url": "images/75347.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:25.430133+00:00"
+      "last_updated": "2026-12-28T19:02:21.401627+00:00"
     },
     {
       "id": "75345-1_244",
@@ -4909,7 +4909,7 @@
       "notes": "",
       "image_url": "images/75345.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:28.442852+00:00"
+      "last_updated": "2026-12-28T19:02:24.771189+00:00"
     },
     {
       "id": "75345-1_245",
@@ -4929,7 +4929,7 @@
       "notes": "",
       "image_url": "images/75345.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:31.166483+00:00"
+      "last_updated": "2026-12-28T19:02:27.568874+00:00"
     },
     {
       "id": "75345-1_246",
@@ -4949,7 +4949,7 @@
       "notes": "",
       "image_url": "images/75345.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:33.861488+00:00"
+      "last_updated": "2026-12-28T19:02:30.344659+00:00"
     },
     {
       "id": "75345-1_247",
@@ -4969,7 +4969,7 @@
       "notes": "",
       "image_url": "images/75345.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:36.561552+00:00"
+      "last_updated": "2026-12-28T19:02:33.165726+00:00"
     },
     {
       "id": "75378-1_248",
@@ -4989,7 +4989,7 @@
       "notes": "",
       "image_url": "images/75378.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:39.643532+00:00"
+      "last_updated": "2026-12-28T19:02:36.439339+00:00"
     },
     {
       "id": "manual_30701_1_manual",
@@ -5012,7 +5012,7 @@
       "condition": "new",
       "image_url": "images/30701.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:42.585403+00:00",
+      "last_updated": "2026-12-28T19:02:39.600090+00:00",
       "isManual": true
     },
     {
@@ -5036,7 +5036,7 @@
       "condition": "new",
       "image_url": "images/30701.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:45.258627+00:00",
+      "last_updated": "2026-12-28T19:02:42.358818+00:00",
       "isManual": true
     },
     {
@@ -5060,7 +5060,7 @@
       "condition": "new",
       "image_url": "images/77256.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:48.241065+00:00",
+      "last_updated": "2026-12-28T19:02:45.652080+00:00",
       "isManual": true
     },
     {
@@ -5084,7 +5084,7 @@
       "condition": "new",
       "image_url": "images/30714.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:53.034492+00:00",
+      "last_updated": "2026-12-28T19:03:16.512218+00:00",
       "isManual": true
     },
     {
@@ -5108,7 +5108,7 @@
       "condition": "new",
       "image_url": "images/30714.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:28:57.520732+00:00",
+      "last_updated": "2026-12-28T19:03:21.561842+00:00",
       "isManual": true
     },
     {
@@ -5132,7 +5132,7 @@
       "condition": "new",
       "image_url": "images/30714.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:29:01.824911+00:00",
+      "last_updated": "2026-12-28T19:03:26.089607+00:00",
       "isManual": true
     },
     {
@@ -5156,7 +5156,7 @@
       "condition": "new",
       "image_url": "images/30714.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:29:06.194482+00:00",
+      "last_updated": "2026-12-28T19:03:30.540677+00:00",
       "isManual": true
     },
     {
@@ -5180,7 +5180,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:29:10.882064+00:00",
+      "last_updated": "2026-12-28T19:03:35.529626+00:00",
       "isManual": true
     },
     {
@@ -5204,7 +5204,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:29:15.400522+00:00",
+      "last_updated": "2026-12-28T19:03:40.544015+00:00",
       "isManual": true
     },
     {
@@ -5228,7 +5228,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:29:19.643480+00:00",
+      "last_updated": "2026-12-28T19:03:44.960603+00:00",
       "isManual": true
     },
     {
@@ -5252,7 +5252,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:29:23.946909+00:00",
+      "last_updated": "2026-12-28T19:03:49.390132+00:00",
       "isManual": true
     },
     {
@@ -5276,7 +5276,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:29:28.266917+00:00",
+      "last_updated": "2026-12-28T19:03:53.744978+00:00",
       "isManual": true
     },
     {
@@ -5300,7 +5300,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:29:32.527695+00:00",
+      "last_updated": "2026-12-28T19:03:58.157927+00:00",
       "isManual": true
     },
     {
@@ -5324,7 +5324,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:29:36.795594+00:00",
+      "last_updated": "2026-12-28T19:04:02.536057+00:00",
       "isManual": true
     },
     {
@@ -5348,7 +5348,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:29:41.132550+00:00",
+      "last_updated": "2026-12-28T19:04:06.904163+00:00",
       "isManual": true
     },
     {
@@ -5372,7 +5372,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:29:45.359525+00:00",
+      "last_updated": "2026-12-28T19:04:11.276943+00:00",
       "isManual": true
     },
     {
@@ -5396,7 +5396,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:29:49.672260+00:00",
+      "last_updated": "2026-12-28T19:04:15.651158+00:00",
       "isManual": true
     },
     {
@@ -5420,7 +5420,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:29:54.058479+00:00",
+      "last_updated": "2026-12-28T19:04:20.059141+00:00",
       "isManual": true
     },
     {
@@ -5444,7 +5444,7 @@
       "condition": "new",
       "image_url": "images/30704.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:29:58.324450+00:00",
+      "last_updated": "2026-12-28T19:04:24.455104+00:00",
       "isManual": true
     },
     {
@@ -5468,7 +5468,7 @@
       "condition": "new",
       "image_url": "images/30735.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:30:03.372515+00:00",
+      "last_updated": "2026-12-28T19:04:39.257893+00:00",
       "isManual": true
     },
     {
@@ -5492,7 +5492,7 @@
       "condition": "new",
       "image_url": "images/30735.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:30:08.016383+00:00",
+      "last_updated": "2026-12-28T19:04:44.287209+00:00",
       "isManual": true
     },
     {
@@ -5516,7 +5516,7 @@
       "condition": "new",
       "image_url": "images/30735.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:30:12.396368+00:00",
+      "last_updated": "2026-12-28T19:04:48.727720+00:00",
       "isManual": true
     },
     {
@@ -5540,7 +5540,7 @@
       "condition": "new",
       "image_url": "images/30735.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:30:16.812401+00:00",
+      "last_updated": "2026-12-28T19:04:53.200846+00:00",
       "isManual": true
     },
     {
@@ -5564,7 +5564,7 @@
       "condition": "new",
       "image_url": "images/30719.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:30:21.521732+00:00",
+      "last_updated": "2026-12-28T19:04:58.227334+00:00",
       "isManual": true
     },
     {
@@ -5588,7 +5588,7 @@
       "condition": "new",
       "image_url": "images/30719.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:30:25.892190+00:00",
+      "last_updated": "2026-12-28T19:05:03.181692+00:00",
       "isManual": true
     },
     {
@@ -5612,7 +5612,7 @@
       "condition": "new",
       "image_url": "images/30719.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:30:30.179941+00:00",
+      "last_updated": "2026-12-28T19:05:07.608239+00:00",
       "isManual": true
     },
     {
@@ -5636,7 +5636,7 @@
       "condition": "new",
       "image_url": "images/30719.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:30:34.617385+00:00",
+      "last_updated": "2026-12-28T19:05:12.125010+00:00",
       "isManual": true
     },
     {
@@ -5660,7 +5660,7 @@
       "condition": "new",
       "image_url": "images/30719.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:30:38.866242+00:00",
+      "last_updated": "2026-12-28T19:05:16.538949+00:00",
       "isManual": true
     },
     {
@@ -5684,7 +5684,7 @@
       "condition": "new",
       "image_url": "images/30691.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:30:43.679361+00:00",
+      "last_updated": "2026-12-28T19:05:31.739607+00:00",
       "isManual": true
     },
     {
@@ -5708,7 +5708,7 @@
       "condition": "new",
       "image_url": "images/30691.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:30:48.247722+00:00",
+      "last_updated": "2026-12-28T19:05:36.738822+00:00",
       "isManual": true
     },
     {
@@ -5732,7 +5732,7 @@
       "condition": "new",
       "image_url": "images/30691.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:30:52.553673+00:00",
+      "last_updated": "2026-12-28T19:05:41.229703+00:00",
       "isManual": true
     },
     {
@@ -5756,7 +5756,7 @@
       "condition": "new",
       "image_url": "images/30691.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:30:56.911121+00:00",
+      "last_updated": "2026-12-28T19:05:45.722760+00:00",
       "isManual": true
     },
     {
@@ -5780,7 +5780,7 @@
       "condition": "new",
       "image_url": "images/30691.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:31:01.160358+00:00",
+      "last_updated": "2026-12-28T19:05:50.184405+00:00",
       "isManual": true
     },
     {
@@ -5804,7 +5804,7 @@
       "condition": "new",
       "image_url": "images/30691.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:31:05.516174+00:00",
+      "last_updated": "2026-12-28T19:05:54.578953+00:00",
       "isManual": true
     },
     {
@@ -5828,7 +5828,7 @@
       "condition": "new",
       "image_url": "images/30697.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:31:10.302775+00:00",
+      "last_updated": "2026-12-28T19:05:59.519204+00:00",
       "isManual": true
     },
     {
@@ -5852,7 +5852,7 @@
       "condition": "new",
       "image_url": "images/30697.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:31:14.830526+00:00",
+      "last_updated": "2026-12-28T19:06:04.314181+00:00",
       "isManual": true
     },
     {
@@ -5876,7 +5876,7 @@
       "condition": "new",
       "image_url": "images/30697.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:31:19.230002+00:00",
+      "last_updated": "2026-12-28T19:06:08.741663+00:00",
       "isManual": true
     },
     {
@@ -5900,7 +5900,7 @@
       "condition": "new",
       "image_url": "images/30697.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:31:23.522739+00:00",
+      "last_updated": "2026-12-28T19:06:13.128014+00:00",
       "isManual": true
     },
     {
@@ -5924,7 +5924,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:31:28.167233+00:00",
+      "last_updated": "2026-12-28T19:06:18.129976+00:00",
       "isManual": true
     },
     {
@@ -5948,7 +5948,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:31:32.718849+00:00",
+      "last_updated": "2026-12-28T19:06:22.772531+00:00",
       "isManual": true
     },
     {
@@ -5972,7 +5972,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:31:36.966942+00:00",
+      "last_updated": "2026-12-28T19:06:27.155458+00:00",
       "isManual": true
     },
     {
@@ -5996,7 +5996,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:31:41.316552+00:00",
+      "last_updated": "2026-12-28T19:06:31.570892+00:00",
       "isManual": true
     },
     {
@@ -6020,7 +6020,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:31:45.596095+00:00",
+      "last_updated": "2026-12-28T19:06:35.928358+00:00",
       "isManual": true
     },
     {
@@ -6044,7 +6044,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:31:49.824291+00:00",
+      "last_updated": "2026-12-28T19:06:40.300755+00:00",
       "isManual": true
     },
     {
@@ -6068,7 +6068,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:31:54.114239+00:00",
+      "last_updated": "2026-12-28T19:06:44.680330+00:00",
       "isManual": true
     },
     {
@@ -6092,7 +6092,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:31:58.351204+00:00",
+      "last_updated": "2026-12-28T19:06:49.084947+00:00",
       "isManual": true
     },
     {
@@ -6116,7 +6116,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:32:02.714394+00:00",
+      "last_updated": "2026-12-28T19:06:53.492317+00:00",
       "isManual": true
     },
     {
@@ -6140,7 +6140,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:32:07.087940+00:00",
+      "last_updated": "2026-12-28T19:06:57.938729+00:00",
       "isManual": true
     },
     {
@@ -6164,7 +6164,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:32:11.350223+00:00",
+      "last_updated": "2026-12-28T19:07:02.304707+00:00",
       "isManual": true
     },
     {
@@ -6188,7 +6188,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:32:15.603459+00:00",
+      "last_updated": "2026-12-28T19:07:06.665335+00:00",
       "isManual": true
     },
     {
@@ -6212,7 +6212,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:32:19.900942+00:00",
+      "last_updated": "2026-12-28T19:07:11.037912+00:00",
       "isManual": true
     },
     {
@@ -6236,7 +6236,7 @@
       "condition": "new",
       "image_url": "images/30698.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:32:24.141806+00:00",
+      "last_updated": "2026-12-28T19:07:15.420134+00:00",
       "isManual": true
     },
     {
@@ -6260,7 +6260,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:32:28.962391+00:00",
+      "last_updated": "2026-12-28T19:07:22.344208+00:00",
       "isManual": true
     },
     {
@@ -6284,7 +6284,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:32:33.465860+00:00",
+      "last_updated": "2026-12-28T19:07:27.271202+00:00",
       "isManual": true
     },
     {
@@ -6308,7 +6308,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:32:37.750853+00:00",
+      "last_updated": "2026-12-28T19:07:31.647476+00:00",
       "isManual": true
     },
     {
@@ -6332,7 +6332,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:32:41.974931+00:00",
+      "last_updated": "2026-12-28T19:07:36.022666+00:00",
       "isManual": true
     },
     {
@@ -6356,7 +6356,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:32:46.234906+00:00",
+      "last_updated": "2026-12-28T19:07:40.417652+00:00",
       "isManual": true
     },
     {
@@ -6380,7 +6380,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:32:50.473525+00:00",
+      "last_updated": "2026-12-28T19:07:44.796939+00:00",
       "isManual": true
     },
     {
@@ -6404,7 +6404,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:32:54.893355+00:00",
+      "last_updated": "2026-12-28T19:07:49.250422+00:00",
       "isManual": true
     },
     {
@@ -6428,7 +6428,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:32:59.129558+00:00",
+      "last_updated": "2026-12-28T19:07:53.646354+00:00",
       "isManual": true
     },
     {
@@ -6452,7 +6452,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:33:03.528912+00:00",
+      "last_updated": "2026-12-28T19:07:58.100899+00:00",
       "isManual": true
     },
     {
@@ -6476,7 +6476,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:33:07.929158+00:00",
+      "last_updated": "2026-12-28T19:08:02.497371+00:00",
       "isManual": true
     },
     {
@@ -6500,7 +6500,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:33:12.199542+00:00",
+      "last_updated": "2026-12-28T19:08:06.902081+00:00",
       "isManual": true
     },
     {
@@ -6524,7 +6524,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:33:16.503667+00:00",
+      "last_updated": "2026-12-28T19:08:11.380142+00:00",
       "isManual": true
     },
     {
@@ -6548,7 +6548,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:33:20.817415+00:00",
+      "last_updated": "2026-12-28T19:08:16.073409+00:00",
       "isManual": true
     },
     {
@@ -6572,7 +6572,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:33:25.073804+00:00",
+      "last_updated": "2026-12-28T19:08:20.477585+00:00",
       "isManual": true
     },
     {
@@ -6596,7 +6596,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:33:29.327073+00:00",
+      "last_updated": "2026-12-28T19:08:24.847023+00:00",
       "isManual": true
     },
     {
@@ -6620,7 +6620,7 @@
       "condition": "new",
       "image_url": "images/30693.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:33:33.616030+00:00",
+      "last_updated": "2026-12-28T19:08:29.263062+00:00",
       "isManual": true
     },
     {
@@ -6644,7 +6644,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:33:38.337554+00:00",
+      "last_updated": "2026-12-28T19:08:34.260751+00:00",
       "isManual": true
     },
     {
@@ -6668,7 +6668,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:33:42.924340+00:00",
+      "last_updated": "2026-12-28T19:08:39.263676+00:00",
       "isManual": true
     },
     {
@@ -6692,7 +6692,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:33:47.160076+00:00",
+      "last_updated": "2026-12-28T19:08:43.702920+00:00",
       "isManual": true
     },
     {
@@ -6716,7 +6716,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:33:51.472718+00:00",
+      "last_updated": "2026-12-28T19:08:48.067254+00:00",
       "isManual": true
     },
     {
@@ -6740,7 +6740,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:33:55.846832+00:00",
+      "last_updated": "2026-12-28T19:08:52.452490+00:00",
       "isManual": true
     },
     {
@@ -6764,7 +6764,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:34:00.258727+00:00",
+      "last_updated": "2026-12-28T19:08:56.844876+00:00",
       "isManual": true
     },
     {
@@ -6788,7 +6788,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:34:04.547912+00:00",
+      "last_updated": "2026-12-28T19:09:01.217902+00:00",
       "isManual": true
     },
     {
@@ -6812,7 +6812,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:34:08.941240+00:00",
+      "last_updated": "2026-12-28T19:09:05.615763+00:00",
       "isManual": true
     },
     {
@@ -6836,7 +6836,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:34:13.214949+00:00",
+      "last_updated": "2026-12-28T19:09:09.997648+00:00",
       "isManual": true
     },
     {
@@ -6860,7 +6860,7 @@
       "condition": "new",
       "image_url": "images/30665.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:34:17.491288+00:00",
+      "last_updated": "2026-12-28T19:09:14.436961+00:00",
       "isManual": true
     },
     {
@@ -6884,7 +6884,7 @@
       "condition": "new",
       "image_url": "images/30723.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:34:22.200651+00:00",
+      "last_updated": "2026-12-28T19:09:24.098501+00:00",
       "isManual": true
     },
     {
@@ -6908,7 +6908,7 @@
       "condition": "new",
       "image_url": "images/30723.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:34:26.667719+00:00",
+      "last_updated": "2026-12-28T19:09:29.379975+00:00",
       "isManual": true
     },
     {
@@ -6932,7 +6932,7 @@
       "condition": "new",
       "image_url": "images/30659.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:34:31.432184+00:00",
+      "last_updated": "2026-12-28T19:09:36.797427+00:00",
       "isManual": true
     },
     {
@@ -6956,7 +6956,7 @@
       "condition": "new",
       "image_url": "images/30659.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:34:35.983703+00:00",
+      "last_updated": "2026-12-28T19:09:41.774819+00:00",
       "isManual": true
     },
     {
@@ -6980,7 +6980,7 @@
       "condition": "new",
       "image_url": "images/30659.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:34:40.307521+00:00",
+      "last_updated": "2026-12-28T19:09:46.353376+00:00",
       "isManual": true
     },
     {
@@ -7004,7 +7004,7 @@
       "condition": "new",
       "image_url": "images/30659.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:34:44.644272+00:00",
+      "last_updated": "2026-12-28T19:09:50.785732+00:00",
       "isManual": true
     },
     {
@@ -7028,7 +7028,7 @@
       "condition": "new",
       "image_url": "images/30733.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:34:49.282046+00:00",
+      "last_updated": "2026-12-28T19:10:07.442191+00:00",
       "isManual": true
     },
     {
@@ -7052,7 +7052,7 @@
       "condition": "new",
       "image_url": "images/30733.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:34:53.735313+00:00",
+      "last_updated": "2026-12-28T19:10:12.258413+00:00",
       "isManual": true
     },
     {
@@ -7076,7 +7076,7 @@
       "condition": "new",
       "image_url": "images/30699.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:34:58.417501+00:00",
+      "last_updated": "2026-12-28T19:10:20.578804+00:00",
       "isManual": true
     },
     {
@@ -7100,7 +7100,7 @@
       "condition": "new",
       "image_url": "images/30699.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:35:03.022216+00:00",
+      "last_updated": "2026-12-28T19:10:25.564440+00:00",
       "isManual": true
     },
     {
@@ -7124,7 +7124,7 @@
       "condition": "new",
       "image_url": "images/30699.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:35:07.340290+00:00",
+      "last_updated": "2026-12-28T19:10:30.022074+00:00",
       "isManual": true
     },
     {
@@ -7148,7 +7148,7 @@
       "condition": "new",
       "image_url": "images/30699.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:35:11.655306+00:00",
+      "last_updated": "2026-12-28T19:10:34.393436+00:00",
       "isManual": true
     },
     {
@@ -7172,7 +7172,7 @@
       "condition": "new",
       "image_url": "images/30699.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:35:16.087184+00:00",
+      "last_updated": "2026-12-28T19:10:38.802715+00:00",
       "isManual": true
     },
     {
@@ -7196,7 +7196,7 @@
       "condition": "new",
       "image_url": "images/30699.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:35:20.349229+00:00",
+      "last_updated": "2026-12-28T19:10:43.222469+00:00",
       "isManual": true
     },
     {
@@ -7220,7 +7220,7 @@
       "condition": "new",
       "image_url": "images/30699.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:35:24.683237+00:00",
+      "last_updated": "2026-12-28T19:10:47.701124+00:00",
       "isManual": true
     },
     {
@@ -7244,7 +7244,7 @@
       "condition": "new",
       "image_url": "images/30699.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:35:29.014788+00:00",
+      "last_updated": "2026-12-28T19:10:52.108252+00:00",
       "isManual": true
     },
     {
@@ -7268,7 +7268,7 @@
       "condition": "new",
       "image_url": "images/30700.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:35:33.940276+00:00",
+      "last_updated": "2026-12-28T19:11:14.931928+00:00",
       "isManual": true
     },
     {
@@ -7292,7 +7292,7 @@
       "condition": "new",
       "image_url": "images/30692.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:35:38.673941+00:00",
+      "last_updated": "2026-12-28T19:11:32.871393+00:00",
       "isManual": true
     },
     {
@@ -7316,7 +7316,7 @@
       "condition": "new",
       "image_url": "images/30692.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:35:43.226429+00:00",
+      "last_updated": "2026-12-28T19:11:37.922605+00:00",
       "isManual": true
     },
     {
@@ -7340,7 +7340,7 @@
       "condition": "new",
       "image_url": "images/30692.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:35:47.628275+00:00",
+      "last_updated": "2026-12-28T19:11:42.449399+00:00",
       "isManual": true
     },
     {
@@ -7364,7 +7364,7 @@
       "condition": "new",
       "image_url": "images/30675.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:35:52.307911+00:00",
+      "last_updated": "2026-12-28T19:12:29.324426+00:00",
       "isManual": true
     },
     {
@@ -7388,7 +7388,7 @@
       "condition": "new",
       "image_url": "images/30675.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:35:56.942548+00:00",
+      "last_updated": "2026-12-28T19:12:34.337333+00:00",
       "isManual": true
     },
     {
@@ -7412,7 +7412,7 @@
       "condition": "new",
       "image_url": "images/30675.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:36:01.310943+00:00",
+      "last_updated": "2026-12-28T19:12:38.784038+00:00",
       "isManual": true
     },
     {
@@ -7436,7 +7436,7 @@
       "condition": "used",
       "image_url": "images/71395.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:36:05.947533+00:00",
+      "last_updated": "2026-12-28T19:12:45.674659+00:00",
       "isManual": true
     },
     {
@@ -7460,7 +7460,7 @@
       "condition": "new",
       "image_url": "images/77248.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:36:10.681667+00:00",
+      "last_updated": "2026-12-28T19:12:56.624789+00:00",
       "isManual": true
     },
     {
@@ -7484,7 +7484,7 @@
       "condition": "new",
       "image_url": "images/75384.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:36:15.567910+00:00",
+      "last_updated": "2026-12-28T19:13:01.740541+00:00",
       "isManual": true
     },
     {
@@ -7508,7 +7508,7 @@
       "condition": "new",
       "image_url": "images/77057.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:36:20.296347+00:00",
+      "last_updated": "2026-12-28T19:13:13.076925+00:00",
       "isManual": true
     },
     {
@@ -7532,7 +7532,7 @@
       "condition": "new",
       "image_url": "images/77057.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:36:24.748711+00:00",
+      "last_updated": "2026-12-28T19:13:18.147968+00:00",
       "isManual": true
     },
     {
@@ -7556,7 +7556,7 @@
       "condition": "new",
       "image_url": "images/77057.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:36:29.049239+00:00",
+      "last_updated": "2026-12-28T19:13:22.650369+00:00",
       "isManual": true
     },
     {
@@ -7580,7 +7580,7 @@
       "condition": "new",
       "image_url": "images/77077.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:36:33.668751+00:00",
+      "last_updated": "2026-12-28T19:13:29.241952+00:00",
       "isManual": true
     },
     {
@@ -7604,7 +7604,7 @@
       "condition": "new",
       "image_url": "images/76785.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:36:38.576857+00:00",
+      "last_updated": "2026-12-28T19:13:38.648922+00:00",
       "isManual": true
     },
     {
@@ -7628,7 +7628,7 @@
       "condition": "new",
       "image_url": "images/76785.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:36:42.969863+00:00",
+      "last_updated": "2026-12-28T19:13:43.640343+00:00",
       "isManual": true
     },
     {
@@ -7652,7 +7652,7 @@
       "condition": "new",
       "image_url": "images/76785.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:36:47.175533+00:00",
+      "last_updated": "2026-12-28T19:13:48.334640+00:00",
       "isManual": true
     },
     {
@@ -7676,7 +7676,7 @@
       "condition": "new",
       "image_url": "images/77056.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:36:52.071835+00:00",
+      "last_updated": "2026-12-28T19:13:59.537774+00:00",
       "isManual": true
     },
     {
@@ -7700,7 +7700,7 @@
       "condition": "new",
       "image_url": "images/77056.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:36:56.592547+00:00",
+      "last_updated": "2026-12-28T19:14:04.471519+00:00",
       "isManual": true
     },
     {
@@ -7724,7 +7724,7 @@
       "condition": "new",
       "image_url": "images/77057.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:37:00.829259+00:00",
+      "last_updated": "2026-12-28T19:14:08.864266+00:00",
       "isManual": true
     },
     {
@@ -7748,7 +7748,7 @@
       "condition": "new",
       "image_url": "images/77057.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:37:05.075242+00:00",
+      "last_updated": "2026-12-28T19:14:13.321757+00:00",
       "isManual": true
     },
     {
@@ -7772,7 +7772,7 @@
       "condition": "new",
       "image_url": "images/75685.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:37:09.841940+00:00",
+      "last_updated": "2026-12-28T19:14:19.107102+00:00",
       "isManual": true
     },
     {
@@ -7796,7 +7796,7 @@
       "condition": "new",
       "image_url": "images/42169.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:37:14.705047+00:00",
+      "last_updated": "2026-12-28T19:14:27.192246+00:00",
       "isManual": true
     },
     {
@@ -7820,7 +7820,7 @@
       "condition": "new",
       "image_url": "images/42169.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:37:19.368729+00:00",
+      "last_updated": "2026-12-28T19:14:32.162345+00:00",
       "isManual": true
     },
     {
@@ -7844,7 +7844,7 @@
       "condition": "new",
       "image_url": "images/42169.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:37:23.681787+00:00",
+      "last_updated": "2026-12-28T19:14:36.567128+00:00",
       "isManual": true
     },
     {
@@ -7868,7 +7868,7 @@
       "condition": "new",
       "image_url": "images/72038.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:37:28.380138+00:00",
+      "last_updated": "2026-12-28T19:14:41.628177+00:00",
       "isManual": true
     },
     {
@@ -7892,7 +7892,7 @@
       "condition": "new",
       "image_url": "images/72038.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:37:32.977479+00:00",
+      "last_updated": "2026-12-28T19:14:46.683964+00:00",
       "isManual": true
     },
     {
@@ -7916,7 +7916,7 @@
       "condition": "new",
       "image_url": "images/76786.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:37:37.873161+00:00",
+      "last_updated": "2026-12-28T19:14:51.692486+00:00",
       "isManual": true
     },
     {
@@ -7940,7 +7940,7 @@
       "condition": "new",
       "image_url": "images/76786.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:37:42.307117+00:00",
+      "last_updated": "2026-12-28T19:14:56.614836+00:00",
       "isManual": true
     },
     {
@@ -7964,7 +7964,7 @@
       "condition": "new",
       "image_url": "images/76327.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:37:46.997712+00:00",
+      "last_updated": "2026-12-28T19:15:08.510587+00:00",
       "isManual": true
     },
     {
@@ -7988,7 +7988,7 @@
       "condition": "new",
       "image_url": "images/76327.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:37:51.417317+00:00",
+      "last_updated": "2026-12-28T19:15:13.713889+00:00",
       "isManual": true
     },
     {
@@ -8012,7 +8012,7 @@
       "condition": "new",
       "image_url": "images/75414.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:37:56.049060+00:00",
+      "last_updated": "2026-12-28T19:15:23.752698+00:00",
       "isManual": true
     },
     {
@@ -8036,7 +8036,7 @@
       "condition": "used",
       "image_url": "images/60117.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:38:00.706290+00:00",
+      "last_updated": "2026-12-28T19:15:36.778657+00:00",
       "isManual": true
     },
     {
@@ -8060,7 +8060,7 @@
       "condition": "used",
       "image_url": "images/70101.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:38:05.502046+00:00",
+      "last_updated": "2026-12-28T19:15:52.862338+00:00",
       "isManual": true
     },
     {
@@ -8084,7 +8084,7 @@
       "condition": "used",
       "image_url": "images/71202.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:38:10.244376+00:00",
+      "last_updated": "2026-12-28T19:15:57.835671+00:00",
       "isManual": true
     },
     {
@@ -8108,7 +8108,7 @@
       "condition": "used",
       "image_url": "images/71205.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:38:14.840154+00:00",
+      "last_updated": "2026-12-28T19:16:04.012853+00:00",
       "isManual": true
     },
     {
@@ -8132,7 +8132,7 @@
       "condition": "used",
       "image_url": "images/71206.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:38:19.537421+00:00",
+      "last_updated": "2026-12-28T19:16:17.962209+00:00",
       "isManual": true
     },
     {
@@ -8156,7 +8156,7 @@
       "condition": "used",
       "image_url": "images/71212.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:38:24.192506+00:00",
+      "last_updated": "2026-12-28T19:16:33.074950+00:00",
       "isManual": true
     },
     {
@@ -8180,7 +8180,7 @@
       "condition": "used",
       "image_url": "images/71221.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:38:28.940464+00:00",
+      "last_updated": "2026-12-28T19:16:38.119003+00:00",
       "isManual": true
     },
     {
@@ -8204,7 +8204,7 @@
       "condition": "used",
       "image_url": "images/71231.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:38:33.684581+00:00",
+      "last_updated": "2026-12-28T19:17:17.600149+00:00",
       "isManual": true
     },
     {
@@ -8228,7 +8228,7 @@
       "condition": "used",
       "image_url": "images/75036.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:38:38.425624+00:00",
+      "last_updated": "2026-12-28T19:18:04.066876+00:00",
       "isManual": true
     },
     {
@@ -8252,7 +8252,7 @@
       "condition": "used",
       "image_url": "images/75208.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:38:43.074772+00:00",
+      "last_updated": "2026-12-28T19:18:09.086251+00:00",
       "isManual": true
     },
     {
@@ -8276,15 +8276,15 @@
       "condition": "used",
       "image_url": "images/75321.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:38:45.754615+00:00",
+      "last_updated": "2026-12-28T19:18:11.981905+00:00",
       "isManual": true
     },
     {
       "id": "manual_1795993637898_manual",
       "set_id": "76141-1",
       "set_number": "76141",
-      "name": "Thanos Mech",
-      "theme": "Marvel Super Heroes",
+      "name": "Set 76141",
+      "theme": "",
       "cost": 0.0,
       "unit_cost": 0.0,
       "qty_owned": 1,
@@ -8300,7 +8300,7 @@
       "condition": "used",
       "image_url": "images/76141.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:38:50.474309+00:00",
+      "last_updated": "2026-12-28T19:19:00.127550+00:00",
       "isManual": true
     },
     {
@@ -8324,7 +8324,7 @@
       "condition": "used",
       "image_url": "images/76382.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:38:53.183949+00:00",
+      "last_updated": "2026-12-28T19:19:02.880127+00:00",
       "isManual": true
     },
     {
@@ -8348,7 +8348,7 @@
       "condition": "used",
       "image_url": "images/76908.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:38:57.782305+00:00",
+      "last_updated": "2026-12-28T19:19:09.324250+00:00",
       "isManual": true
     },
     {
@@ -8372,7 +8372,7 @@
       "condition": "used",
       "image_url": "images/30343.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:39:02.570359+00:00",
+      "last_updated": "2026-12-28T19:19:42.826479+00:00",
       "isManual": true
     },
     {
@@ -8396,7 +8396,7 @@
       "condition": "used",
       "image_url": "images/40468.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:39:07.229594+00:00",
+      "last_updated": "2026-12-28T19:19:55.375400+00:00",
       "isManual": true
     },
     {
@@ -8420,7 +8420,7 @@
       "condition": "used",
       "image_url": "images/41060.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:39:12.105276+00:00",
+      "last_updated": "2026-12-28T19:20:01.584290+00:00",
       "isManual": true
     },
     {
@@ -8444,7 +8444,7 @@
       "condition": "used",
       "image_url": "https://img.bricklink.com/ItemImage/SN/0/71069-1.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:39:15.580447+00:00",
+      "last_updated": "2026-12-28T19:20:05.679625+00:00",
       "isManual": true
     },
     {
@@ -8468,7 +8468,7 @@
       "condition": "used",
       "image_url": "images/42117.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:39:20.534227+00:00",
+      "last_updated": "2026-12-28T19:20:10.685792+00:00",
       "isManual": true
     },
     {
@@ -8492,7 +8492,7 @@
       "condition": "used",
       "image_url": "images/42132.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:39:25.243633+00:00",
+      "last_updated": "2026-12-28T19:20:32.361369+00:00",
       "isManual": true
     },
     {
@@ -8516,7 +8516,7 @@
       "condition": "used",
       "image_url": "images/43200.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:39:30.118988+00:00",
+      "last_updated": "2026-12-28T19:20:37.581808+00:00",
       "isManual": true
     },
     {
@@ -8540,7 +8540,7 @@
       "condition": "used",
       "image_url": "images/60283.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:39:35.259925+00:00",
+      "last_updated": "2026-12-28T19:20:42.675517+00:00",
       "isManual": true
     },
     {
@@ -8564,7 +8564,7 @@
       "condition": "used",
       "image_url": "images/60285.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:39:39.906284+00:00",
+      "last_updated": "2026-12-28T19:20:50.695183+00:00",
       "isManual": true
     },
     {
@@ -8588,7 +8588,7 @@
       "condition": "used",
       "image_url": "images/60312.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:39:44.518154+00:00",
+      "last_updated": "2026-12-28T19:21:01.999132+00:00",
       "isManual": true
     },
     {
@@ -8612,7 +8612,7 @@
       "condition": "used",
       "image_url": "images/6493.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:39:49.226431+00:00",
+      "last_updated": "2026-12-28T19:21:26.846501+00:00",
       "isManual": true
     },
     {
@@ -8636,7 +8636,7 @@
       "condition": "used",
       "image_url": "images/7931.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:39:53.752790+00:00",
+      "last_updated": "2026-12-28T19:21:47.926978+00:00",
       "isManual": true
     },
     {
@@ -8660,7 +8660,7 @@
       "condition": "used",
       "image_url": "images/10669.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:39:58.438205+00:00",
+      "last_updated": "2026-12-28T19:21:54.380909+00:00",
       "isManual": true
     },
     {
@@ -8684,7 +8684,7 @@
       "condition": "used",
       "image_url": "images/10675.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:40:03.227213+00:00",
+      "last_updated": "2026-12-28T19:22:28.494382+00:00",
       "isManual": true
     },
     {
@@ -8708,7 +8708,7 @@
       "condition": "used",
       "image_url": "images/10687.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:40:07.910664+00:00",
+      "last_updated": "2026-12-28T19:22:35.013506+00:00",
       "isManual": true
     },
     {
@@ -8732,7 +8732,7 @@
       "condition": "used",
       "image_url": "images/31066.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:40:12.553210+00:00",
+      "last_updated": "2026-12-28T19:22:39.912294+00:00",
       "isManual": true
     },
     {
@@ -8756,7 +8756,7 @@
       "condition": "used",
       "image_url": "images/60121.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:40:17.212259+00:00",
+      "last_updated": "2026-12-28T19:22:44.887712+00:00",
       "isManual": true
     },
     {
@@ -8780,7 +8780,7 @@
       "condition": "used",
       "image_url": "images/70007.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:40:21.902128+00:00",
+      "last_updated": "2026-12-28T19:22:54.989914+00:00",
       "isManual": true
     },
     {
@@ -8804,7 +8804,7 @@
       "condition": "used",
       "image_url": "images/75103.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:40:26.532411+00:00",
+      "last_updated": "2026-12-28T19:23:09.838391+00:00",
       "isManual": true
     },
     {
@@ -8828,7 +8828,7 @@
       "condition": "used",
       "image_url": "images/75235.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:40:31.294838+00:00",
+      "last_updated": "2026-12-28T19:23:14.852812+00:00",
       "isManual": true
     },
     {
@@ -8852,7 +8852,7 @@
       "condition": "used",
       "image_url": "images/76014.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:40:35.823673+00:00",
+      "last_updated": "2026-12-28T19:23:19.783517+00:00",
       "isManual": true
     },
     {
@@ -8876,7 +8876,7 @@
       "condition": "used",
       "image_url": "images/76100.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:40:40.495041+00:00",
+      "last_updated": "2026-12-28T19:23:29.635461+00:00",
       "isManual": true
     },
     {
@@ -8900,7 +8900,7 @@
       "condition": "used",
       "image_url": "images/76146.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:40:45.100766+00:00",
+      "last_updated": "2026-12-28T19:23:34.611896+00:00",
       "isManual": true
     },
     {
@@ -8924,7 +8924,7 @@
       "condition": "used",
       "image_url": "images/75336.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:40:49.760834+00:00",
+      "last_updated": "2026-12-28T19:23:39.494304+00:00",
       "isManual": true
     },
     {
@@ -8948,7 +8948,7 @@
       "condition": "used",
       "image_url": "images/6210.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:40:54.557445+00:00",
+      "last_updated": "2026-12-28T19:24:00.399068+00:00",
       "isManual": true
     },
     {
@@ -8972,7 +8972,7 @@
       "condition": "used",
       "image_url": "images/7630.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:40:59.234115+00:00",
+      "last_updated": "2026-12-28T19:24:30.624958+00:00",
       "isManual": true
     },
     {
@@ -8996,7 +8996,7 @@
       "condition": "used",
       "image_url": "images/41062.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:41:03.892232+00:00",
+      "last_updated": "2026-12-28T19:24:43.292207+00:00",
       "isManual": true
     },
     {
@@ -9020,7 +9020,7 @@
       "condition": "used",
       "image_url": "https://img.bricklink.com/ItemImage/SN/0/41776-1.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:41:07.386842+00:00",
+      "last_updated": "2026-12-28T19:24:48.855291+00:00",
       "isManual": true
     },
     {
@@ -9044,7 +9044,7 @@
       "condition": "used",
       "image_url": "images/42027.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:41:12.212987+00:00",
+      "last_updated": "2026-12-28T19:24:56.449946+00:00",
       "isManual": true
     },
     {
@@ -9068,7 +9068,7 @@
       "condition": "used",
       "image_url": "images/60027.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:41:16.947072+00:00",
+      "last_updated": "2026-12-28T19:25:01.301364+00:00",
       "isManual": true
     },
     {
@@ -9092,7 +9092,7 @@
       "condition": "used",
       "image_url": "images/60093.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:41:21.624233+00:00",
+      "last_updated": "2026-12-28T19:25:28.737849+00:00",
       "isManual": true
     },
     {
@@ -9116,7 +9116,7 @@
       "condition": "used",
       "image_url": "images/70114.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:41:26.245710+00:00",
+      "last_updated": "2026-12-28T19:25:33.611013+00:00",
       "isManual": true
     },
     {
@@ -9140,7 +9140,7 @@
       "condition": "used",
       "image_url": "images/70500.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:41:30.797646+00:00",
+      "last_updated": "2026-12-28T19:25:38.521474+00:00",
       "isManual": true
     },
     {
@@ -9164,7 +9164,7 @@
       "condition": "used",
       "image_url": "images/70801.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:41:35.623091+00:00",
+      "last_updated": "2026-12-28T19:25:43.499308+00:00",
       "isManual": true
     },
     {
@@ -9188,7 +9188,7 @@
       "condition": "used",
       "image_url": "images/71228.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:41:40.308021+00:00",
+      "last_updated": "2026-12-28T19:25:48.422883+00:00",
       "isManual": true
     },
     {
@@ -9212,7 +9212,7 @@
       "condition": "used",
       "image_url": "images/75877.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:41:44.898169+00:00",
+      "last_updated": "2026-12-28T19:25:53.526053+00:00",
       "isManual": true
     },
     {
@@ -9236,7 +9236,7 @@
       "condition": "used",
       "image_url": "images/75881.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:41:49.610820+00:00",
+      "last_updated": "2026-12-28T19:25:58.497879+00:00",
       "isManual": true
     },
     {
@@ -9260,7 +9260,7 @@
       "condition": "used",
       "image_url": "images/75888.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:41:54.238394+00:00",
+      "last_updated": "2026-12-28T19:26:03.572452+00:00",
       "isManual": true
     },
     {
@@ -9284,7 +9284,7 @@
       "condition": "used",
       "image_url": "images/41176.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:41:58.877869+00:00",
+      "last_updated": "2026-12-28T19:26:48.782089+00:00",
       "isManual": true
     },
     {
@@ -9308,7 +9308,7 @@
       "condition": "new",
       "image_url": "images/30726.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:42:03.695370+00:00",
+      "last_updated": "2026-12-28T19:27:00.434428+00:00",
       "isManual": true
     },
     {
@@ -9332,7 +9332,7 @@
       "condition": "new",
       "image_url": "images/30726.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:42:08.153753+00:00",
+      "last_updated": "2026-12-28T19:27:06.142816+00:00",
       "isManual": true
     },
     {
@@ -9356,7 +9356,31 @@
       "condition": "used",
       "image_url": "images/75280.png",
       "ad_copy": "",
-      "last_updated": "2026-12-28T16:42:12.813910+00:00",
+      "last_updated": "2026-12-28T19:27:11.285378+00:00",
+      "isManual": true
+    },
+    {
+      "id": "manual_1798471923583_manual",
+      "set_id": "75249-1",
+      "set_number": "75249",
+      "name": "Resistance Y-wing Starfighter",
+      "theme": "Star Wars",
+      "cost": 30.0,
+      "unit_cost": 30.0,
+      "qty_owned": 1,
+      "current_value": 57.25,
+      "profit": 27.25,
+      "roi": 90.84,
+      "signal": "Strong Sell",
+      "qty_sold_6m": 9,
+      "bl_min_price": 45.58,
+      "bl_max_price": 70.0,
+      "selling_on": "",
+      "notes": "",
+      "condition": "used",
+      "image_url": "images/75249.png",
+      "ad_copy": "",
+      "last_updated": "2026-12-28T19:27:16.214541+00:00",
       "isManual": true
     }
   ]
