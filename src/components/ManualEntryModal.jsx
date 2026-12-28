@@ -40,6 +40,7 @@ const newDraft = () => ({
   selected: {},
   verified: {},
   progressFor: "", // the set the counts and checks belong to, so the parts list resumes them instead of starting from full
+  prefs: {}, // the parts list's filter options (hide checked, only missing, spares, filter text), kept with the set
 });
 
 const hydrate = (d) => ({ ...newDraft(), ...d, form: { ...EMPTY_FORM, ...d.form }, usedForm: { ...EMPTY_USED, ...d.usedForm } });
@@ -464,6 +465,8 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onPartOut, onC
                       onInventory={setInventory}
                       verified={verified}
                       setVerified={setField(active.id, "verified")}
+                      prefs={active.prefs}
+                      setPrefs={setField(active.id, "prefs")}
                       resumeFor={progressFor}
                       mode="have"
                       loose={loose}

@@ -98,14 +98,23 @@ export function missingFromHave(items, have) {
 // A minifigure row can be expanded into its own parts. Those parts are added to the inventory handed to onInventory,
 // so the parent treats them like any other row. In "missing" mode a figure and its parts are alternatives: picking one
 // clears the other.
-export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected, setSelected, onInventory, mode = "missing", verified, setVerified, resumeFor, loose }) {
+export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected, setSelected, onInventory, mode = "missing", verified, setVerified, resumeFor, loose, prefs, setPrefs }) {
   const haveMode = mode === "have";
   const canVerify = haveMode && !!setVerified;
   const [state, setState] = useState({ loading: false, error: "", needsKey: false, inventory: null });
-  const [filter, setFilter] = useState("");
-  const [showSpares, setShowSpares] = useState(false);
-  const [hideVerified, setHideVerified] = useState(false);
-  const [onlyMissing, setOnlyMissing] = useState(false);
+  // The filter options live with the parent when it hands them in (so they come back with the set); otherwise they're kept here.
+  const [localPrefs, setLocalPrefs] = useState({});
+  const view = prefs ?? localPrefs;
+  const setView = setPrefs ?? setLocalPrefs;
+  const pref = (key) => (value) => setView((p) => ({ ...p, [key]: value }));
+  const filter = view.filter ?? "";
+  const setFilter = pref("filter");
+  const showSpares = !!view.showSpares;
+  const setShowSpares = pref("showSpares");
+  const hideVerified = !!view.hideVerified;
+  const setHideVerified = pref("hideVerified");
+  const onlyMissing = !!view.onlyMissing;
+  const setOnlyMissing = pref("onlyMissing");
   const [zoom, setZoom] = useState(null); // the row whose picture is enlarged
   const [reloadTick, setReloadTick] = useState(0);
   const [openFigs, setOpenFigs] = useState({}); // figure number → "loading" | "open" | error message

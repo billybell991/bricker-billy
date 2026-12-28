@@ -162,7 +162,12 @@ function StockPanel({ stock, update, prices, store, scope, showCollection }) {
   const [zoom, setZoom] = useState(null);
   const { ask, dialog } = useConfirm();
   const isPhone = useIsPhone();
-  const [hideChecked, setHideChecked] = useState(false);
+  const hideKey = `loose_hide_checked:${scope ? scope.name.toLowerCase() : ALL}`;
+  const [hideChecked, setHideCheckedState] = useState(() => localStorage.getItem(hideKey) === "1");
+  const setHideChecked = (on) => {
+    setHideCheckedState(on);
+    localStorage.setItem(hideKey, on ? "1" : "0");
+  };
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = useMemo(() => sorted.filter((l) => matchesQuery(l, words) && !(hideChecked && l.checked)), [sorted, query, hideChecked]); // eslint-disable-line react-hooks/exhaustive-deps
   const patch = (id, fields) => update((all) => all.map((l) => (l.id === id ? { ...l, ...fields } : l)));
@@ -645,6 +650,7 @@ export function LoosePartsModal({ stock, update, status, onClose, onAddFigureToW
 
         {tab === "stock" ? (
           <StockPanel
+            key={openView}
             stock={scoped}
             update={update}
             prices={prices}
