@@ -1,5 +1,28 @@
 [
   {
+    "id": "my7fq5ph0wnhg",
+    "set_id": "75280-1",
+    "name": "501st Legion Clone Troopers",
+    "theme": "",
+    "from_lot": "",
+    "instructions": true,
+    "box": false,
+    "notes": "",
+    "value": 0,
+    "parts": [
+      {
+        "id": "my7fq5phiurqh",
+        "type": "M",
+        "item_no": "sw1093",
+        "color_id": 0,
+        "qty": 1,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      }
+    ]
+  },
+  {
     "id": "mxmbi3r5p0410",
     "set_id": "sw0138",
     "name": "Darth Vader (Episode 3 without Cape)",
