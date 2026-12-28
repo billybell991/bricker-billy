@@ -24,9 +24,10 @@ const whereText = (where = []) => (where.length === 1 && !where[0].name ? "" : `
 
 // For a part you're short on: whether it's already in your BrickLink store (one shared lookup for the whole page)
 // and whether you hold it as a loose part.
-function ShortStock({ item, short, loose }) {
+function ShortStock({ item, short, loose, onTake }) {
   const store = useStoreInventory();
   const have = loose?.[looseKey(item)];
+  const takeQty = have ? Math.min(short, have.qty) : 0;
   return (
     <>
       <StoreCount item={item} store={store} className="block max-w-[170px] whitespace-normal leading-tight" />
@@ -40,6 +41,19 @@ function ShortStock({ item, short, loose }) {
           {whereText(have.where)}
           {have.note ? ` · ${have.note}` : ""}
         </span>
+      )}
+      {onTake && takeQty > 0 && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onTake(item, takeQty);
+          }}
+          className="mt-0.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-green-600/30 border border-green-500/50 text-green-200 hover:bg-green-600/50"
+          title="Takes them out of Loose Parts and counts them as in this set"
+        >
+          Use {takeQty} from loose parts
+        </button>
       )}
     </>
   );
@@ -98,7 +112,7 @@ export function missingFromHave(items, have) {
 // A minifigure row can be expanded into its own parts. Those parts are added to the inventory handed to onInventory,
 // so the parent treats them like any other row. In "missing" mode a figure and its parts are alternatives: picking one
 // clears the other.
-export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected, setSelected, onInventory, mode = "missing", verified, setVerified, resumeFor, loose, prefs, setPrefs }) {
+export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected, setSelected, onInventory, mode = "missing", verified, setVerified, resumeFor, loose, prefs, setPrefs, onTakeLoose, taken, onUndoTake }) {
   const haveMode = mode === "have";
   const canVerify = haveMode && !!setVerified;
   const [state, setState] = useState({ loading: false, error: "", needsKey: false, inventory: null });
@@ -435,7 +449,13 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
           )}
           {haveMode && !isTracked && selectable(item) && (selected[key] ?? item.qty) < item.qty && (
             <div>
-              <ShortStock item={item} short={item.qty - (selected[key] ?? item.qty)} loose={loose} />
+              <ShortStock item={item} short={item.qty - (selected[key] ?? item.qty)} loose={loose} onTake={onTakeLoose} />
+            </div>
+          )}
+          {haveMode && taken?.[key] && (
+            <div className="text-[11px] font-bold text-green-300 leading-tight">
+              Used {taken[key].reduce((n, l) => n + l.qty, 0)} from loose parts ·{" "}
+              <button type="button" onClick={(e) => { e.stopPropagation(); onUndoTake(item); }} className="underline hover:text-green-100">Undo</button>
             </div>
           )}
         </td>

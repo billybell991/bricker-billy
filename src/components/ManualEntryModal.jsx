@@ -3,7 +3,7 @@ import { X, Plus, Loader2 } from "lucide-react";
 import { DecimalField, IntField } from "./NumberFields.jsx";
 import { PartsPicker, missingFromHave, itemNote, inventoryRowKey } from "./PartsPicker.jsx";
 import { CompletionCheck } from "./CompletionCheck.jsx";
-import { looseCounts, partOutLots } from "../lib/looseParts.js";
+import { looseCounts, looseKey, partOutLots, addLots } from "../lib/looseParts.js";
 import { inputCls, labelCls } from "./usedPartsShared.jsx";
 import { createUsedSet, createPart, loadWantedItems, buildWantedIndex } from "../lib/usedParts.js";
 
@@ -41,6 +41,7 @@ const newDraft = () => ({
   verified: {},
   progressFor: "", // the set the counts and checks belong to, so the parts list resumes them instead of starting from full
   prefs: {}, // the parts list's filter options (hide checked, only missing, spares, filter text), kept with the set
+  taken: {}, // { rowKey: [lots] } pieces used from Loose Parts for this set, so Undo can put them back
 });
 
 const hydrate = (d) => ({ ...newDraft(), ...d, form: { ...EMPTY_FORM, ...d.form }, usedForm: { ...EMPTY_USED, ...d.usedForm } });
@@ -60,7 +61,7 @@ function loadDrafts() {
 
 const hasSet = (d) => !!d.form.set_number.trim();
 
-export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onPartOut, onConnectToken, hasGhToken, existingSets = [], looseStock = [] }) {
+export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onPartOut, onLooseUpdate, onConnectToken, hasGhToken, existingSets = [], looseStock = [] }) {
   const [initial] = useState(loadDrafts);
   const [drafts, setDrafts] = useState(() => (initial.drafts.length ? initial.drafts : [newDraft()]));
   const [activeId, setActiveId] = useState(() => (initial.drafts.find((d) => d.id === initial.activeId) || initial.drafts[0] || {}).id);
@@ -138,6 +139,36 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onPartOut, onC
   const missingItems = useMemo(() => missingFromHave(inventory?.items || [], selected), [inventory, selected]);
   const missingPieces = missingItems.reduce((n, m) => n + m.qty, 0);
   const loose = useMemo(() => looseCounts(looseStock), [looseStock]);
+
+  // Uses short pieces from Loose Parts without leaving this list: they come out of stock and count as in the set.
+  const setSelected = setField(active.id, "selected");
+  const setTaken = setField(active.id, "taken");
+  const takeFromLoose = (item, qty) => {
+    const key = inventoryRowKey(item);
+    let need = qty;
+    const took = [];
+    for (const lot of looseStock.filter((l) => looseKey(l) === looseKey(item)).sort((a, b) => b.qty - a.qty)) {
+      if (need <= 0) break;
+      const n = Math.min(need, lot.qty);
+      took.push({ ...lot, qty: n });
+      need -= n;
+    }
+    const got = qty - need;
+    if (!got) return;
+    const byId = new Map(took.map((l) => [l.id, l.qty]));
+    onLooseUpdate((all) => all.map((l) => (byId.has(l.id) ? { ...l, qty: l.qty - byId.get(l.id) } : l)).filter((l) => l.qty > 0));
+    setSelected((s) => ({ ...s, [key]: Math.min(item.qty, (s[key] ?? item.qty) + got) }));
+    setTaken((t) => ({ ...t, [key]: [...(t[key] || []), ...took] }));
+  };
+  const undoTake = (item) => {
+    const key = inventoryRowKey(item);
+    const lots = active.taken?.[key];
+    if (!lots) return;
+    const back = lots.reduce((n, l) => n + l.qty, 0);
+    onLooseUpdate((all) => addLots(all, lots));
+    setSelected((s) => ({ ...s, [key]: Math.max(0, (s[key] ?? item.qty) - back) }));
+    setTaken(({ [key]: _gone, ...rest }) => rest);
+  };
 
   // Checked rows with a count above zero are the parts to keep; nothing else from the set is saved.
   const partOutRows = useMemo(
@@ -467,6 +498,9 @@ export function ManualEntryModal({ onClose, onAdd, onAddUsedSets, onPartOut, onC
                       setVerified={setField(active.id, "verified")}
                       prefs={active.prefs}
                       setPrefs={setField(active.id, "prefs")}
+                      onTakeLoose={onLooseUpdate ? takeFromLoose : undefined}
+                      taken={active.taken}
+                      onUndoTake={undoTake}
                       resumeFor={progressFor}
                       mode="have"
                       loose={loose}

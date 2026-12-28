@@ -2207,6 +2207,7 @@ export default function App() {
           onAdd={handleAddManualBatch}
           onAddUsedSets={(added) => usedParts.update((all) => [...added, ...all])}
           onPartOut={(lots) => looseParts.update((all) => addLots(all, lots))}
+          onLooseUpdate={looseParts.update}
           onConnectToken={() => setShowTokenModal(true)}
           hasGhToken={Boolean(ghToken)}
           existingSets={sets}
