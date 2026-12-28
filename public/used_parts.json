@@ -1,5 +1,58 @@
 [
   {
+    "id": "my7fqyo4z2fhr",
+    "set_id": "75249-1",
+    "name": "Resistance Y-Wing Starfighter",
+    "theme": "",
+    "from_lot": "",
+    "instructions": false,
+    "box": false,
+    "notes": "",
+    "value": 0,
+    "parts": [
+      {
+        "id": "my7fqyo4fjowc",
+        "type": "P",
+        "item_no": "61976",
+        "color_id": 150,
+        "qty": 1,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      },
+      {
+        "id": "my7fqyo4klnwe",
+        "type": "P",
+        "item_no": "3062",
+        "color_id": 85,
+        "qty": 1,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      },
+      {
+        "id": "my7fqyo41f3ed",
+        "type": "P",
+        "item_no": "4589b",
+        "color_id": 5,
+        "qty": 1,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      },
+      {
+        "id": "my7fqyo4xy06p",
+        "type": "P",
+        "item_no": "sw1051",
+        "color_id": 1,
+        "qty": 1,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      }
+    ]
+  },
+  {
     "id": "my7fq5ph0wnhg",
     "set_id": "75280-1",
     "name": "501st Legion Clone Troopers",
