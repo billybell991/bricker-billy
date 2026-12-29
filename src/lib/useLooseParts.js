@@ -5,7 +5,7 @@ import { LOOSE_DIRTY_KEY, LOOSE_LOCAL_KEY, LOOSE_REMOVED_KEY, mergeLooseParts, s
 // instantly and survives being offline; the "dirty" flag marks edits the server hasn't got yet.
 
 const API = "/api/loose-parts";
-const SAVE_DELAY_MS = 1000;
+const SAVE_DELAY_MS = 5000; // each save costs Cloudflare KV writes (daily free limit is 1,000)
 
 const readJson = (key, fallback) => {
   try {
@@ -123,10 +123,17 @@ export function useLooseParts() {
   useEffect(() => {
     load();
     // Coming back to the tab (e.g. after adding parts on the phone) picks up the other device's changes.
-    const onVisible = () => document.visibilityState === "visible" && load();
+    // Leaving the tab saves any waiting edit right away instead of waiting out the delay.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") load();
+      else if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        save();
+      }
+    };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [load]);
+  }, [load, save]);
 
   return { stock: list, update, status };
 }

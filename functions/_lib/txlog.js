@@ -17,10 +17,13 @@ export async function recordTx(env, entry) {
   }
 }
 
-/** What changed between two lot lists, by lot id. */
+// The "checked" tick is a picking aid saved on every tick, so it doesn't count as a change worth logging.
+const lotText = ({ checked, ...rest }) => JSON.stringify(rest);
+
+/** What changed between two lot lists, by lot id (ignoring the checked tick). */
 export function diffLots(before, after) {
-  const prev = new Map((before ?? []).map((l) => [l.id, JSON.stringify(l)]));
-  const next = new Map((after ?? []).map((l) => [l.id, JSON.stringify(l)]));
+  const prev = new Map((before ?? []).map((l) => [l.id, lotText(l)]));
+  const next = new Map((after ?? []).map((l) => [l.id, lotText(l)]));
   let added = 0;
   let changed = 0;
   for (const [id, text] of next) {

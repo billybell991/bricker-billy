@@ -34,6 +34,9 @@ export const onRequestPut = async ({ request, env, data }) => {
     throw e;
   }
   // The before-image is the whole previous list: restoring it (as a new version) undoes this save.
-  await recordTx(env, { ...entry, outcome: "ok", version, summary: diffLots(current.list, list), before: current.list ?? null });
+  const summary = diffLots(current.list, list);
+  if (summary.added || summary.removed || summary.changed || current.list === null) {
+    await recordTx(env, { ...entry, outcome: "ok", version, summary, before: current.list ?? null });
+  }
   return json({ version });
 };
