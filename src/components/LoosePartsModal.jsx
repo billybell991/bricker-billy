@@ -180,9 +180,10 @@ function StockPanel({ stock, update, prices, store, scope, showCollection }) {
   // Space checks the outlined row (the first unchecked one) and the outline moves to the next; Backspace takes the last one back.
   // Typing in a remark or price box is left alone; the quantity box doesn't count as typing, so Space works from it.
   const currentId = shown.find((l) => !l.checked)?.id;
+  const currentNote = shown.find((l) => !l.checked)?.note || "";
   const rootRef = useRef(null);
   const keyRef = useRef({});
-  keyRef.current = { currentId, blocked: showAdd || !!zoom };
+  keyRef.current = { currentId, currentNote, blocked: showAdd || !!zoom };
   const historyRef = useRef([]);
   const scrollNextRef = useRef(false);
   useEffect(() => {
@@ -191,22 +192,24 @@ function StockPanel({ stock, update, prices, store, scope, showCollection }) {
     let swallowKeyUp = false;
     const onKey = (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || keyRef.current.blocked) return;
-      if (e.key !== " " && e.key !== "Backspace") return;
+      if (e.key !== " " && e.key !== "Backspace" && e.key !== "ArrowDown") return;
       const t = e.target;
       const scope = rootRef.current?.closest(".card");
       if (!(t === document.body || scope?.contains(t)) || t.closest?.("[role=alertdialog],[role=dialog],form")) return;
       if (isTextField(t) && !(e.key === " " && t.closest?.("[data-loose-counter]"))) return;
-      if (e.key === " ") {
+      if (e.key === " " || e.key === "ArrowDown") {
         e.preventDefault();
         const id = keyRef.current.currentId;
         if (!id) return;
-        historyRef.current.push(id);
-        update((all) => all.map((l) => (l.id === id ? { ...l, checked: true } : l)));
+        // Down arrow = goes in a bin: empty the private remark (the set reference) as well as checking
+        const clear = e.key === "ArrowDown";
+        historyRef.current.push({ id, note: clear ? keyRef.current.currentNote : undefined });
+        update((all) => all.map((l) => (l.id === id ? { ...l, checked: true, ...(clear ? { note: "" } : {}) } : l)));
       } else {
-        const id = historyRef.current.pop();
-        if (!id) return;
+        const prev = historyRef.current.pop();
+        if (!prev) return;
         e.preventDefault();
-        update((all) => all.map((l) => (l.id === id ? { ...l, checked: false } : l)));
+        update((all) => all.map((l) => (l.id === prev.id ? { ...l, checked: false, ...(prev.note !== undefined ? { note: prev.note } : {}) } : l)));
       }
       swallowKeyUp = e.key === " ";
       if (t !== document.body && !isTextField(t)) t.blur();

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { LocationTag } from "../components/LocationTag.jsx";
 import { colorName } from "./usedParts.js";
+import { locate } from "./locations.js";
 import { inventoryLotUrl } from "./blListing.js";
 
 let shared = null; // one request per page load, shared by every screen
@@ -68,13 +69,26 @@ export function useStoreInventory() {
   return { ...state, refresh: () => run(true) };
 }
 
+/** Bin tag from a lot of the same part in another color, for colors you don't stock yet (bins are by part, not color). */
+function otherColorRemark(items, { type, item_no }) {
+  if (type !== "P") return "";
+  const no = String(item_no).trim().toLowerCase();
+  for (const [key, entry] of Object.entries(items || {})) {
+    const [t, n] = key.split("|");
+    if (t !== "P" || n.toLowerCase() !== no || !entry.remarks) continue;
+    const zone = locate({ type: "PART", item_no, remarks: entry.remarks }).zone;
+    if (zone === "craft" || zone === "cabinets") return entry.remarks;
+  }
+  return "";
+}
+
 /** "In your store: 3 used, 1 new" / "Not in your store", for one row. */
 export function StoreCount({ item, store, className = "" }) {
   if (!item.item_no?.trim() || (item.type === "P" && !item.color_id)) return null;
   if (store.loading && !store.inventory) return <span className={`text-[11px] text-slate-500 ${className}`}>Checking your store…</span>;
   if (!store.inventory) return null;
   const have = store.inventory.items?.[stockKey(item)];
-  const where = <LocationTag item={{ ...item, remarks: have?.remarks, color_name: item.color_name || colorName(item.color_id) }} className="block" />;
+  const where = <LocationTag item={{ ...item, remarks: have ? have.remarks : otherColorRemark(store.inventory.items, item), color_name: item.color_name || colorName(item.color_id) }} className="block" />;
   if (!have) {
     const alt = moldSiblings(store.inventory.items, item);
     if (alt.length) {
