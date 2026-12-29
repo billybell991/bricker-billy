@@ -286,26 +286,28 @@ function StockPanel({ stock, update, prices, store, scope, showCollection }) {
   }
 
   return (
-    <div ref={rootRef} data-voice-scroll className="flex flex-col gap-3 min-h-0 flex-1 overflow-y-auto">
+    <div ref={rootRef} data-voice-scroll className="flex flex-col gap-2 min-h-0 flex-1 overflow-y-auto">
       {dialog}
       {zoom && <ZoomedLot lot={zoom} onClose={() => setZoom(null)} />}
-      <p className="text-xs text-slate-300 shrink-0">
-        {totals.lots} lot{totals.lots === 1 ? "" : "s"} · {totals.pieces} pieces · listing value <b className="text-green-300">{money(totals.value)}</b>
-        {totals.unpriced > 0 && <span className="text-amber-300"> · {totals.unpriced} not priced yet</span>}
-      </p>
-      <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-stretch gap-2 shrink-0">
-        <button onClick={() => setShowAdd(true)} className="col-span-3 sm:col-span-1 flex items-center justify-center gap-2 min-h-[52px] bg-green-600 hover:bg-green-500 text-white text-base font-bold px-4 rounded-xl" title="Review, then add these lots to your BrickLink store">
-          <Upload size={18} /> Add to BrickLink
-        </button>
-        <button onClick={store.refresh} disabled={store.loading} className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 min-h-[56px] bg-lego-card hover:bg-white/10 border border-white/10 text-slate-200 text-xs sm:text-sm font-bold px-2 sm:px-3 rounded-xl" title="Re-check how many of each part your BrickLink store has">
-          <RefreshCw size={18} className={store.loading ? "animate-spin" : ""} /> Recheck store
-        </button>
-        <button onClick={download} className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 min-h-[56px] bg-lego-card hover:bg-white/10 border border-white/10 text-slate-200 text-xs sm:text-sm font-bold px-2 sm:px-3 rounded-xl" title="Backup: a file for BrickLink's Inventory → Upload page">
-          <Download size={18} /> Download XML
-        </button>
-        <button onClick={clearAll} className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 min-h-[56px] bg-lego-card hover:bg-red-600/20 border border-red-500/40 text-red-300 hover:text-red-200 text-xs sm:text-sm font-bold px-2 sm:px-3 rounded-xl" title="Empty the list after uploading it to BrickLink">
-          <Trash2 size={18} /> Clear list
-        </button>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0">
+        <p className="text-xs text-slate-300 sm:flex-1 sm:min-w-0">
+          {totals.lots} lot{totals.lots === 1 ? "" : "s"} · {totals.pieces} pieces · listing value <b className="text-green-300">{money(totals.value)}</b>
+          {totals.unpriced > 0 && <span className="text-amber-300"> · {totals.unpriced} not priced yet</span>}
+        </p>
+        <div className="grid grid-cols-3 sm:flex items-stretch gap-2">
+          <button onClick={() => setShowAdd(true)} className="col-span-3 sm:col-span-1 flex items-center justify-center gap-2 min-h-[52px] sm:min-h-[40px] bg-green-600 hover:bg-green-500 text-white text-base sm:text-sm font-bold px-4 rounded-xl" title="Review, then add these lots to your BrickLink store">
+            <Upload size={18} /> Add to BrickLink
+          </button>
+          <button onClick={store.refresh} disabled={store.loading} className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 min-h-[56px] sm:min-h-[40px] bg-lego-card hover:bg-white/10 border border-white/10 text-slate-200 text-xs sm:text-sm font-bold px-2 sm:px-3 rounded-xl" title="Re-check how many of each part your BrickLink store has">
+            <RefreshCw size={18} className={store.loading ? "animate-spin" : ""} /> Recheck store
+          </button>
+          <button onClick={download} className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 min-h-[56px] sm:min-h-[40px] bg-lego-card hover:bg-white/10 border border-white/10 text-slate-200 text-xs sm:text-sm font-bold px-2 sm:px-3 rounded-xl" title="Backup: a file for BrickLink's Inventory → Upload page">
+            <Download size={18} /> Download XML
+          </button>
+          <button onClick={clearAll} className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 min-h-[56px] sm:min-h-[40px] bg-lego-card hover:bg-red-600/20 border border-red-500/40 text-red-300 hover:text-red-200 text-xs sm:text-sm font-bold px-2 sm:px-3 rounded-xl" title="Empty the list after uploading it to BrickLink">
+            <Trash2 size={18} /> Clear list
+          </button>
+        </div>
       </div>
       <div className="sticky top-0 z-10 bg-lego-card py-1 shrink-0"><div className="relative">
         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
@@ -316,7 +318,7 @@ function StockPanel({ stock, update, prices, store, scope, showCollection }) {
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search parts: number, name or color"
           aria-label="Search loose parts"
-          className={`${inputCls} w-full pl-9 pr-10 min-h-[48px] text-base`}
+          className={`${inputCls} w-full pl-9 pr-10 min-h-[44px] text-base`}
         />
         {query && (
           <button type="button" onClick={() => setQuery("")} className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-white" aria-label="Clear search">
@@ -581,11 +583,27 @@ export function LoosePartsModal({ stock, update, status, onClose, onAddFigureToW
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={rootRef} className="card w-full max-w-7xl h-[88vh] flex flex-col gap-4 p-4 sm:p-6">
-        <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <h2 className="text-xl font-black text-white">Loose Parts</h2>
-            <p className={`text-xs ${statusColor}`}>{status.msg || "Identify loose pieces from a photo, then list them in your BrickLink store."}</p>
+      <div ref={rootRef} className="card w-full max-w-7xl       h-[92vh] flex flex-col gap-2 sm:gap-3 p-3 sm:p-4">
+              <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+                <div className="min-w-0 flex-1 sm:flex-none sm:w-64">
+                  <h2 className="text-xl font-black text-white leading-tight">Loose Parts</h2>
+                  <p className={`text-xs truncate ${statusColor}`} title={status.msg || undefined}>{status.msg || "Identify loose pieces from a photo, then list them in your BrickLink store."}</p>
+                </div>
+                <div className="order-last sm:order-none w-full sm:w-auto sm:flex-1 grid grid-cols-2 gap-2">
+                  {[
+                    { id: "stock", label: `Stock (${stock.length})`, icon: <Boxes size={18} /> },
+                    { id: "identify", label: "Identify from photo", icon: <Camera size={18} /> },
+                  ].map((t) => (
+                    <button
+                      key={t.id}
+                      onClick={() => setTab(t.id)}
+                      className={`flex items-center justify-center gap-2 min-h-[44px] text-sm font-bold px-3 py-1.5 rounded-xl border-2 transition-colors ${
+                        tab === t.id ? "bg-lego-blue/80 border-lego-blue text-white" : "bg-lego-accent/30 border-white/10 text-slate-300 hover:text-white"
+                      }`}
+                    >
+                      {t.icon} {t.label}
+                    </button>
+                  ))}
           </div>
           <div className="flex items-center gap-1 shrink-0">
             {voice.supported && (
@@ -607,24 +625,12 @@ export function LoosePartsModal({ stock, update, status, onClose, onAddFigureToW
           </p>
         )}
 
-        <div className="grid grid-cols-2 gap-2">
-          {[
-            { id: "stock", label: `Stock (${stock.length})`, icon: <Boxes size={20} /> },
-            { id: "identify", label: "Identify from photo", icon: <Camera size={20} /> },
-          ].map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              className={`flex items-center justify-center gap-2 min-h-[56px] text-sm sm:text-base font-bold px-3 py-2 rounded-xl border-2 transition-colors ${
-                tab === t.id ? "bg-lego-blue/80 border-lego-blue text-white" : "bg-lego-accent/30 border-white/10 text-slate-300 hover:text-white"
-              }`}
-            >
-              {t.icon} {t.label}
-            </button>
-          ))}
-        </div>
-
         <CollectionBar
+          trailing={tab === "stock" && !showManual ? (
+            <button type="button" onClick={() => setShowManual(true)} className="flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl border-2 border-dashed border-white/20 text-slate-200 hover:text-white hover:border-white/40 text-sm font-bold">
+              <Plus size={16} /> Add a part or minifigure by number
+            </button>
+          ) : null}
           mode={tab}
           names={tab === "identify" && !names.length ? [""] : names}
           summary={summary}
@@ -637,7 +643,7 @@ export function LoosePartsModal({ stock, update, status, onClose, onAddFigureToW
         />
         {nameDialog}
         {yesNoDialog}
-        {tab === "stock" && (showManual ? (
+        {tab === "stock" && showManual && (
           <ManualAddLot
             names={names}
             collection={addTo}
@@ -645,11 +651,7 @@ export function LoosePartsModal({ stock, update, status, onClose, onAddFigureToW
             onAdd={(lot) => update((all) => addLots(all, [lot]))}
             onClose={() => setShowManual(false)}
           />
-        ) : (
-          <button type="button" onClick={() => setShowManual(true)} className="self-start flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl border-2 border-dashed border-white/20 text-slate-200 hover:text-white hover:border-white/40 text-sm font-bold">
-            <Plus size={16} /> Add a part or minifigure by number
-          </button>
-        ))}
+        )}
 
         {tab === "stock" ? (
           <StockPanel

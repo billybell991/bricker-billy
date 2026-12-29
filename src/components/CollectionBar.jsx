@@ -7,7 +7,7 @@ export const ALL = "__all__";
  * The collections as big tappable chips. On the Stock tab "All" is one of them; on the Identify tab it is the "Adding to" choice.
  * `names` are every collection (with or without lots); `summary` has the lot counts.
  */
-export function CollectionBar({ mode, names, summary, value, onChange, onNew, onRename, onDelete, totalLots }) {
+export function CollectionBar({ mode, names, summary, value, onChange, onNew, onRename, onDelete, totalLots, trailing }) {
   const count = (name) => summary.find((s) => s.name.toLowerCase() === name.toLowerCase())?.lots ?? 0;
   const chip = (active) =>
     `shrink-0 min-h-[44px] px-3.5 rounded-full border-2 text-sm font-bold transition-colors ${
@@ -41,6 +41,7 @@ export function CollectionBar({ mode, names, summary, value, onChange, onNew, on
             <Trash2 size={15} /> Delete
           </button>
         )}
+        {trailing && <div className="sm:ml-auto shrink-0">{trailing}</div>}
       </div>
       {mode === "identify" && value === "" && names.length > 1 && <p className="text-[11px] text-amber-300">{UNSORTED} has no name yet. Pick a collection or tap New.</p>}
     </div>
