@@ -427,7 +427,7 @@ export function PartsPicker({ setId, wantedIndex, tracked = NO_TRACKED, selected
               title="Click to enlarge"
               className="shrink-0 cursor-zoom-in rounded-lg hover:ring-2 hover:ring-lego-blue transition"
             >
-              <Thumb src={item.img || itemImageUrl(item)} className={child ? "w-7 h-7" : "w-9 h-9"} />
+              <Thumb src={item.img || itemImageUrl(item)} className={child ? "w-11 h-11" : "w-14 h-14"} />
             </button>
             <div className="min-w-0">
               <p className="text-xs text-white truncate max-w-[260px]">{item.name || item.item_no}</p>
