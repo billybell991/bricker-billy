@@ -399,7 +399,7 @@ function StockPanel({ stock, update, prices, store, scope, showCollection }) {
                     <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
                       {lot.type === "M" && <FigToggle open={openFigs.has(lot.id)} onClick={() => toggleFig(lot.id)} />}
                       <button type="button" onClick={() => setZoom(lot)} className="shrink-0 cursor-zoom-in rounded-lg hover:ring-2 hover:ring-lego-blue transition" title="Click to enlarge" aria-label={`Enlarge ${lot.item_no}`}>
-                        <Thumb src={itemImageUrl(lot)} className="w-9 h-9" />
+                        <Thumb src={itemImageUrl(lot)} className="w-14 h-14" />
                       </button>
                       <div className="min-w-0">
                         <p className="text-xs text-white truncate max-w-[260px]" title={lot.name}>{lot.name || lot.item_no}</p>
