@@ -165,7 +165,10 @@ Cloudflare Pages Functions in `functions/` guard it:
 - **Price and remark per row**: each identified row has a **Price each** field prefilled with the suggested price (type your own;
   clear it to go back to automatic) and an optional one-line **Remark for buyers**, sent as the BrickLink lot's *description*
   (the private *remarks* field stays for bin tags). A lot with a remark is created as its own lot instead of topping up an
-  existing one, since the remark describes that particular piece. Both can also be edited later on the Stock tab.
+  existing one, since the remark describes that particular piece. Both can also be edited later on the Stock tab. **Fill my remarks on
+  shown** (Stock tab) writes where each part is kept (craft box, labelled drawer, or *Minifigures* for a whole figure; see 6d) into
+  the empty private remarks of the lots shown. It never overwrites a remark, and skips lots that will top up a store lot (that lot
+  keeps its own remark) and parts found by number in the cabinets (no tag).
 - **Prices**: every row (while reviewing a photo and in Stock) gets its suggested price from `/api/bl-price`, which asks
   BrickLink for the 6-month average **sold** price per part/color/condition (CAD, North America), falling back to the
   current store-listing average when nothing sold. It uses the `BL_*` Pages secrets that `deploy.yml` copies from the
@@ -253,8 +256,11 @@ sets listed in `SMALL_TUB_SETS`) or else the black fabric bins, sealed sets to a
 shelf column by sheet theme (see `BOOKCASES` in locations.js), `30xxx` polybags to wheelie-shelf drawers 3-5 by set number (up to 30691, 30692-30726, 30727+). Untagged parts are looked up
 in `src/lib/drawers.js`: the nine big bins (3001-3004, 3020-3022, 3710, 3795; all colors mixed) and the labelled drawers of the
 top-left parts cabinet, using the drawer's color sticker where it has one (e.g. 3005 Blues, 4073 Metallic; a "Misc." drawer takes
-any color the part's other drawers don't). Anything else shows "find by part number" until its cabinet is mapped. Add the next
-cabinet as another table in that file. Nothing is written back to BrickLink.
+any color the part's other drawers don't). A minifig part with no tag and no drawer goes to the craft box for its kind, read from its
+BrickLink name (`CRAFT_BY_NAME` in locations.js: Head, Headgear, Hair, Visor/Beard, Armor/Wing/Backpack..., Weapon, Utensil/Footgear,
+Torso, Hips and Legs; torsos default to the newer "Torsos 2" box). Anything else shows "find by part number" until its cabinet is
+mapped. Add the next cabinet as another table in that file. Nothing is written back to BrickLink except the private remark a new Loose
+Parts lot is created with.
 
 `/api/admin/bl-lots` (admins) exports every store lot with its remarks as JSON; it was used to check the tags against these rules.
 

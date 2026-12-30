@@ -10,6 +10,7 @@ import { onRequestGet as getLoose, onRequestPut as putLoose } from "../../functi
 import { onRequestGet as getItem } from "../../functions/api/bl-item.js";
 import {
   addLots,
+  binTagsFor,
   buildStoreXml,
   collectionSummary,
   createLot,
@@ -603,6 +604,37 @@ describe("collections", () => {
   it("lists collections A to Z with Unsorted last", () => {
     const stock = [lot({ collection: "" }), lot({ item_no: "1", collection: "Zed" }), lot({ item_no: "2", collection: "alpha", qty: 4 }), lot({ item_no: "3", collection: "Alpha" })];
     expect(collectionSummary(stock)).toEqual([{ name: "alpha", lots: 2, pieces: 5 }, { name: "Zed", lots: 1, pieces: 1 }, { name: "", lots: 1, pieces: 1 }]);
+  });
+});
+
+describe("filling my remarks with where each part is kept", () => {
+  const lot = (fields) => createLot({ type: "P", color_id: 5, qty: 1, ...fields });
+  const head = lot({ item_no: "3626pb2489", color_id: 150, name: "Minifigure, Head Alien with SW Klatooinian Raider Pattern" });
+  const legs = lot({ item_no: "970c00pb1022", color_id: 155, name: "Hips and Legs with SW Dark Tan Worn Robe Pattern" });
+  const fig = createLot({ type: "M", item_no: "sw1057", name: "The Mandalorian" });
+  const brick = lot({ item_no: "3001", name: "Brick 2 x 4" });
+
+  it("tags minifig parts by name and a whole figure as Minifigures, and leaves parts found by number in the cabinets blank", () => {
+    expect([...binTagsFor([head, legs, fig, brick])]).toEqual([[head.id, "Heads"], [legs.id, "Legs"], [fig.id, "Minifigures"]]);
+  });
+
+  it("keeps a remark that is already there, and leaves a lot that tops up a store lot to that lot", () => {
+    const typed = lot({ item_no: "3626pb2489", color_id: 150, name: head.name, note: "Set#7050 (Alien Defender)" });
+    const store = { [looseKey(legs)]: { remarks: "Legs", lot: { U: 123 } } };
+    expect(binTagsFor([typed, legs], store).size).toBe(0);
+    expect(binTagsFor([{ ...legs, description: "Faded print" }], store).get(legs.id)).toBe("Legs");
+  });
+
+  it("takes the tag from the same part in another color, but never copies a set reference", () => {
+    const store = {
+      "P|88888|5": { remarks: "Special Pieces", lot: { U: 1 } },
+      "P|77777|5": { remarks: "Set#60316 (Police Station)", lot: { N: 2 } },
+    };
+    const otherColor = lot({ item_no: "88888", color_id: 11, name: "Tile 1 x 1" });
+    const setRef = lot({ item_no: "77777", name: "Slope" });
+    const tags = binTagsFor([otherColor, setRef], store);
+    expect(tags.get(otherColor.id)).toBe("Special Pieces");
+    expect(tags.has(setRef.id)).toBe(false);
   });
 });
 

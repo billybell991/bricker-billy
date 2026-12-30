@@ -3,7 +3,8 @@ import { X, Download, RefreshCw, Trash2, Camera, Boxes, Upload, Search, Mic, Mic
 import { colorName, itemImageUrl, itemCatalogUrl } from "../lib/usedParts.js";
 import { compareInventory } from "../lib/blOrder.js";
 import { useVoicePaging } from "../lib/useVoicePaging.js";
-import { CONDITION_LABEL, addLots, buildStoreXml, cleanCollection, collectionLabel, collectionSummary, lotPrice, moveLots, priceKey, stockTotals } from "../lib/looseParts.js";
+import { CONDITION_LABEL, addLots, binTagsFor, buildStoreXml, cleanCollection, collectionLabel, collectionSummary, lotPrice, moveLots, priceKey, stockTotals } from "../lib/looseParts.js";
+import { isBinTag } from "../lib/locations.js";
 import { LIST_PRICE_PCT } from "../lib/pricing.js";
 import { fetchLivePrice } from "../lib/blPrice.js";
 import { StoreCount, useStoreInventory } from "../lib/storeInventory.jsx";
@@ -201,8 +202,8 @@ function StockPanel({ stock, update, prices, store, scope, showCollection }) {
         e.preventDefault();
         const id = keyRef.current.currentId;
         if (!id) return;
-        // Down arrow = goes in a bin: empty the private remark (the set reference) as well as checking
-        const clear = e.key === "ArrowDown";
+        // Down arrow = goes in a bin: empty the private remark (the set reference) as well as checking. A bin tag stays: it is where the part goes.
+        const clear = e.key === "ArrowDown" && !isBinTag(keyRef.current.currentNote);
         historyRef.current.push({ id, note: clear ? keyRef.current.currentNote : undefined });
         update((all) => all.map((l) => (l.id === id ? { ...l, checked: true, ...(clear ? { note: "" } : {}) } : l)));
       } else {
@@ -265,6 +266,19 @@ function StockPanel({ stock, update, prices, store, scope, showCollection }) {
       { title: "Clear my remarks?", message: `This empties “My remark (private)” on ${ids.size} lot${ids.size === 1 ? "" : "s"} shown. Buyer remarks are not touched.`, yesLabel: "Yes, clear them", noLabel: "No, keep them" },
       () => update((all) => all.map((l) => (ids.has(l.id) ? { ...l, note: "" } : l)))
     );
+  };
+
+  // Writes where each part is kept (craft box, labelled drawer, "Minifigures") into the empty remarks of the lots shown.
+  const fillShownRemarks = () => {
+    const tags = binTagsFor(shown, store.inventory?.items);
+    if (!tags.size) {
+      setMessage("Nothing to fill: the lots shown already have a remark, will top up a lot in your store, or are found by part number in the cabinets.");
+      return;
+    }
+    update((all) => all.map((l) => (tags.has(l.id) ? { ...l, note: tags.get(l.id) } : l)));
+    const counts = new Map();
+    for (const tag of tags.values()) counts.set(tag, (counts.get(tag) || 0) + 1);
+    setMessage(`Filled “My remark (private)” on ${tags.size} lot${tags.size === 1 ? "" : "s"}: ${[...counts].map(([tag, n]) => `${tag} ${n}`).join(", ")}. Lots that top up a store lot or live in the cabinets were left blank.`);
   };
 
   const removeLot = (lot) =>
@@ -335,6 +349,7 @@ function StockPanel({ stock, update, prices, store, scope, showCollection }) {
         <button type="button" onClick={() => setChecked(shown.map((l) => l.id), true)} className="text-slate-300 hover:text-white underline">Check all shown</button>
         <button type="button" onClick={() => setChecked(shown.map((l) => l.id), false)} className="text-slate-300 hover:text-white underline">Uncheck all shown</button>
         <button type="button" onClick={clearShownRemarks} disabled={!shown.some((l) => l.note)} className="text-slate-300 hover:text-white underline disabled:opacity-40 disabled:no-underline" title="Empty “My remark” on every lot shown (use the search or Hide checked to pick which)">Clear my remarks on shown</button>
+        <button type="button" onClick={fillShownRemarks} disabled={!store.inventory} className="text-slate-300 hover:text-white underline disabled:opacity-40 disabled:no-underline" title="Fill each empty “My remark” on the lots shown with where the part is kept: its craft box or labelled drawer, or Minifigures. Remarks you already typed are kept.">Fill my remarks on shown</button>
         {!isPhone && <span className="basis-full text-[11px] text-slate-500">Press Space to check the outlined row and move to the next. Backspace undoes the last one.</span>}
       </div>
       {words.length > 0 && (

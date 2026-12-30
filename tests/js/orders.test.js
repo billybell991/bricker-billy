@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { openOrders, slimOrder, summarizeInventory } from "../../functions/_lib/bricklink.js";
 import { drawersForPart } from "../../src/lib/drawers.js";
 import { onRequestGet as ordersApi } from "../../functions/api/orders.js";
-import { cleanRemark, locate } from "../../src/lib/locations.js";
+import { binTag, cleanRemark, isBinTag, locate } from "../../src/lib/locations.js";
 import { buildPicklist, pruneDone, storeKeyFor } from "../../src/lib/orders.js";
 
 const memoryKv = () => {
@@ -87,6 +87,32 @@ describe("where an item is kept", () => {
     expect(at("11477", "Black")).toBe("Parts cabinet (bottom right) · 11477 Curved 2x1");
     expect(locate(part({ item_no: "3004pr0001" })).source).toBe("unmapped");
     expect(locate(part({ item_no: "3005", remarks: "Weapons" })).zone).toBe("craft");
+  });
+
+  it("places untagged minifig parts by their BrickLink name; a remark or the cabinet photos win over the name", () => {
+    const at = (name, o = {}) => locate(part({ name, ...o }));
+    expect(at("Minifigure, Head Alien with SW Klatooinian Raider Pattern")).toMatchObject({ zone: "craft", spot: "Heads", source: "rule" });
+    expect(at("Minifigure, Headgear Hat, Wide Brim").spot).toBe("Headgear");
+    expect(at("Torso SW Robe, Dark Tan Undershirt").spot).toBe("Torsos 2");
+    expect(at("Hips and Legs with SW Dark Tan Worn Robe Pattern").spot).toBe("Legs");
+    expect(at("Minifigure Armor Neck").spot).toBe("Back Gear");
+    expect(at("Minifigure, Weapon Blaster").spot).toBe("Weapons");
+    expect(at("Minifigure, Head Alien", { remarks: "Special Pieces" })).toMatchObject({ spot: "Special Pieces", source: "remark" });
+    expect(at("Minifigure, Weapon Lightsaber Hilt", { item_no: "64567" })).toMatchObject({ zone: "cabinets", source: "rule" });
+    expect(at("Plate 2 x 2")).toMatchObject({ source: "unmapped" });
+    expect(locate(part({ item_no: "3626pb2489" }))).toMatchObject({ source: "unmapped" });
+  });
+
+  it("knows which remarks are bin tags and what to write in a new lot's remark", () => {
+    for (const tag of ["Torsos 2", "Head Gear", "Misc. Connectors", "Minifigures"]) expect(isBinTag(tag)).toBe(true);
+    for (const text of ["", "Set#60316 (Police Station)", "Spare parts", "Faded print"]) expect(isBinTag(text)).toBe(false);
+    expect(binTag(part({ name: "Minifigure, Head Alien" }))).toBe("Heads");
+    expect(binTag(part({ remarks: "Head Gear" }))).toBe("Headgear");
+    expect(binTag(part({ remarks: "Misc. Connectors" }))).toBe("Misc. Connectors");
+    expect(binTag(part({ item_no: "3001", name: "Brick 2 x 4" }))).toBe("");
+    expect(binTag(part({ remarks: "Set#60316 (Police Station)" }))).toBe("");
+    expect(binTag({ type: "MINIFIG", item_no: "sw1057" })).toBe("Minifigures");
+    expect(binTag({ type: "MINIFIG", item_no: "coldis2-13" })).toBe("");
   });
 
   it("places minifigs by prefix and sets by condition, theme and number", () => {

@@ -8,6 +8,7 @@
 
 import { newId } from "./usedParts.js";
 import { listPrice } from "./pricing.js";
+import { binTag, siblingColorRemark } from "./locations.js";
 
 export const LOOSE_LOCAL_KEY = "loose_parts";
 export const LOOSE_DIRTY_KEY = "loose_parts_dirty";
@@ -62,6 +63,25 @@ export function createLot(fields = {}) {
 
 /** BrickLink caps a lot's internal remark at 50 characters. */
 export const BL_REMARK_MAX = 50;
+
+/**
+ * Where the lots with an empty private remark are kept, as Map(lot id → bin tag): the craft box or labelled drawer from the
+ * store lot, the same part in another color, or the part's name; "Minifigures" for a whole figure. Parts found by number in the
+ * cabinets get none. A lot that will top up a store lot gets none either: that lot keeps its own remark.
+ * storeItems: the store summary ({ "<stockKey>": { remarks, lot: { N, U } } }).
+ */
+export function binTagsFor(stock, storeItems = {}) {
+  const tags = new Map();
+  for (const lot of stock) {
+    if (lot.note) continue;
+    const have = storeItems[looseKey(lot)];
+    if (have?.lot?.[lot.condition] && !lot.description) continue;
+    const remarks = have?.remarks || siblingColorRemark(storeItems, lot);
+    const tag = binTag({ type: lot.type === "M" ? "MINIFIG" : "PART", item_no: lot.item_no, color_id: lot.color_id, name: lot.name, remarks });
+    if (tag) tags.set(lot.id, tag);
+  }
+  return tags;
+}
 
 /**
  * Lots for a set being parted out: one per checked part with a count above zero, all in one collection named after the set.
