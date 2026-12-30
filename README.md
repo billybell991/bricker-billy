@@ -165,10 +165,13 @@ Cloudflare Pages Functions in `functions/` guard it:
 - **Price and remark per row**: each identified row has a **Price each** field prefilled with the suggested price (type your own;
   clear it to go back to automatic) and an optional one-line **Remark for buyers**, sent as the BrickLink lot's *description*
   (the private *remarks* field stays for bin tags). A lot with a remark is created as its own lot instead of topping up an
-  existing one, since the remark describes that particular piece. Both can also be edited later on the Stock tab. **Fill my remarks on
-  shown** (Stock tab) writes where each part is kept (craft box, labelled drawer, or *Minifigures* for a whole figure; see 6d) into
-  the empty private remarks of the lots shown. It never overwrites a remark, and skips lots that will top up a store lot (that lot
-  keeps its own remark) and parts found by number in the cabinets (no tag).
+  existing one, since the remark describes that particular piece. Both can also be edited later on the Stock tab. Every lot gets its
+  private remark filled in by itself the first time it shows up with the store check loaded (new lots, and the existing ones the
+  first time a device sees them): where the part is kept (craft box, labelled drawer, or *Minifigures* for a whole figure; see 6d).
+  A remark you empty afterwards stays empty (`loose_remarks_offered` in the browser remembers which lots were offered). **Fill my
+  remarks on shown** (Stock tab) does the same for the lots shown on request, into the empty private remarks only. Neither
+  overwrites a remark, and both skip lots that will top up a store lot (that lot keeps its own remark) and parts found by number
+  in the cabinets (no tag).
 - **Prices**: every row (while reviewing a photo and in Stock) gets its suggested price from `/api/bl-price`, which asks
   BrickLink for the 6-month average **sold** price per part/color/condition (CAD, North America), falling back to the
   current store-listing average when nothing sold. It uses the `BL_*` Pages secrets that `deploy.yml` copies from the

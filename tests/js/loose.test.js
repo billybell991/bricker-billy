@@ -19,6 +19,7 @@ import {
   lotPrice,
   mergeLooseParts,
   moveLots,
+  offerRemarks,
   partOutLots,
   priceKey,
   sanitizeLooseParts,
@@ -635,6 +636,16 @@ describe("filling my remarks with where each part is kept", () => {
     const tags = binTagsFor([otherColor, setRef], store);
     expect(tags.get(otherColor.id)).toBe("Special Pieces");
     expect(tags.has(setRef.id)).toBe(false);
+  });
+
+  it("offers each lot its remark once, so one you empty afterwards stays empty", () => {
+    const first = offerRemarks([legs], new Set(), {});
+    expect([...first.tags]).toEqual([[legs.id, "Legs"]]);
+    const later = [{ ...legs, note: "" }, head];
+    const second = offerRemarks(later, first.offered, {});
+    expect([...second.tags]).toEqual([[head.id, "Heads"]]);
+    expect(offerRemarks(later, second.offered, {})).toBeNull();
+    expect([...offerRemarks([head, fig], second.offered, {}).offered]).toEqual([head.id, fig.id]);
   });
 });
 

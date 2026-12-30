@@ -13,6 +13,7 @@ import { binTag, siblingColorRemark } from "./locations.js";
 export const LOOSE_LOCAL_KEY = "loose_parts";
 export const LOOSE_DIRTY_KEY = "loose_parts_dirty";
 export const LOOSE_REMOVED_KEY = "loose_parts_removed";
+export const LOOSE_OFFERED_KEY = "loose_remarks_offered";
 
 export const CONDITION_LABEL = { N: "New", U: "Used" };
 
@@ -81,6 +82,17 @@ export function binTagsFor(stock, storeItems = {}) {
     if (tag) tags.set(lot.id, tag);
   }
   return tags;
+}
+
+/**
+ * Every lot is offered its "where it is kept" remark once, the first time it is seen with the store check loaded. `offered` is
+ * the set of lot ids already seen, so a remark you empty afterwards stays empty. Returns null when no lot is new, else
+ * { tags (see binTagsFor, for the new lots only), offered (the ids to remember: those still in stock) }.
+ */
+export function offerRemarks(stock, offered, storeItems) {
+  const fresh = stock.filter((l) => !offered.has(l.id));
+  if (!fresh.length) return null;
+  return { tags: binTagsFor(fresh, storeItems), offered: new Set(stock.map((l) => l.id)) };
 }
 
 /**

@@ -3,7 +3,7 @@ import { X, Download, RefreshCw, Trash2, Camera, Boxes, Upload, Search, Mic, Mic
 import { colorName, itemImageUrl, itemCatalogUrl } from "../lib/usedParts.js";
 import { compareInventory } from "../lib/blOrder.js";
 import { useVoicePaging } from "../lib/useVoicePaging.js";
-import { CONDITION_LABEL, addLots, binTagsFor, buildStoreXml, cleanCollection, collectionLabel, collectionSummary, lotPrice, moveLots, priceKey, stockTotals } from "../lib/looseParts.js";
+import { CONDITION_LABEL, LOOSE_OFFERED_KEY, addLots, binTagsFor, buildStoreXml, cleanCollection, collectionLabel, collectionSummary, lotPrice, moveLots, offerRemarks, priceKey, stockTotals } from "../lib/looseParts.js";
 import { isBinTag } from "../lib/locations.js";
 import { LIST_PRICE_PCT } from "../lib/pricing.js";
 import { fetchLivePrice } from "../lib/blPrice.js";
@@ -349,7 +349,7 @@ function StockPanel({ stock, update, prices, store, scope, showCollection }) {
         <button type="button" onClick={() => setChecked(shown.map((l) => l.id), true)} className="text-slate-300 hover:text-white underline">Check all shown</button>
         <button type="button" onClick={() => setChecked(shown.map((l) => l.id), false)} className="text-slate-300 hover:text-white underline">Uncheck all shown</button>
         <button type="button" onClick={clearShownRemarks} disabled={!shown.some((l) => l.note)} className="text-slate-300 hover:text-white underline disabled:opacity-40 disabled:no-underline" title="Empty “My remark” on every lot shown (use the search or Hide checked to pick which)">Clear my remarks on shown</button>
-        <button type="button" onClick={fillShownRemarks} disabled={!store.inventory} className="text-slate-300 hover:text-white underline disabled:opacity-40 disabled:no-underline" title="Fill each empty “My remark” on the lots shown with where the part is kept: its craft box or labelled drawer, or Minifigures. Remarks you already typed are kept.">Fill my remarks on shown</button>
+        <button type="button" onClick={fillShownRemarks} disabled={!store.inventory} className="text-slate-300 hover:text-white underline disabled:opacity-40 disabled:no-underline" title="Fill each empty “My remark” on the lots shown with where the part is kept: its craft box or labelled drawer, or Minifigures. New lots get this by themselves; use it to redo ones you emptied. Remarks you already typed are kept.">Fill my remarks on shown</button>
         {!isPhone && <span className="basis-full text-[11px] text-slate-500">Press Space to check the outlined row and move to the next. Backspace undoes the last one.</span>}
       </div>
       {words.length > 0 && (
@@ -500,6 +500,26 @@ function StockPanel({ stock, update, prices, store, scope, showCollection }) {
 export function LoosePartsModal({ stock, update, status, onClose, onAddFigureToWanted, onAddFigureToInventory }) {
   const [tab, setTab] = useState(stock.length ? "stock" : "identify");
   const store = useStoreInventory();
+
+  // Each lot gets its "where it is kept" remark written once, the first time it shows up with the store check loaded (new lots,
+  // and the existing ones the first time this device sees them). A remark you empty later stays empty; "Fill my remarks" refills it.
+  const offeredRef = useRef(null);
+  useEffect(() => {
+    const items = store.inventory?.items;
+    if (!items) return;
+    if (!offeredRef.current) {
+      try {
+        offeredRef.current = new Set(JSON.parse(localStorage.getItem(LOOSE_OFFERED_KEY)) || []);
+      } catch {
+        offeredRef.current = new Set();
+      }
+    }
+    const offer = offerRemarks(stock, offeredRef.current, items);
+    if (!offer) return;
+    offeredRef.current = offer.offered;
+    localStorage.setItem(LOOSE_OFFERED_KEY, JSON.stringify([...offer.offered]));
+    if (offer.tags.size) update((all) => all.map((l) => (offer.tags.has(l.id) && !l.note ? { ...l, note: offer.tags.get(l.id) } : l)));
+  }, [stock, store.inventory, update]);
   const { askName, nameDialog } = usePrompt();
   const { ask: askYesNo, dialog: yesNoDialog } = useConfirm();
   const [showManual, setShowManual] = useState(false);
