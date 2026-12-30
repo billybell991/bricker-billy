@@ -249,7 +249,7 @@ cached two minutes; the buyer's email and address are never sent to the browser)
 - **Orders**: one card per order with its items, each with its location.
 
 Locations come from `src/lib/locations.js`, which is the one place the rules live. The BrickLink lot **remark** (your bin tag) always
-wins: a craft-box name (Weapons, Headgear, Torsos 2...) or cabinet drawer (Animals, Misc. Slopes...) names the spot, and
+wins: a craft-box name (Weapons, Headgear, Torsos...) or cabinet drawer (Animals, Misc. Slopes...) names the spot, and
 `Set#NNNN (...)`, `NNNN - ...` or `From Set NNNN ...` means a bag in the lower desk drawers. With no tag, the item's type decides:
 minifigs go to the upper desk drawers (collectible ones to drawer 1 of the white wheelie shelf), used sets to the small-sets tub (the
 sets listed in `SMALL_TUB_SETS`) or else the black fabric bins, sealed sets to a
@@ -258,7 +258,7 @@ in `src/lib/drawers.js`: the nine big bins (3001-3004, 3020-3022, 3710, 3795; al
 top-left parts cabinet, using the drawer's color sticker where it has one (e.g. 3005 Blues, 4073 Metallic; a "Misc." drawer takes
 any color the part's other drawers don't). A minifig part with no tag and no drawer goes to the craft box for its kind, read from its
 BrickLink name (`CRAFT_BY_NAME` in locations.js: Head, Headgear, Hair, Visor/Beard, Armor/Wing/Backpack..., Weapon, Utensil/Footgear,
-Torso, Hips and Legs; torsos default to the newer "Torsos 2" box). Anything else shows "find by part number" until its cabinet is
+Torso, Hips and Legs; there is one Torsos bin, so an old "Torsos 2" remark shows as Torsos too). Anything else shows "find by part number" until its cabinet is
 mapped. Add the next cabinet as another table in that file. Nothing is written back to BrickLink except the private remark a new Loose
 Parts lot is created with.
 

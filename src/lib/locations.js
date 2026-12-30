@@ -50,7 +50,7 @@ const CRAFT_BOXES = {
   heads: "Heads",
   legs: "Legs",
   torsos: "Torsos",
-  "torsos 2": "Torsos 2",
+  "torsos 2": "Torsos",
   "face gear": "Face Gear",
   "back gear": "Back Gear",
   hair: "Hair",
@@ -70,7 +70,7 @@ const CABINET_DRAWERS = {
 };
 
 // Minifig parts with no tag go in the craft box for their kind. BrickLink names them by kind, and the tags already in the store
-// follow the same split for nearly every lot (torsos are in two boxes, so the newer one is used).
+// follow the same split for nearly every lot.
 const CRAFT_BY_NAME = [
   [/^Minifigure,? Head\b/i, "Heads"],
   [/^Minifigure,? Headgear\b/i, "Headgear"],
@@ -79,7 +79,7 @@ const CRAFT_BY_NAME = [
   [/^Minifigure,? (?:Armor|Wing|Epaulettes|Backpack|Air Tanks|Utility Belt|Vest)\b/i, "Back Gear"],
   [/^Minifigure,? Weapon\b/i, "Weapons"],
   [/^Minifigure,? (?:Utensil|Footgear)\b/i, "Accessories"],
-  [/^Torso\b/i, "Torsos 2"],
+  [/^Torso\b/i, "Torsos"],
   [/^(?:Hips|Legs)\b/i, "Legs"],
 ];
 const craftBoxByName = (name) => {

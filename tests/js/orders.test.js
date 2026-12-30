@@ -21,7 +21,7 @@ describe("where an item is kept", () => {
 
   it("lets the remark win: craft boxes (variants folded), cabinet drawers and set-parts bags", () => {
     expect(locate(part({ remarks: "Head Gear" }))).toMatchObject({ zone: "craft", spot: "Headgear", source: "remark" });
-    expect(locate(part({ remarks: "Torsos 2" }))).toMatchObject({ zone: "craft", spot: "Torsos 2" });
+    expect(locate(part({ remarks: "Torsos 2" }))).toMatchObject({ zone: "craft", spot: "Torsos" });
     expect(locate(part({ remarks: "Misc. Slopes" }))).toMatchObject({ zone: "cabinets", spot: "Parts cabinet (top left) · Misc. Slopes" });
     for (const remarks of ["Set#7050 &#40;Alien Defender&#41;", "76231 - Marvel 2022 Advent Calendar", "From Set 70818 (2) Double-Decker Couch", "Doc Ock&#39;s Fusion Lab &#40;4857&#41;"]) {
       expect(locate(part({ remarks }))).toMatchObject({ zone: "setparts", source: "remark" });
@@ -93,7 +93,7 @@ describe("where an item is kept", () => {
     const at = (name, o = {}) => locate(part({ name, ...o }));
     expect(at("Minifigure, Head Alien with SW Klatooinian Raider Pattern")).toMatchObject({ zone: "craft", spot: "Heads", source: "rule" });
     expect(at("Minifigure, Headgear Hat, Wide Brim").spot).toBe("Headgear");
-    expect(at("Torso SW Robe, Dark Tan Undershirt").spot).toBe("Torsos 2");
+    expect(at("Torso SW Robe, Dark Tan Undershirt").spot).toBe("Torsos");
     expect(at("Hips and Legs with SW Dark Tan Worn Robe Pattern").spot).toBe("Legs");
     expect(at("Minifigure Armor Neck").spot).toBe("Back Gear");
     expect(at("Minifigure, Weapon Blaster").spot).toBe("Weapons");
