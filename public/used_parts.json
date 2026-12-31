@@ -1,5 +1,98 @@
 [
   {
+    "id": "mybtf04jwd7rj",
+    "set_id": "75283-1",
+    "name": "Armored Assault Tank (AAT)",
+    "theme": "",
+    "from_lot": "",
+    "instructions": false,
+    "box": false,
+    "notes": "",
+    "value": 0,
+    "parts": [
+      {
+        "id": "mybtf04jum58h",
+        "type": "M",
+        "item_no": "sw1097",
+        "color_id": 0,
+        "qty": 1,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      },
+      {
+        "id": "mybtf04jgc7x3",
+        "type": "P",
+        "item_no": "3957b",
+        "color_id": 11,
+        "qty": 2,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      },
+      {
+        "id": "mybtf04jjnhtc",
+        "type": "P",
+        "item_no": "2714b",
+        "color_id": 11,
+        "qty": 2,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      },
+      {
+        "id": "mybtf04jncs1j",
+        "type": "P",
+        "item_no": "3941",
+        "color_id": 63,
+        "qty": 2,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      },
+      {
+        "id": "mybtf04jx7cuv",
+        "type": "P",
+        "item_no": "3942c",
+        "color_id": 63,
+        "qty": 2,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      },
+      {
+        "id": "mybtf04jlu2ff",
+        "type": "P",
+        "item_no": "35480",
+        "color_id": 63,
+        "qty": 6,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      },
+      {
+        "id": "mybtf04jh6iqj",
+        "type": "P",
+        "item_no": "15712",
+        "color_id": 11,
+        "qty": 2,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      },
+      {
+        "id": "mybtf04jpnpi2",
+        "type": "P",
+        "item_no": "93550",
+        "color_id": 95,
+        "qty": 1,
+        "condition": "",
+        "note": "",
+        "status": "needed"
+      }
+    ]
+  },
+  {
     "id": "my7fqyo4z2fhr",
     "set_id": "75249-1",
     "name": "Resistance Y-Wing Starfighter",
