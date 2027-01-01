@@ -34,6 +34,7 @@ import { PartsPicker, inventoryRowKey, itemNote } from "./PartsPicker.jsx";
 import { FigToggle, FigPartLine, FigPartsRows } from "./MinifigBreakdown.jsx";
 import { inputCls, labelCls, STATUS_STYLE, Thumb, WantedBadge } from "./usedPartsShared.jsx";
 import { IntField } from "./NumberFields.jsx";
+import { StoreCount, stockKey, useStoreInventory } from "../lib/storeInventory.jsx";
 
 const typeLabel = (t) => ITEM_TYPES.find((x) => x.value === t)?.label || t;
 const conditionLabel = (c) => CONDITIONS.find((x) => x.value === c)?.label || "Any";
@@ -102,7 +103,7 @@ function AddPartForm({ onAdd }) {
   );
 }
 
-function PartRow({ part, wanted, onChange, onDelete, onSwapForParts }) {
+function PartRow({ part, wanted, store, onChange, onDelete, onSwapForParts }) {
   const [open, setOpen] = useState(false);
   const found = part.status === "received";
   return (
@@ -122,6 +123,7 @@ function PartRow({ part, wanted, onChange, onDelete, onSwapForParts }) {
           ) : (
             <WantedBadge wanted={wanted} />
           )}
+          {!found && <div><StoreCount item={part} store={store} /></div>}
         </div>
       </td>
       <td className="py-1.5 pr-2 text-xs text-slate-300">{typeLabel(part.type)}</td>
@@ -269,7 +271,7 @@ function SetPicker({ usedSet, wantedIndex, onAdd, onClose }) {
   );
 }
 
-function SetRow({ usedSet, wantedIndex, expanded, pickerOpen, onTogglePicker, onToggle, onUpdate, onDelete }) {
+function SetRow({ usedSet, wantedIndex, store, expanded, pickerOpen, onTogglePicker, onToggle, onUpdate, onDelete }) {
   const outstanding = usedSet.parts.filter((p) => p.status !== "received").length;
   const patch = (fields) => onUpdate((s) => ({ ...s, ...fields }));
   const patchPart = (partId, fields) =>
@@ -360,6 +362,7 @@ function SetRow({ usedSet, wantedIndex, expanded, pickerOpen, onTogglePicker, on
                     key={p.id}
                     part={p}
                     wanted={wantedLookup(wantedIndex, p, usedSet.set_id)}
+                    store={store}
                     onChange={(fields) => patchPart(p.id, fields)}
                     onDelete={() => onUpdate((s) => ({ ...s, parts: s.parts.filter((x) => x.id !== p.id) }))}
                     onSwapForParts={(parts) => onUpdate((s) => ({ ...s, parts: swapMinifigForParts(s.parts, p.id, parts) }))}
@@ -550,8 +553,9 @@ function WantedSyncPanel({ entries, xml, wantedCount, toRemove, stats, onRemoved
   );
 }
 
-function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted }) {
+function OrderList({ sets, update, wantedItems, wantedIndex, store, onImportWanted }) {
   const [notice, setNotice] = useState("");
+  const [hideStocked, setHideStocked] = useState(false);
   const [openFigs, setOpenFigs] = useState(() => new Set()); // order-list keys of minifigures shown part by part
   const toggleFig = (key) =>
     setOpenFigs((s) => {
@@ -567,7 +571,12 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted }) {
     const inSync = groups.filter((g) => isOnWantedList(wantedIndex, g)).length;
     return { inSync, notYet: groups.length - inSync };
   }, [groups, wantedIndex]);
-  const shown = groups;
+  const inStore = (g) => {
+    const have = store.inventory?.items?.[stockKey(g)];
+    return !!have && (have.N > 0 || have.U > 0);
+  };
+  const stockedCount = store.inventory ? groups.filter(inStore).length : 0;
+  const shown = hideStocked ? groups.filter((g) => !inStore(g)) : groups;
 
   // A fresh download from BrickLink: new parts there are tracked here, and parts you took off BrickLink are marked found.
   const fromBrickLink = (items) => {
@@ -635,7 +644,18 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted }) {
     <div className="flex flex-col gap-3 min-h-0 flex-1">
       {bar}
       <div className="flex items-center gap-4 flex-wrap text-xs text-slate-500">
-        <span>{groups.length} lines</span>
+        <span>{shown.length} lines</span>
+        {store.inventory && (
+          <>
+            <span className="text-sky-300 font-semibold">{stockedCount} already in your store</span>
+            {stockedCount > 0 && (
+              <label className="flex items-center gap-1.5 text-slate-300 cursor-pointer">
+                <input type="checkbox" checked={hideStocked} onChange={(e) => setHideStocked(e.target.checked)} />
+                Hide ones in my store
+              </label>
+            )}
+          </>
+        )}
       </div>
 
       <div className="overflow-y-auto overflow-x-auto flex-1">
@@ -658,6 +678,7 @@ function OrderList({ sets, update, wantedItems, wantedIndex, onImportWanted }) {
                       {g.item_no} <ExternalLink size={10} />
                     </a>
                     {isOnWantedList(wantedIndex, g) && <WantedBadge wanted={{ forSet: true, forSetQty: wantedLookup(wantedIndex, g)?.qty }} />}
+                    <div><StoreCount item={g} store={store} /></div>
                   </div>
                 </td>
                 <td className="py-1.5 pr-2 text-xs text-slate-300">{typeLabel(g.type)}</td>
@@ -694,6 +715,7 @@ export function UsedPartsModal({ sets, update, status, onClose }) {
   const [expandedId, setExpandedId] = useState(null);
   const [pickerId, setPickerId] = useState(null);
   const [query, setQuery] = useState("");
+  const store = useStoreInventory();
   const [wantedItems, setWantedItems] = useState(loadWantedItems);
   const wantedIndex = useMemo(() => buildWantedIndex(wantedItems), [wantedItems]);
 
@@ -779,6 +801,7 @@ export function UsedPartsModal({ sets, update, status, onClose }) {
                 key={s.id}
                 usedSet={s}
                 wantedIndex={wantedIndex}
+                store={store}
                 expanded={expandedId === s.id}
                 pickerOpen={pickerId === s.id}
                 onTogglePicker={() => setPickerId(pickerId === s.id ? null : s.id)}
@@ -794,6 +817,7 @@ export function UsedPartsModal({ sets, update, status, onClose }) {
             update={update}
             wantedItems={wantedItems}
             wantedIndex={wantedIndex}
+            store={store}
             onImportWanted={saveWanted}
           />
         )}
